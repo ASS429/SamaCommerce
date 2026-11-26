@@ -21,6 +21,11 @@ import pandas as pd
 
 DONNEES = Path(__file__).resolve().parent / "donnees"
 alea = np.random.default_rng(42)
+# Tirage séparé pour les dates des crédits : les tirer avec `alea` décalerait
+# toutes les valeurs déjà générées (crédits comme ventes).
+alea_dates = np.random.default_rng(43)
+FIN_CREDITS = pd.Timestamp("2026-06-30")  # date fixe : le fichier se régénère à l'identique
+JOURS_CREDITS = 365
 
 
 def generer_credits(nombre: int) -> pd.DataFrame:
@@ -49,10 +54,16 @@ def generer_credits(nombre: int) -> pd.DataFrame:
 
         lignes.append([montant, delai, passes, a_temps, round(retard_moyen, 2), rembourse])
 
-    return pd.DataFrame(
+    credits = pd.DataFrame(
         lignes,
         columns=["montant", "jours_avant_echeance", "credits_passes", "rembourses_a_temps", "retard_moyen_jours", "rembourse"],
     )
+    # Date d'octroi, répartie sur un an et croissante : les lignes sont dans
+    # l'ordre chronologique, comme le serait un cahier de crédit retranscrit.
+    decalages = np.sort(alea_dates.integers(0, JOURS_CREDITS, size=nombre))
+    debut = FIN_CREDITS - pd.Timedelta(days=JOURS_CREDITS - 1)
+    credits.insert(0, "date_credit", [(debut + pd.Timedelta(days=int(d))).date().isoformat() for d in decalages])
+    return credits
 
 
 def generer_demande(jours: int) -> pd.DataFrame:

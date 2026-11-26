@@ -38,7 +38,7 @@ plupart des choix d'exploitation ci-dessous.
 | Abonnements et administration | En ligne depuis le 02/10/2026 (09h19 UTC) : migration appliquée, 34 contrôles verts en production, parcours « Mon plan » vérifié dans un navigateur (voir 3.6) |
 | Dettes techniques soldées | En ligne depuis le 02/10/2026 (14h30 UTC) : 23 contrôles verts en production, parcours dans un navigateur (ordinateur, téléphone, compte de démonstration) sans erreur (voir 3.7) |
 | Assistant vocal (wolof, français) | En ligne depuis le 03/10/2026 (01h12 UTC), réservé aux abonnés : 26 contrôles verts en production sur 27 (le rouge concerne la remise à zéro de la démonstration, voir 3.8), parcours dans un navigateur sans erreur ; essai réel sur téléphone à faire par le propriétaire |
-| Tests | PHPUnit 187/187 · Vitest 192/192 · pytest 10/10 |
+| Tests | PHPUnit 187/187 · Vitest 192/192 · pytest 16/16 (dont 6 sur le découpage chronologique, 26/11/2026) |
 | Code en français | API, base de données et IA depuis le 29/09/2026 ; site depuis le 30/09/2026 ; finitions et retrait des passerelles de transition le 01/10/2026 (détail : [`GLOSSAIRE_NOMMAGE.md`](GLOSSAIRE_NOMMAGE.md), section 12) |
 
 ---

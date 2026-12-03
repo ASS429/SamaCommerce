@@ -437,8 +437,10 @@ partait le plus souvent sur son calcul de secours. Elle tourne maintenant sur
 Railway (service `samacommerce-ia`, dossier `services/ia`, Amsterdam,
 redéploiement seulement si `services/ia/**` change), et l'API la joint par le
 réseau privé : `URL_SERVICE_IA=http://samacommerce-ia.railway.internal:8001`.
-Mesuré : sonde de `/api/sante` 7 à 14 ms ; les prévisions de la démo sortent
-du modèle (`methode: modele`) et non plus de l'heuristique.
+Mesuré : sonde de `/api/sante` 7 à 25 ms ; ce jour-là, les prévisions de la
+démo sortaient du modèle (`methode: modele`). Depuis 3.11 (`7bb3fda`, le même
+soir), le modèle ne répond plus que dans sa plage d'entraînement : la démo
+affiche « Estimation », ce qui est voulu.
 
 - Piège : `uvicorn --host ::` n'écoute qu'en IPv6 (asyncio), alors que le
   contrôle de santé de Railway arrive en IPv4 : déploiement refusé. Le réseau

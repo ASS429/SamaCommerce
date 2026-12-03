@@ -371,6 +371,38 @@ production : commit annoncé par `/api/sante`, démonstration en essai
 Entreprise jusqu'au 03/03/2027, assistant refusé à la démonstration (403),
 site avec les nouveaux textes et les logos pré-téléchargés.
 
+### 3.10 — API sur Railway *(en ligne depuis le 03/12/2026)*
+
+Pourquoi : le plan gratuit de Render endort l'API (réveil de 30 s constaté
+le 03/12 à 10h50 malgré cron-job.org), lui donne 0,1 processeur et un quota
+de 750 h partagé. Railway (plan Hobby de l'utilisateur, déjà payé pour ses
+autres projets) la garde toujours allumée, pour environ 1 $ par mois
+(62 Mo de mémoire en moyenne, 195 Mo au plus).
+
+- Projet Railway `fearless-fulfillment`, service `samacommerce-api`, région
+  Amsterdam, dossier `apps/api`, contrôle de santé `/api/sante`, redéploiement
+  seulement si `apps/api/**` change. Les services `samacommerce-web` et
+  `samacommerce-ia` de ce projet sont débranchés du dépôt (inutiles).
+- Le site (toujours sur Render, gratuit) appelle Railway : `VITE_URL_API`
+  dans `render.yaml`. L'API Render reste en secours sur la même base pour
+  les téléphones dont le service worker n'a pas encore pris la nouvelle
+  version. **À suspendre vers le 17/12/2026**, pas avant.
+- **Piège corrigé (`ccb6378`)** : derrière le relais de Railway, Apache avec
+  KeepAlive immobilisait ses 4 processus 5 s par connexion → requêtes en
+  attente 4 à 30 s (médiane 9,6 s dans le navigateur). `KeepAlive Off` →
+  médiane 0,5-0,6 s. Les journaux HTTP de Railway (`railway logs --http`)
+  séparent le temps « amont » (notre conteneur) du réseau : c'est ce qui a
+  tranché.
+- Mesuré depuis le Sénégal : à connexion réutilisée, Railway et Render
+  répondent pareil (~0,35 s) ; la toute première connexion est plus lente sur
+  Railway (relais à Paris, contre un relais Cloudflare à Dakar pour Render).
+  Le temps restant vient surtout des allers-retours vers la base (~55 ms par
+  requête SQL).
+- À faire par l'utilisateur : pointer la tâche cron-job.org sur
+  `https://samacommerce-api-production-18ae26f8.up.railway.app/api/sante`
+  (elle déclenche chaque matin la remise à zéro de la démo et les rappels
+  d'abonnement), puis suspendre l'API Render le moment venu.
+
 ---
 
 ## 4. Dette technique connue

@@ -89,6 +89,11 @@ class CompteDemonstrationTest extends TestCase
         $this->assertTrue(Vente::where('utilisateur_id', $demo)->where('cree_le', '<', now()->subDays(29))->exists());
         $this->assertTrue(Vente::where('utilisateur_id', $demo)->where('moyen_paiement', 'credit')
             ->whereBetween('cree_le', [now()->subDays(11), now()->subDays(9)])->exists());
+
+        // Des fiches clients, et la dette en cours pointe vers la sienne.
+        $fatou = \App\Models\Client::where('utilisateur_id', $demo)->where('nom', 'Fatou Ndiaye')->value('id');
+        $this->assertSame(4, \App\Models\Client::where('utilisateur_id', $demo)->count());
+        $this->assertTrue(Vente::where('client_id', $fatou)->where('moyen_paiement', 'credit')->where('paye', false)->exists());
     }
 
     public function test_aucun_paiement_ne_se_declare_sur_le_compte_de_demonstration(): void

@@ -21,6 +21,12 @@ describe('panier — calculs du point de vente (miroir du serveur, entiers)', ()
     expect(margeLigne(l)).toBe(365 - 256)
   })
 
+  it('quantité au poids écrite à la française : 0,73 kg et 1,5 kg', () => {
+    expect(texteQuantite(ligne({ produit: riz, quantiteBase: 730, prixReel: 500 }))).toBe('0,73 kg')
+    expect(texteQuantite(ligne({ produit: riz, quantiteBase: 1500, prixReel: 500 }))).toBe('1,5 kg')
+    expect(texteQuantite(ligne({ produit: riz, quantiteBase: 2000, prixReel: 500 }))).toBe('2 kg')
+  })
+
   it('pièce : 3 savons à 300 = 900 F, aucune remise', () => {
     const l = ligne({ produit: savon, quantiteBase: 3, prixReel: 300 })
     expect(totalLigne(l)).toBe(900)

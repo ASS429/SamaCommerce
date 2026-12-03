@@ -1,4 +1,4 @@
-import { infosAffichage, type Produit, type Conditionnement } from './api'
+import { infosAffichage, quantiteFr, type Produit, type Conditionnement } from './api'
 
 /**
  * Logique de calcul du panier du point de vente — EXTRAITE pour être testable
@@ -30,10 +30,10 @@ export const margeLigne = (l: LignePanier) => totalLigne(l) - coutLigne(l)
 export const remiseLigne = (l: LignePanier) => totalReferenceLigne(l) - totalLigne(l)
 /** true si la ligne passe SOUS le prix plancher du produit. */
 export const sousPlancher = (l: LignePanier) => l.produit.prix_min != null && prixParAffichage(l) < l.produit.prix_min
-/** Chaîne « ×2 Sac » / « 1.5 kg ». */
+/** Chaîne « ×2 Sac » / « 1,5 kg ». */
 export const texteQuantite = (l: LignePanier) => {
   const n = nombreLigne(l)
-  const ns = Number.isInteger(n) ? String(n) : n.toFixed(n < 1 ? 3 : 2)
+  const ns = quantiteFr(n, n < 1 ? 3 : 2)
   return l.conditionnement ? `×${ns} ${libelleLigne(l)}` : `${ns} ${libelleLigne(l)}`
 }
 /** Total du panier entier. */

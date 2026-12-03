@@ -1,5 +1,5 @@
 import { useEffect, useState, lazy, Suspense } from 'react'
-import { Produits, identiteBoutique, fcfa, UNITE_AFFICHAGE, type Categorie, type Produit } from '../outils/api'
+import { Produits, identiteBoutique, fcfa, quantiteFr, UNITE_AFFICHAGE, type Categorie, type Produit } from '../outils/api'
 // Design 3.7 — html5-qrcode chargé en différé (uniquement à l'ouverture du scanner).
 const ScannerCodeBarres = lazy(() => import('../composants/ScannerCodeBarres'))
 import { demanderConfirmation } from '../outils/bulles'
@@ -108,7 +108,7 @@ export default function Stock() {
     ],
     colonnes: ['Produit', 'Catégorie', 'Stock', 'Achat', 'Vente'],
     lignes: lignesExport().map(({ p, libelle, stockAffiche }) => [
-      p.nom, nomCategorie(p.categorie_id) || '—', `${stockAffiche} ${libelle}`, montant(Number(p.prix_achat)), montant(Number(p.prix_vente)),
+      p.nom, nomCategorie(p.categorie_id) || '—', `${quantiteFr(stockAffiche)} ${libelle}`, montant(Number(p.prix_achat)), montant(Number(p.prix_vente)),
     ]),
     pied: ['TOTAL', '', '', montant(valeurStock), ''],
     alignesADroite: [2, 3, 4],
@@ -155,7 +155,7 @@ export default function Stock() {
       {!chargement && filtres.map((p) => {
         const [libelle, facteur] = UNITE_AFFICHAGE[p.unite_base || 'piece'] || UNITE_AFFICHAGE.piece
         const stockAffiche = p.stock / facteur
-        const texteStockAffiche = Number.isInteger(stockAffiche) ? String(stockAffiche) : stockAffiche.toFixed(2)
+        const texteStockAffiche = quantiteFr(stockAffiche)
         const pesable = (p.unite_base || 'piece') !== 'piece'
         const texteStock = pesable ? `${texteStockAffiche} ${libelle}` : texteStockAffiche
         return (

@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\Categorie;
+use App\Models\Client;
 use App\Models\Produit;
 use App\Models\ReglagesAbonnement;
 use App\Models\Tontine;
@@ -110,21 +111,41 @@ class AmorceurDemo extends Seeder
             $this->produit($commercant, $boissons, 'Eau minérale', 200, 300, 90),
         ];
 
-        // Ventes sur 30 jours (espèces / wave / orange)
+        // Clients : sans fiches, l'écran Clients et le score de crédit de la démo restaient vides.
+        // Numéros en 77 000 00 0x : un visiteur qui touche « WhatsApp » ne doit écrire à personne de réel.
+        $clients = [];
+        foreach ([
+            ['Fatou Ndiaye', '77 000 00 03', 'Rembourse en fin de mois'],
+            ['Moussa Diop', '77 000 00 04', null],
+            ['Awa Fall', '77 000 00 05', 'Cliente fidèle'],
+            ['Ibrahima Sarr', null, null],
+        ] as [$nom, $telephone, $notes]) {
+            $clients[] = Client::updateOrCreate(
+                ['utilisateur_id' => $commercant->id, 'nom' => $nom],
+                ['boutique_id' => $this->boutiqueId, 'telephone' => $telephone, 'notes' => $notes],
+            );
+        }
+        $deClient = fn (Client $c) => ['client_id' => $c->id, 'nom_client' => $c->nom, 'telephone_client' => $c->telephone];
+
+        // Ventes sur 30 jours (espèces / wave / orange), une sur trois à un client connu
         $moyens = ['especes', 'wave', 'orange'];
         for ($j = 30; $j >= 1; $j--) {
             $date = Carbon::now()->subDays($j);
             foreach (range(1, random_int(1, 3)) as $i) {
                 $p = $produits[array_rand($produits)];
                 $quantite = random_int(1, 4);
-                $this->vente($commercant, $p, $quantite, $moyens[array_rand($moyens)], $date);
+                $client = random_int(1, 3) === 1 ? $deClient($clients[array_rand($clients)]) : [];
+                $this->vente($commercant, $p, $quantite, $moyens[array_rand($moyens)], $date, $client);
             }
         }
 
         // Une vente à crédit (impayée)
-        $this->vente($commercant, $produits[0], 5, 'credit', Carbon::now()->subDays(10), [
-            'nom_client' => 'Fatou Ndiaye', 'telephone_client' => '77 987 65 43',
+        $this->vente($commercant, $produits[0], 5, 'credit', Carbon::now()->subDays(10), $deClient($clients[0]) + [
             'date_echeance' => Carbon::now()->addDays(5), 'paye' => false,
+        ]);
+        // Un crédit déjà remboursé : il nourrit le score de crédit d'Awa Fall.
+        $this->vente($commercant, $produits[1], 2, 'credit', Carbon::now()->subDays(20), $deClient($clients[2]) + [
+            'date_echeance' => Carbon::now()->subDays(13), 'paye' => true, 'moyen_reglement' => 'wave',
         ]);
 
         // Tontines

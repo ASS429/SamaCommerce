@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, lazy, Suspense } from 'react'
-import { Clients, Produits, Ventes, Ia, identiteBoutique, fcfa, lireUtilisateur, infosAffichage, type Categorie, type ClientPourVente, type ScoreCredit, type Produit } from '../outils/api'
+import { Clients, Produits, Ventes, Ia, identiteBoutique, fcfa, quantiteFr, lireUtilisateur, infosAffichage, type Categorie, type ClientPourVente, type ScoreCredit, type Produit } from '../outils/api'
 import { impressionAutoActive } from '../outils/modules'
 import AnneauScore from '../composants/AnneauScore'
 // Le scanner (html5-qrcode, ~370 Ko) n'est chargé qu'à l'ouverture de la caméra.
@@ -227,7 +227,7 @@ export default function Vente() {
                       {/* Pastille de stock : la COULEUR porte l'information, le
                           nombre la précise. Rouge = il n'y en a presque plus. */}
                       <span className={`v-stock ${stockAffiche <= 0 ? 'est-epuise' : stockAffiche <= 5 ? 'est-bas' : 'est-ok'}`}>
-                        {p.stock <= 0 ? '✕' : Number.isInteger(stockAffiche) ? stockAffiche : stockAffiche.toFixed(1)}
+                        {p.stock <= 0 ? '✕' : quantiteFr(stockAffiche, 1)}
                       </span>
                       {negociableDe(p) && <span className="v-etiquette" title="Prix négociable">💬</span>}
                     </button>

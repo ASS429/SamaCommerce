@@ -651,6 +651,8 @@ export function changerMotDePasse(actuel: string, nouveau: string) {
 }
 
 export const fcfa = (n: number) => new Intl.NumberFormat('fr-FR').format(Math.round(n)) + ' F'
+/** Quantité à la française (« 1,5 kg »). Sans séparateur de milliers : l'espace fine U+202F casse jsPDF. */
+export const quantiteFr = (n: number, decimales = 2) => n.toLocaleString('fr-FR', { maximumFractionDigits: decimales, useGrouping: false })
 
 /**
  * Date lisible par un humain (« 01/08/2026 »).

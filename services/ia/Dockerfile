@@ -24,9 +24,11 @@ RUN pip install --no-cache-dir -r requirements.txt
 COPY application ./application
 COPY modeles ./modeles
 
-# Render fournit le port dans $PORT ; 8001 sert au lancement local.
+# L'hébergeur fournit le port dans $PORT ; 8001 sert au lancement local.
 ENV PORT=8001
 EXPOSE 8001
 
 # `sh -c` est nécessaire pour que $PORT soit développé.
-CMD ["sh", "-c", "uvicorn application.main:application --host 0.0.0.0 --port ${PORT}"]
+# --host :: (IPv6 + IPv4) : depuis le 03/12/2026 l'API joint l'IA par le réseau
+# privé de Railway, qui ne parle qu'IPv6 ; 0.0.0.0 y refusait les connexions.
+CMD ["sh", "-c", "uvicorn application.main:application --host :: --port ${PORT}"]

@@ -48,8 +48,17 @@ class ControleurSante extends Controleur
         }
         // Le compte public de démonstration repart à neuf chaque matin. En
         // production seulement : ailleurs, ses données servent aux tests.
-        if ($base['ok'] && app()->environment('production') && Cache::add('demo-reinitialisee:'.now()->toDateString(), true, now()->addDay())) {
-            dispatch(fn () => \App\Services\Demonstration::reinitialiser())->afterResponse();
+        // Le verrou du JOUR n'est posé qu'APRÈS la réussite : posé avant, une
+        // mise en ligne qui remplaçait le conteneur pendant la remise à zéro la
+        // faisait sauter pour toute la journée. Le verrou « en cours » (10 min)
+        // évite deux remises simultanées et limite les nouvelles tentatives.
+        $jour = 'demo-reinitialisee:'.now()->toDateString();
+        if ($base['ok'] && app()->environment('production') && ! Cache::has($jour) && Cache::add('demo-reinitialisation-en-cours', true, now()->addMinutes(10))) {
+            dispatch(function () use ($jour) {
+                \App\Services\Demonstration::reinitialiser(); // une exception laisse le jour sans verrou
+                Cache::put($jour, true, now()->addDay());
+                Cache::forget('demo-reinitialisation-en-cours');
+            })->afterResponse();
         }
 
         return response()->json([

@@ -110,6 +110,29 @@ class CompteDemonstrationTest extends TestCase
         $this->assertSame(0, \App\Models\PaiementAbonnement::count());
     }
 
+    /* Le verrou du jour était posé AVANT la remise à zéro : un conteneur
+       remplacé pendant l'opération (mise en ligne) la faisait sauter pour la
+       journée. Il n'est plus posé qu'une fois la remise à zéro terminée. */
+    public function test_le_verrou_du_jour_n_est_pose_qu_apres_la_remise_a_zero(): void
+    {
+        $this->app->detectEnvironment(fn () => 'production');
+        $jour = 'demo-reinitialisee:'.now()->toDateString();
+
+        // Remise à zéro en cours ailleurs : on n'en lance pas une seconde, et le jour reste ouvert.
+        Cache::put('demo-reinitialisation-en-cours', true, now()->addMinutes(10));
+        $this->getJson('/api/sante')->assertOk();
+        $this->assertFalse(Cache::has($jour));
+
+        // Verrou « en cours » expiré (conteneur remplacé) : la tentative suivante aboutit.
+        Cache::forget('demo-reinitialisation-en-cours');
+        $this->putJson('/api/auth/profil', ['nom_commerce' => 'Nom du visiteur'], $this->entetes($this->connexionDemo()))->assertOk();
+        $this->getJson('/api/sante')->assertOk();
+
+        $this->assertTrue(Cache::has($jour));
+        $this->assertFalse(Cache::has('demo-reinitialisation-en-cours'));
+        $this->assertSame('Ma Boutique', Utilisateur::where('identifiant', 'demo@samacommerce.sn')->value('nom_commerce'));
+    }
+
     public function test_sans_compte_de_demonstration_la_remise_a_zero_ne_fait_rien(): void
     {
         config(['app.compte_demo' => 'absent@test.sn']);

@@ -12,7 +12,9 @@
 # des clients.
 #
 # Secrets à créer dans Settings → Secrets and variables → Actions :
-#   SUPABASE_DB_URL    chaîne « Session pooler » (postgresql://…:5432/postgres)
+#   SUPABASE_DB_URL    adresse PUBLIQUE de la base (nom historique : depuis le
+#                      03/12/2026 la base est sur Railway, DATABASE_PUBLIC_URL
+#                      du service Postgres ; avant, Supabase « Session pooler »)
 #   BACKUP_PASSPHRASE  phrase longue et unique — SANS ELLE, AUCUNE RESTAURATION
 #
 # Restauration : voir docs/RESTAURATION_BASE.md
@@ -58,11 +60,12 @@ jobs:
             exit 1
           fi
 
-      - name: Installer pg_dump 17
-        # Le client fourni par Ubuntu est plus ancien que le serveur Supabase :
-        # pg_dump refuse alors de tourner (« server version mismatch »).
+      - name: Installer pg_dump 18
+        # Le client fourni par Ubuntu est plus ancien que le serveur (PostgreSQL
+        # 18 sur Railway) : pg_dump refuse alors de tourner (« server version
+        # mismatch »). Un pg_dump plus récent que le serveur, lui, fonctionne.
         #
-        # PIÈGE : installer postgresql-client-17 ne suffit PAS. Sur Debian et
+        # PIÈGE : installer postgresql-client-18 ne suffit PAS. Sur Debian et
         # Ubuntu, `pg_dump` est un script d'aiguillage (pg_wrapper) qui choisit
         # la version PAR DÉFAUT du système — restée 16. Il faut donc appeler le
         # binaire versionné explicitement, d'où CHEMIN_PG_DUMP ci-dessous.
@@ -74,11 +77,11 @@ jobs:
             https://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" \
             | sudo tee /etc/apt/sources.list.d/pgdg.list > /dev/null
           sudo apt-get update -qq
-          sudo apt-get install -y -qq postgresql-client-17
+          sudo apt-get install -y -qq postgresql-client-18
 
-          CHEMIN_PG_DUMP=/usr/lib/postgresql/17/bin/pg_dump
+          CHEMIN_PG_DUMP=/usr/lib/postgresql/18/bin/pg_dump
           if [ ! -x "$CHEMIN_PG_DUMP" ]; then
-            echo "::error::pg_dump 17 introuvable après installation"
+            echo "::error::pg_dump 18 introuvable après installation"
             exit 1
           fi
           echo "CHEMIN_PG_DUMP=$CHEMIN_PG_DUMP" >> "$GITHUB_ENV"

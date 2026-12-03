@@ -15,7 +15,7 @@ détail des décisions se sera effacé.
 | Application web (PWA) | https://samacommerce-web.onrender.com |
 | API | https://samacommerce-api-production-18ae26f8.up.railway.app (Railway, Amsterdam, toujours allumée, depuis le 03/12/2026) ; secours : https://samacommerce-api.onrender.com |
 | Micro-service IA | https://samacommerce-ia.onrender.com |
-| Base de données | Supabase (PostgreSQL, pooler `eu-west-1`) |
+| Base de données | Railway, service `Postgres` (PostgreSQL 18, Amsterdam, même centre que l'API) depuis le 03/12/2026 ; ancienne base Supabase (`eu-west-1`, Irlande) gardée intacte en secours |
 | Code source | https://github.com/ASS429/SamaCommerce (**public**) |
 
 Hébergement **Render, plan gratuit** — c'est la contrainte qui explique la
@@ -398,10 +398,35 @@ autres projets) la garde toujours allumée, pour environ 1 $ par mois
   Railway (relais à Paris, contre un relais Cloudflare à Dakar pour Render).
   Le temps restant vient surtout des allers-retours vers la base (~55 ms par
   requête SQL).
-- À faire par l'utilisateur : pointer la tâche cron-job.org sur
+- La tâche cron-job.org appelle désormais
   `https://samacommerce-api-production-18ae26f8.up.railway.app/api/sante`
-  (elle déclenche chaque matin la remise à zéro de la démo et les rappels
-  d'abonnement), puis suspendre l'API Render le moment venu.
+  (vérifié le 03/12 à 12h40 dans les journaux HTTP de Railway) : elle
+  déclenche chaque matin la remise à zéro de la démo et les rappels
+  d'abonnement.
+
+**La base a suivi le même jour (12h30 UTC).** Supabase (Irlande) coûtait
+~55 ms par requête SQL ; la base Railway (service `Postgres`, PostgreSQL 18,
+Amsterdam, réseau privé `postgres.railway.internal`) en coûte 1 à 2. Mesuré :
+travail du serveur 20-60 ms par appel au lieu de 350-960 ms ; dans le
+navigateur, médiane 0,2 s (10 % les plus lentes : 0,34 s) au lieu de 0,5-0,6 s
+(1,6 s).
+
+- Copie faite par un service Railway temporaire (`postgres:18`) : `pg_dump`
+  du schéma `public` (sans propriétaires ni droits), import avec
+  `ON_ERROR_STOP`, puis comparaison des 36 tables : mêmes nombres de lignes.
+  Piège : modifier la commande de démarrage d'un service relance déjà un
+  déploiement ; ne pas en demander un second (la copie a tourné deux fois,
+  la seconde s'est arrêtée sans rien écrire).
+- Variables de l'API : `DB_URL=${{Postgres.DATABASE_URL}}` ; l'ancienne
+  adresse reste dans `DB_URL_SUPABASE` pour revenir en arrière (remettre sa
+  valeur dans `DB_URL`).
+- L'adresse publique (`DATABASE_PUBLIC_URL`, proxy TCP) sert à la
+  sauvegarde quotidienne : `sauvegarde-base.yml` installe désormais
+  `pg_dump` 18 (le 17 refuse un serveur 18) ; le secret garde son nom
+  historique `SUPABASE_DB_URL`.
+- L'API Render (secours) écrit encore dans Supabase : la suspendre (ou lui
+  donner l'adresse publique de Railway) pour ne pas avoir deux bases qui
+  divergent.
 
 ---
 

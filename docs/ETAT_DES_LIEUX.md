@@ -424,9 +424,12 @@ navigateur, médiane 0,2 s (10 % les plus lentes : 0,34 s) au lieu de 0,5-0,6 s
   sauvegarde quotidienne : `sauvegarde-base.yml` installe désormais
   `pg_dump` 18 (le 17 refuse un serveur 18) ; le secret garde son nom
   historique `SUPABASE_DB_URL`.
-- L'API Render (secours) écrit encore dans Supabase : la suspendre (ou lui
-  donner l'adresse publique de Railway) pour ne pas avoir deux bases qui
-  divergent.
+- L'API Render est **suspendue** depuis le 03/12/2026 (~13h15 UTC, page
+  « Service Suspended » vérifiée) : elle écrivait encore dans Supabase. Le
+  service reste décrit dans `render.yaml` ; le réactiver pointerait de
+  nouveau vers Supabase (sa variable `DB_URL` n'a pas changé). Le secret de
+  sauvegarde a été changé par l'utilisateur et la sauvegarde de contrôle a
+  réussi (run 47111666581).
 
 ---
 

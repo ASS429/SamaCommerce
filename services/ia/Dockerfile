@@ -29,6 +29,7 @@ ENV PORT=8001
 EXPOSE 8001
 
 # `sh -c` est nécessaire pour que $PORT soit développé.
-# --host :: (IPv6 + IPv4) : depuis le 03/12/2026 l'API joint l'IA par le réseau
-# privé de Railway, qui ne parle qu'IPv6 ; 0.0.0.0 y refusait les connexions.
-CMD ["sh", "-c", "uvicorn application.main:application --host :: --port ${PORT}"]
+# Garder 0.0.0.0 : le réseau privé de Railway (http://samacommerce-ia.railway.internal)
+# passe en IPv4, alors que `--host ::` n'écoute qu'en IPv6 (asyncio) et fait
+# échouer le contrôle de santé (essayé le 03/12/2026).
+CMD ["sh", "-c", "uvicorn application.main:application --host 0.0.0.0 --port ${PORT}"]

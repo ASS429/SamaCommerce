@@ -36,19 +36,25 @@ class ControleurIa extends Controleur
             $parProduit[$v->produit_id][$jour] = ($parProduit[$v->produit_id][$jour] ?? 0) + $base;
         }
 
-        $resultat = [];
+        $series = [];
         foreach ($produits as $p) {
             $serie = [];
             for ($i = 29; $i >= 0; $i--) {
                 $jour = Carbon::today()->subDays($i)->toDateString();
                 $serie[] = (float) ($parProduit[$p->id][$jour] ?? 0);
             }
+            $series[$p->id] = $serie;
+        }
+        $previsions = $this->ia->previsions(array_map(fn ($p) => [
+            'produit_id' => $p->id,
+            'stock_actuel_base' => (float) $p->stock,
+            'historique_jour_base' => $series[$p->id],
+        ], $produits->keyBy('id')->all()));
 
-            $prevision = $this->ia->prevision([
-                'produit_id' => $p->id,
-                'stock_actuel_base' => (float) $p->stock,
-                'historique_jour_base' => $serie,
-            ]);
+        $resultat = [];
+        foreach ($produits as $p) {
+            $serie = $series[$p->id];
+            $prevision = $previsions[$p->id] ?? null;
 
             if (! $prevision) {
                 $moyenne = $this->moyennePonderee($serie);

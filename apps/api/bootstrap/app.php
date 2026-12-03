@@ -23,6 +23,8 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->appendToGroup('api', \App\Http\Middleware\EntetesSecurite::class);
         // Aucune boutique héritée d'une requête précédente (serveur persistant, tests).
         $middleware->prependToGroup('api', \App\Http\Middleware\OublierBoutiquePrecedente::class);
+        // Server-Timing : où passe le temps de chaque réponse (mesure de la lenteur en production).
+        $middleware->prependToGroup('api', \App\Http\Middleware\MesurerDuree::class);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

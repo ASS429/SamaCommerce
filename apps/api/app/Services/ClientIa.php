@@ -16,6 +16,42 @@ class ClientIa
         return $this->envoyer('/prevision', $donnees);
     }
 
+    /**
+     * Prévisions de tout un catalogue : clé => réponse, ou null (repli heuristique).
+     *
+     * Le premier produit sert de sonde : si le service dort ou répond mal, on
+     * n'attend pas 4 s par produit, tout passe aussitôt à l'heuristique. Sinon
+     * le reste part en parallèle (8 à la fois) au lieu d'un appel après l'autre :
+     * 200 produits prenaient plusieurs dizaines de secondes.
+     *
+     * @param  array<int|string, array>  $lots
+     * @return array<int|string, ?array>
+     */
+    public function previsions(array $lots): array
+    {
+        $cles = array_keys($lots);
+        if ($cles === []) {
+            return [];
+        }
+        $resultats = [$cles[0] => $this->envoyer('/prevision', $lots[$cles[0]])];
+        if ($resultats[$cles[0]] === null) {
+            return array_fill_keys($cles, null);
+        }
+
+        $base = $this->adresseDeBase();
+        $reste = array_slice($cles, 1);
+        $reponses = Http::pool(fn ($pool) => array_map(
+            fn ($cle) => $pool->as((string) $cle)->timeout(4)->acceptJson()->post($base.'/prevision', $lots[$cle]),
+            $reste,
+        ), 8);
+        foreach ($reste as $cle) {
+            $reponse = $reponses[(string) $cle] ?? null;
+            $resultats[$cle] = $reponse instanceof \Illuminate\Http\Client\Response && $reponse->successful() ? $reponse->json() : null;
+        }
+
+        return $resultats;
+    }
+
     public function scoreCredit(array $donnees): ?array
     {
         return $this->envoyer('/score-credit', $donnees);

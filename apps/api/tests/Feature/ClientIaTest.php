@@ -66,6 +66,34 @@ class ClientIaTest extends TestCase
         $this->assertSame('modele', (new ClientIa)->prevision(['produit_id' => 1])['methode']);
     }
 
+    public function test_les_previsions_d_un_catalogue_partent_toutes_et_reviennent_par_produit(): void
+    {
+        config(['services.ia.url' => 'https://ia.test']);
+        Http::fake(['https://ia.test/prevision' => fn ($r) => Http::response(['methode' => 'modele', 'id' => $r['produit_id']])]);
+
+        $lots = [];
+        foreach ([7, 12, 30, 41] as $id) {
+            $lots[$id] = ['produit_id' => $id];
+        }
+        $resultats = (new ClientIa)->previsions($lots);
+
+        $this->assertSame([7, 12, 30, 41], array_keys($resultats));
+        $this->assertSame([7, 12, 30, 41], array_column($resultats, 'id'));
+        Http::assertSentCount(4);
+    }
+
+    public function test_un_service_endormi_ne_fait_attendre_qu_un_seul_appel(): void
+    {
+        // Avant : 4 s d'attente PAR produit quand le service dormait.
+        config(['services.ia.url' => 'https://ia.test']);
+        Http::fake(['https://ia.test/*' => Http::response('', 503)]);
+
+        $resultats = (new ClientIa)->previsions([1 => ['produit_id' => 1], 2 => ['produit_id' => 2], 3 => ['produit_id' => 3]]);
+
+        $this->assertSame([1 => null, 2 => null, 3 => null], $resultats);
+        Http::assertSentCount(1);
+    }
+
     public function test_laisse_intacte_une_adresse_de_developpement(): void
     {
         // La règle ne doit pas transformer un service local en adresse Render.

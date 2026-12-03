@@ -12,6 +12,7 @@ FROM php:8.4-apache
 RUN apt-get update && apt-get install -y --no-install-recommends \
         git unzip libpq-dev libzip-dev libicu-dev ca-certificates \
     && docker-php-ext-install pdo pdo_pgsql zip intl bcmath opcache \
+    && pecl install apcu && docker-php-ext-enable apcu \
     && a2enmod rewrite \
     && rm -rf /var/lib/apt/lists/*
 
@@ -27,7 +28,9 @@ RUN sed -ri -e 's!/var/www/html!${APACHE_DOCUMENT_ROOT}!g' /etc/apache2/sites-av
 # 4 workers x 128 Mo = 512 Mo au pire cas (usage réel ~50 Mo/requête). Des
 # valeurs plus larges (10 x 192 Mo) faisaient tuer le conteneur pour OOM sous
 # rafale → l'API devenait injoignable en pleine session (ERR_FAILED).
-RUN printf 'opcache.enable=1\nopcache.memory_consumption=48\nmemory_limit=128M\n' > /usr/local/etc/php/conf.d/samacommerce.ini
+# validate_timestamps=0 : le code ne change jamais dans un conteneur, inutile de
+# vérifier la date de chaque fichier à chaque requête.
+RUN printf 'opcache.enable=1\nopcache.memory_consumption=48\nopcache.validate_timestamps=0\nmemory_limit=128M\n' > /usr/local/etc/php/conf.d/samacommerce.ini
 
 # Composer (copié depuis l'image officielle).
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer

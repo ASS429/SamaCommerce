@@ -97,6 +97,9 @@ return [
             'prefix_indexes' => true,
             'search_path' => 'public',
             'sslmode' => env('DB_SSLMODE', 'prefer'),
+            // Connexion gardée ouverte par chaque processus Apache : ouvrir une
+            // connexion chiffrée vers Supabase coûtait ~250 ms à CHAQUE requête.
+            'options' => extension_loaded('pdo_pgsql') ? [PDO::ATTR_PERSISTENT => (bool) env('DB_PERSISTANTE', false)] : [],
         ],
 
         'sqlsrv' => [

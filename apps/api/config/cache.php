@@ -17,6 +17,12 @@ return [
 
     'default' => env('CACHE_STORE', 'database'),
 
+    // Compteurs du limiteur de débit : en base, ils coûtaient 2 à 4 allers-retours
+    // vers Supabase à chaque requête. En production : `apc` (mémoire partagée par
+    // les processus Apache, compteurs atomiques). PAS `file` : il a déjà donné
+    // des 500 sous requêtes simultanées. Vide = cache par défaut.
+    'limiter' => env('CACHE_LIMITER'),
+
     /*
     |--------------------------------------------------------------------------
     | Cache Stores
@@ -37,6 +43,10 @@ return [
         'array' => [
             'driver' => 'array',
             'serialize' => false,
+        ],
+
+        'apc' => [
+            'driver' => 'apc',
         ],
 
         'database' => [

@@ -43,6 +43,10 @@ services:
         sync: false          # postgresql://postgres.<ref>:<pwd>@aws-0-<region>.pooler.supabase.com:5432/postgres
       - key: DB_SSLMODE
         value: require
+      - key: DB_PERSISTANTE
+        value: "true"        # connexion gardée par processus Apache (~250 ms gagnées par requête, 02/12/2026)
+      - key: CACHE_LIMITER
+        value: apc           # limiteur de débit en mémoire partagée, plus en base (voir config/cache.php)
       # ─ Sessions/cache/queue en base. Le cache FICHIER produisait des 500 sous
       #   requêtes concurrentes (race sur storage/framework/cache) ; le store
       #   database s'appuie sur des écritures atomiques Postgres. Le code est de

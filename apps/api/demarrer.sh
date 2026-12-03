@@ -31,10 +31,13 @@ php artisan base:amorcer-si-vide || true
 # figurent dans un dépôt public — laisser « password » ouvrirait l'administration à tous.
 php artisan admin:securiser || true
 
-# Configuration mise en cache pour la performance (non bloquant : un échec ne
-# doit jamais empêcher le démarrage). On N'utilise PAS route:cache
-# (incompatible avec les fonctions anonymes).
+# Configuration, routes et événements mis en cache : autant de travail en moins
+# à chaque requête sur le petit processeur de l'offre gratuite (non bloquant :
+# un échec ne doit jamais empêcher le démarrage). route:cache est possible
+# depuis que plus aucune route n'est une fonction anonyme (vérifié le 02/12/2026).
 php artisan config:cache || true
+php artisan route:cache || true
+php artisan event:cache || true
 
 # Apache doit écouter le port fourni par Render.
 PORT="${PORT:-80}"

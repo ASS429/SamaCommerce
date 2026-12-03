@@ -6,6 +6,10 @@ import type { Ecran } from './Accueil'
 import ErreurChargement from '../composants/ErreurChargement'
 import { useErreurChargement } from '../outils/erreursChargement'
 
+// « 1,4 pièce », « 18,4 j », « 25 pièces » : virgule française, une décimale au plus.
+const nombre = (n: number) => Number(n).toLocaleString('fr-FR', { maximumFractionDigits: 1 })
+const quantite = (n: number, unite: string) => `${nombre(n)} ${unite === 'pièce' && n >= 2 ? 'pièces' : unite}`
+
 export default function IaReappro({ surNavigation }: { surNavigation?: (e: Ecran) => void }) {
   const [elements, definirElements] = useState<ElementReappro[]>([])
   const [chargement, definirChargement] = useState(true)
@@ -28,9 +32,9 @@ export default function IaReappro({ surNavigation }: { surNavigation?: (e: Ecran
 
   const urgence = (j: number | null) =>
     j === null ? { couleur: 'var(--attenue)', texte: 'OK', bordure: 'var(--trait)' }
-      : j <= 5 ? { couleur: 'var(--danger)', texte: `${j} j`, bordure: 'var(--danger)' }
-        : j <= 14 ? { couleur: 'var(--attention)', texte: `${j} j`, bordure: 'var(--attention)' }
-          : { couleur: 'var(--vert)', texte: `${j} j`, bordure: 'var(--vert)' }
+      : j <= 5 ? { couleur: 'var(--danger)', texte: `${nombre(j)} j`, bordure: 'var(--danger)' }
+        : j <= 14 ? { couleur: 'var(--attention)', texte: `${nombre(j)} j`, bordure: 'var(--attention)' }
+          : { couleur: 'var(--vert)', texte: `${nombre(j)} j`, bordure: 'var(--vert)' }
 
   const aCommander = elements.filter((e) => e.a_commander_affiche > 0)
   const methode = elements[0]?.methode
@@ -53,7 +57,7 @@ export default function IaReappro({ surNavigation }: { surNavigation?: (e: Ecran
         <div>
           <div className="guide-titre">Prévision de la demande</div>
           <div style={{ fontSize: 12.5, color: 'var(--libelle)', lineHeight: 1.45 }}>
-            À partir de tes ventes récentes, l'IA estime la <b>demande quotidienne</b>, les <b>jours avant rupture</b> et la <b>quantité à recommander</b> (couverture ~14 jours). {aCommander.length > 0 ? `${aCommander.length} produit(s) à réapprovisionner.` : 'Aucun réappro urgent 🎉'}
+            À partir de vos ventes récentes, l'IA estime la <b>demande quotidienne</b>, les <b>jours avant rupture</b> et la <b>quantité à recommander</b> (couverture ~14 jours). {aCommander.length > 0 ? `${aCommander.length} produit(s) à réapprovisionner.` : 'Aucun réappro urgent 🎉'}
           </div>
         </div>
       </div>
@@ -77,12 +81,12 @@ export default function IaReappro({ surNavigation }: { surNavigation?: (e: Ecran
               <span className="produit-stock-pilule" style={{ background: 'var(--fond)', color: u.couleur, fontWeight: 700 }}>⏳ {u.texte}</span>
             </div>
             <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap', marginTop: 8, fontSize: 12.5, color: 'var(--attenue)' }}>
-              <span>Stock : <b style={{ color: 'var(--encre)' }}>{e.stock_affiche} {e.libelle_affichage}</b></span>
-              <span>Demande/j : <b style={{ color: 'var(--encre)' }}>{e.moyenne_jour_affichee} {e.libelle_affichage}</b></span>
+              <span>Stock : <b style={{ color: 'var(--encre)' }}>{quantite(e.stock_affiche, e.libelle_affichage)}</b></span>
+              <span>Demande/j : <b style={{ color: 'var(--encre)' }}>{quantite(e.moyenne_jour_affichee, e.libelle_affichage)}</b></span>
             </div>
             {e.a_commander_affiche > 0 && (
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 10, paddingTop: 10, borderTop: '1px solid var(--trait-doux)' }}>
-                <div style={{ fontSize: 13 }}>📦 Recommandé : <b className="police-titre" style={{ color: 'var(--marque)' }}>{e.a_commander_affiche} {e.libelle_affichage}</b></div>
+                <div style={{ fontSize: 13 }}>📦 Recommandé : <b className="police-titre" style={{ color: 'var(--marque)' }}>{quantite(e.a_commander_affiche, e.libelle_affichage)}</b></div>
                 <button className="bouton-compact bouton-compact-modifier" onClick={() => surNavigation?.('commandes')}>Commander</button>
               </div>
             )}

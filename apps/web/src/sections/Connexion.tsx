@@ -158,13 +158,19 @@ export default function Connexion({ surConnexion }: { surConnexion: (u: Utilisat
                 ce champ nomme SON compte, d'où le libellé qui change. */}
             {mode === 'inscription' && (
               <div className="groupe-champ">
-                <label>{invitation ? '👤 Votre nom' : '🏪 Nom de la boutique'}</label>
-                <input value={nomCommerce} onChange={(e) => definirNomCommerce(e.target.value)}
+                <label htmlFor="champ-nom">{invitation ? '👤 Votre nom' : '🏪 Nom de la boutique'}</label>
+                <input id="champ-nom" value={nomCommerce} onChange={(e) => definirNomCommerce(e.target.value)}
                   placeholder={invitation ? 'Ex. Awa Ndiaye' : 'Ex. Boutique Ndiaye'} />
               </div>
             )}
-            <div className="groupe-champ"><label>✉️ Email / identifiant</label><input value={identifiant} onChange={(e) => definirIdentifiant(e.target.value)} autoCapitalize="none" /></div>
-            <div className="groupe-champ"><label>🔒 Mot de passe</label><input type="password" value={motDePasse} onChange={(e) => definirMotDePasse(e.target.value)} /></div>
+            {/* autoComplete : le téléphone propose alors d'enregistrer le mot de passe
+                et le remplit à la connexion suivante. */}
+            <div className="groupe-champ"><label htmlFor="champ-identifiant">✉️ Email / identifiant</label><input id="champ-identifiant" value={identifiant} onChange={(e) => definirIdentifiant(e.target.value)} autoCapitalize="none" autoComplete="username" /></div>
+            <div className="groupe-champ"><label htmlFor="champ-mot-de-passe">🔒 Mot de passe</label><input id="champ-mot-de-passe" type="password" value={motDePasse} onChange={(e) => definirMotDePasse(e.target.value)} autoComplete={mode === 'connexion' ? 'current-password' : 'new-password'} /></div>
+            {/* Durée tenue à la main : reglages_abonnement.duree_essai_jours (90 depuis le 02/12/2026). */}
+            {mode === 'inscription' && !invitation && (
+              <p className="note-connexion" style={{ margin: '0 0 12px' }}>🎁 Phase de test : gratuit pendant 3 mois, toutes les fonctions incluses</p>
+            )}
             {erreur && <p style={{ color: 'var(--rouge)', fontSize: 13, textAlign: 'center', marginBottom: 10 }}>{erreur}</p>}
             <button className="bouton-valider" style={{ width: '100%' }} disabled={chargement}>
               {chargement ? '…' : mode === 'connexion' ? 'Se connecter' : invitation ? '🤝 Rejoindre la boutique' : 'Créer ma boutique'}

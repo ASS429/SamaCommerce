@@ -26,8 +26,12 @@
   --entree-8: 8px; --entree-16: 16px; --entree-32: 32px;
 }
 
+/* --marque-fonce sert presque partout de couleur de TEXTE (« Modifier »,
+   « + Produit », titres de guide…) : #7C3AED sur la surface sombre ne donnait
+   qu'un contraste de 2,7. Éclairci ici ; l'en-tête, seul à s'en servir comme
+   fond, garde son violet (règle juste après). */
 html.sombre {
-  --marque: #A78BFA; --marque-fonce: #7C3AED; --marque-clair: #C4B5FD; --accent: #F472B6;
+  --marque: #A78BFA; --marque-fonce: #C4B5FD; --marque-clair: #C4B5FD; --accent: #F472B6;
   --marque-teinte: #2a1f47; --marque-bordure: #3a2f5c;
   --bleu: #60A5FA; --bleu-teinte: #1a2740;
   --vert: #34D399; --sarcelle: #2DD4BF;
@@ -64,6 +68,7 @@ body { margin: 0; background: var(--fond); color: var(--encre); font-family: 'DM
 
 /* ─── EN-TÊTE (dégradé violet→rose) ─── */
 .entete-haut { background: linear-gradient(135deg, var(--marque-fonce) 0%, var(--marque) 55%, var(--accent) 100%); padding: 16px 20px 26px; color: #fff; flex-shrink: 0; position: relative; overflow: hidden; }
+html.sombre .entete-haut { background: linear-gradient(135deg, #7C3AED 0%, var(--marque) 55%, var(--accent) 100%); }
 .entete-haut::after { content: ''; position: absolute; top: -40px; right: -30px; width: 140px; height: 140px; background: rgba(255,255,255,.08); border-radius: 50%; }
 .entete-interieur { display: flex; align-items: center; gap: 11px; position: relative; z-index: 1; }
 .bouton-retour { background: rgba(255,255,255,.18); border: none; width: 40px; height: 40px; border-radius: 12px; color: #fff; font-size: 18px; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
@@ -182,6 +187,8 @@ html.sombre .compteur-jour.orange .valeur { color: var(--attention); }
 .puces { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 12px; }
 .puce { border: 1px solid var(--trait); padding: 8px 14px; border-radius: 999px; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap; background: var(--surface); color: var(--attenue); }
 .puce.actif { background: var(--marque); color: #fff; border-color: var(--marque); }
+/* Mode sombre : texte blanc sur le violet clair = contraste 2,7. Fond foncé à la place (5,7). */
+html.sombre .puce.actif, html.sombre .bouton-principal, html.sombre .stock-bouton.plus { background: #7C3AED; border-color: #7C3AED; }
 
 /* ─── CASES DE CHIFFRES ─── */
 .grille-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
@@ -421,7 +428,10 @@ html.sombre .bureau-barre-laterale { background: linear-gradient(180deg, #1a1230
 .bureau-bouton-icone { width: 42px; height: 42px; border-radius: 12px; background: var(--fond); border: 1px solid var(--trait-doux); display: flex; align-items: center; justify-content: center; font-size: 18px; cursor: pointer; position: relative; }
 .bureau-profil { display: flex; align-items: center; gap: 9px; }
 .bureau-avatar { width: 42px; height: 42px; border-radius: 12px; background: var(--marque-teinte); display: flex; align-items: center; justify-content: center; font-family: var(--police-titre); font-weight: 800; color: var(--marque); }
-.bureau-contenu { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 24px 26px; }
+/* overflow-x: hidden : le halo animé (::before) dépasse en tournant et faisait
+   clignoter une barre de défilement horizontale. Les tableaux larges défilent
+   dans leur propre carte. */
+.bureau-contenu { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; padding: 24px 26px; }
 .bureau-contenu-interieur { max-width: 1080px; margin: 0 auto; }
 /* densifie les grilles sur ordinateur */
 .bureau-contenu .vente-grille, .bureau-contenu .grille-categories { grid-template-columns: repeat(4, 1fr); }
@@ -506,6 +516,10 @@ html.sombre .squelette { background: linear-gradient(100deg, #2a2640 30%, #34304
   filter: blur(70px); opacity: .55; animation: rotationAurore 60s linear infinite;
 }
 @keyframes rotationAurore { to { transform: rotate(360deg); } }
+/* Sur téléphone, le halo reste FIXE : sa rotation (presque invisible) coûtait des
+   images saccadées au défilement sur un processeur lent (mesuré le 03/12/2026 :
+   pire image 67 ms avec, 33 ms sans) et de la batterie au comptoir. */
+.conteneur-appli::before { animation: none; }
 
 /* ═══ Design 3.5 : MODE SOMBRE EN ÉCLIPSE (View Transitions) ═══ */
 ::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
@@ -1003,7 +1017,10 @@ button.bandeau-couleur { cursor: pointer; }
   text-align: center; line-height: 1.2; }
 
 /* ─── Écran de connexion : bandeau coloré + onglets ─── */
-.carte-connexion { padding: 0; overflow: hidden; }
+/* max-height: none : sinon la carte est coupée à 90dvh SANS défilement (overflow
+   hidden) et, sur un téléphone de 640 px, le bouton « Créer ma boutique » sort de
+   l'écran. C'est la page qui défile. */
+.carte-connexion { padding: 0; overflow: hidden; max-height: none; }
 .entete-connexion { position: relative; overflow: hidden; padding: 22px 20px 20px; text-align: center;
   color: #fff; background: var(--panneau-violet); }
 .entete-connexion::after { content: ''; position: absolute; left: -50px; bottom: -70px; width: 190px; height: 190px;

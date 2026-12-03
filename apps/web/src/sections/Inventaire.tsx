@@ -95,7 +95,7 @@ export default function Inventaire() {
       <div className="page-entete">
         <h2>📋 Inventaire</h2>
         <div style={{ display: 'flex', gap: 6 }}>
-          <button className="bouton-pdf" style={{ background: '#ECFDF5', color: 'var(--vert)' }} onClick={exporterExcel} disabled={lignes.length === 0}>📊 Excel</button>
+          <button className="bouton-pdf" style={{ background: 'var(--succes-fond)', color: 'var(--vert)' }} onClick={exporterExcel} disabled={lignes.length === 0}>📊 Excel</button>
           <button className="bouton-pdf" onClick={exporterInventairePdf} disabled={lignes.length === 0}>📄 PDF</button>
         </div>
       </div>

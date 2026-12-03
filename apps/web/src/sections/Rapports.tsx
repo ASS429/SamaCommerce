@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Chart as ChartJS, CategoryScale, LinearScale, BarElement, PointElement, LineElement, ArcElement, Tooltip, Legend } from 'chart.js'
+import { Chart as ChartJS, CategoryScale, LinearScale, BarElement, PointElement, LineElement, ArcElement, Tooltip, Legend, Filler } from 'chart.js'
 import { Line, Bar, Doughnut } from 'react-chartjs-2'
 import { Ventes, Statistiques, identiteBoutique, fcfa, type IndicateursChiffres, type Vente } from '../outils/api'
 import { exporterPdf, montant } from '../outils/pdf'
@@ -9,7 +9,7 @@ import { libellePaiement } from '../outils/paiements'
 import ErreurChargement from '../composants/ErreurChargement'
 import { useErreurChargement } from '../outils/erreursChargement'
 
-ChartJS.register(CategoryScale, LinearScale, BarElement, PointElement, LineElement, ArcElement, Tooltip, Legend)
+ChartJS.register(CategoryScale, LinearScale, BarElement, PointElement, LineElement, ArcElement, Tooltip, Legend, Filler)
 
 /** Couleurs de l'anneau des paiements, reprises telles quelles par la légende. */
 const COULEURS_PAIEMENT = ['#10B981', '#3B82F6', '#F59E0B', '#A855F7', '#EC4899']
@@ -124,7 +124,7 @@ export default function Rapports() {
       <div className="page-entete">
         <h2>📈 Chiffres</h2>
         <div style={{ display: 'flex', gap: 6 }}>
-          <button className="bouton-pdf" style={{ background: '#ECFDF5', color: 'var(--vert)' }} onClick={exporterChiffresExcel} disabled={meilleurs.length === 0}>📊 Excel</button>
+          <button className="bouton-pdf" style={{ background: 'var(--succes-fond)', color: 'var(--vert)' }} onClick={exporterChiffresExcel} disabled={meilleurs.length === 0}>📊 Excel</button>
           <button className="bouton-pdf" onClick={exporterChiffresPdf}>📄 PDF</button>
         </div>
       </div>

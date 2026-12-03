@@ -25,6 +25,11 @@ export function delai(jours: number | null | undefined): string {
   return `dans ${jours} jours`
 }
 
+/** Badge court : « Essai Entreprise », « Essentiel », « Gratuit ». */
+export function nomDuPlan(etat: EtatAbonnement): string {
+  return etat.source === 'essai' ? `Essai ${etat.plan.nom}` : etat.plan.nom
+}
+
 export type Periode = 'mois' | 'an'
 
 /** Prix de la période, ou null pour un plan sur devis. */

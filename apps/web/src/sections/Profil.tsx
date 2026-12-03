@@ -9,6 +9,8 @@ import { basculerVerificationDeuxEtapes } from '../outils/doubleFacteur'
 import ChoixPhoto from '../composants/ChoixPhoto'
 import Avatar from '../composants/Avatar'
 import CartePlan from '../composants/CartePlan'
+import { useAbonnement } from '../outils/requetes'
+import { nomDuPlan } from '../outils/abonnement'
 
 const ICONES_ACTIONS: Record<string, string> = {
   vente: '🛒', remboursement: '💰', 'produit.ajout': '➕', 'produit.suppr': '🗑️',
@@ -30,6 +32,9 @@ export default function Profil({ utilisateur, surDeconnexion, surMonPlan }: { ut
   const [notifications, definirNotifications] = useState(notificationsActives())
   const [codeActif, definirCodeActif] = useState(aUnCode())
   const estEmploye = !!utilisateur?.est_employe
+  // L'état calculé par le serveur, pas la colonne `plan` du compte : elle disait
+  // « Gratuit » à un commerçant en plein essai Entreprise.
+  const etatPlan = useAbonnement(!estEmploye).data?.etat
 
   const basculerCode = async () => {
     if (codeActif) {
@@ -91,7 +96,7 @@ export default function Profil({ utilisateur, surDeconnexion, surMonPlan }: { ut
             <div className="panneau-sous-titre">{utilisateur?.telephone || utilisateur?.identifiant}</div>
           </div>
           <span className="case-code" style={{ minWidth: 0, padding: '0 12px', fontSize: 13 }}>
-            {estEmploye ? '🧑‍💼 Employé' : `👑 ${utilisateur?.plan}`}
+            {estEmploye ? '🧑‍💼 Employé' : `👑 ${etatPlan ? nomDuPlan(etatPlan) : '…'}`}
           </span>
         </div>
       </div>
@@ -216,13 +221,6 @@ export default function Profil({ utilisateur, surDeconnexion, surMonPlan }: { ut
             </span>
             <span className="reglage-aller" aria-hidden="true">›</span>
           </button>
-          {utilisateur?.plan !== 'Gratuit' && (
-            <div className="reglage-ligne" style={{ cursor: 'default' }}>
-              <span className="reglage-icone" aria-hidden="true">💳</span>
-              <span className="reglage-corps"><span className="reglage-titre">Abonnement</span></span>
-              <span className="reglage-valeur">👑 {utilisateur?.plan}</span>
-            </div>
-          )}
         </div>
       </div>
 

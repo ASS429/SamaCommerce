@@ -85,7 +85,9 @@ export default defineConfig({
          mettre à jour ; renommé, ce fichier répondrait 404 et le téléphone
          resterait bloqué sur l'ancienne version (cf. glossaire, section 3). */
       registerType: 'autoUpdate',
-      includeAssets: ['icone-192.png', 'icone-512.png'],
+      // Logo et logos Wave / Orange Money : sans eux, hors ligne, l'en-tête, le
+      // reçu et la fenêtre d'encaissement affichaient des images cassées (47 Ko).
+      includeAssets: ['icone-192.png', 'icone-512.png', 'logo-64.png', 'logo-128.png', 'paiement/*.png'],
       manifest: {
         name: 'SamaCommerce — Gestion de boutique',
         short_name: 'SamaCommerce',
@@ -102,7 +104,21 @@ export default defineConfig({
       },
       workbox: {
         navigateFallback: '/index.html',
+        /* Pas de pré-téléchargement pour ce qu'un téléphone n'ouvre jamais : la
+           scène 3D (connexion sur grand écran seulement), le panneau admin, et
+           les dépendances facultatives de jsPDF que notre export n'appelle pas
+           (html2canvas, DOMPurify, canvg). 3 Mo → 1,6 Mo à la première visite,
+           sur des forfaits mobiles payés au Mo. Mis en cache à la 1re utilisation. */
+        globIgnores: [
+          '**/node_modules/**/*', 'sw.js', 'workbox-*.js',
+          '**/SceneBanniere-*', '**/ApplicationAdmin-*', '**/html2canvas-*', '**/purify.es-*', '**/index.es-*',
+        ],
         runtimeCaching: [
+          {
+            urlPattern: ({ url, sameOrigin }) => sameOrigin && url.pathname.startsWith('/assets/'),
+            handler: 'CacheFirst', // fichiers à empreinte : jamais modifiés sous le même nom
+            options: { cacheName: 'morceaux-differes', expiration: { maxEntries: 40 } },
+          },
           {
             // Cache des réponses GET de l'API (consultation hors ligne).
             // Nom différent de l'ancien (`api-cache`, réponses au format

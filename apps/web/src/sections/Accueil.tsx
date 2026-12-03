@@ -6,6 +6,7 @@ import { bulle } from '../outils/bulles'
 import { extraireJetonInvitation } from '../outils/invitation'
 import CartePlan from '../composants/CartePlan'
 import { useAbonnement } from '../outils/requetes'
+import { nomDuPlan } from '../outils/abonnement'
 
 export type Ecran = 'accueil' | 'toutes-boutiques' | 'vente' | 'stock' | 'categories' | 'rapports' | 'inventaire' | 'credits'
   | 'clients' | 'fournisseurs' | 'caisse' | 'commandes' | 'retours' | 'livraisons' | 'boutiques' | 'equipe' | 'profil' | 'ia' | 'plan'
@@ -45,9 +46,7 @@ export default function Accueil({ utilisateur, peutVoir, alertesAutorisees = tru
   // relance la requête.
   const requeteAbonnement = useAbonnement()
   const abonnement = requeteAbonnement.data?.etat
-  const libellePlan = abonnement
-    ? (abonnement.source === 'essai' ? `Essai ${abonnement.plan.nom}` : abonnement.plan.nom)
-    : requeteAbonnement.isError ? '—' : '…'
+  const libellePlan = abonnement ? nomDuPlan(abonnement) : requeteAbonnement.isError ? '—' : '…'
   const [theme, definirTheme] = useState<PreferenceTheme>(lirePreferenceTheme())
   const [invitationInstallation, definirInvitationInstallation] = useState<InvitationInstallation | null>(null)
   const [rejoindreOuvert, definirRejoindreOuvert] = useState(false)
@@ -88,7 +87,7 @@ export default function Accueil({ utilisateur, peutVoir, alertesAutorisees = tru
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: 18 }}>
             <div>
               <div className="police-titre" style={{ fontSize: 23, fontWeight: 800 }}>Bonjour {utilisateur?.nom_commerce || ''} 👋</div>
-              <div style={{ fontSize: 13.5, color: 'var(--attenue)' }}>Voici l'activité de ta boutique aujourd'hui</div>
+              <div style={{ fontSize: 13.5, color: 'var(--attenue)' }}>Voici l'activité de votre boutique aujourd'hui</div>
             </div>
             <button className="bouton-encaisser" style={{ width: 'auto', padding: '13px 22px' }} onClick={() => surNavigation('vente')}>＋ Nouvelle vente</button>
           </div>

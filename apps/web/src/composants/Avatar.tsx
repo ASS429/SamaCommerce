@@ -20,6 +20,9 @@ export default function Avatar({ photo, icone, nom, taille = 46, rayon, classNam
   fond?: string
 }) {
   const r = rayon ?? Math.round(taille * 0.3)
+  // Couleur d'après le FOND, pas le thème : voile blanc sur un en-tête violet →
+  // initiales blanches ; pastel (clair dans les deux thèmes) → violet foncé fixe.
+  const couleurInitiales = fond?.startsWith('rgba(255,255,255') ? '#fff' : '#5B21B6'
   const base: React.CSSProperties = {
     width: taille, height: taille, borderRadius: r, flexShrink: 0,
     display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden',
@@ -37,7 +40,7 @@ export default function Avatar({ photo, icone, nom, taille = 46, rayon, classNam
   return (
     <span className={`avatar ${className}`} aria-hidden="true"
       style={{ ...base, background: fond || fondProduit(nom), fontSize: Math.round(taille * 0.5), lineHeight: 1 }}>
-      {icone || <span className="police-titre" style={{ fontSize: Math.round(taille * 0.36), fontWeight: 800, color: 'var(--marque-fonce)' }}>{initiales(nom)}</span>}
+      {icone || <span className="police-titre" style={{ fontSize: Math.round(taille * 0.36), fontWeight: 800, color: couleurInitiales }}>{initiales(nom)}</span>}
     </span>
   )
 }

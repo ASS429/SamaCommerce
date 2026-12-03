@@ -51,6 +51,9 @@ export default function Vente() {
   const erreur = decrireErreur(requeteProduits.error ?? requeteCategories.error)
   const [client, definirClient] = useState<ClientVente | null>(null)
   const [choixClientOuvert, definirChoixClientOuvert] = useState(false)
+  // Client choisi depuis la fenêtre de crédit : on y revient, sinon le
+  // commerçant devait refaire Encaisser → Crédit.
+  const [choixDepuisCredit, definirChoixDepuisCredit] = useState(false)
   const [clients, definirClients] = useState<ClientPourVente[]>([])
   const [scan, definirScan] = useState(false)
 
@@ -99,11 +102,23 @@ export default function Vente() {
     telephone_client: credit?.telephone_client ?? client?.telephone ?? null,
   })
 
+  /* Un identifiant par ligne, tiré AVANT le premier envoi et réutilisé par la
+     file hors ligne : si le réseau coupe au 2e article, le 1er (déjà reçu) n'est
+     pas remis en file, et celui dont la réponse s'est perdue est reconnu par le
+     serveur (uuid_appareil) au lieu d'être compté deux fois. */
+  const lignesAEnvoyer = () => panier.map((ligne) => ({ ligne, id: uuid() }))
+
+  // Vente terminée : on repart sur « client de passage », sinon la vente
+  // suivante (voire une dette) était attribuée au même client sans qu'on le voie.
+  const terminerVente = (moyen: string) => {
+    definirDerniereVente(panier); definirDernierMoyen(moyen); definirPanier([]); definirClient(null); definirPaiementOuvert(false); definirCreditOuvert(false)
+  }
+
   // T11 — enregistre le panier dans la file hors ligne (IndexedDB).
-  const mettreEnFileHorsLigne = async (moyen: string, credit?: DonneesCredit) => {
-    for (const ligne of panier) {
+  const mettreEnFileHorsLigne = async (moyen: string, credit?: DonneesCredit, lignes = lignesAEnvoyer()) => {
+    for (const { ligne, id } of lignes) {
       const vente: VenteEnAttente = {
-        uuid_appareil: uuid(),
+        uuid_appareil: id,
         produit_id: ligne.produit.id,
         conditionnement_id: ligne.conditionnement?.id ?? null,
         quantite_base: ligne.quantiteBase,
@@ -117,20 +132,23 @@ export default function Vente() {
       await mettreEnFile(vente)
     }
     vibration.reussite()
-    definirDerniereVente(panier); definirDernierMoyen(moyen); definirPanier([]); definirPaiementOuvert(false); definirCreditOuvert(false)
+    terminerVente(moyen)
     bulle('📴 Vente enregistrée hors-ligne — sera synchronisée au retour du réseau', 'info')
   }
 
   const finaliser = async (moyen: string, credit?: DonneesCredit) => {
     // Hors ligne d'emblée → file d'attente locale (aucune vente perdue).
     if (!navigator.onLine) return mettreEnFileHorsLigne(moyen, credit)
+    const lignes = lignesAEnvoyer()
+    let envoyees = 0
     try {
-      for (const ligne of panier) {
-        await Ventes.creer({ produit_id: ligne.produit.id, conditionnement_id: ligne.conditionnement?.id ?? null, quantite_base: ligne.quantiteBase, prix_reel: ligne.prixReel, moyen_paiement: moyen, ...champsClient(credit), date_echeance: credit?.date_echeance ?? null })
+      for (const { ligne, id } of lignes) {
+        await Ventes.creer({ uuid_appareil: id, produit_id: ligne.produit.id, conditionnement_id: ligne.conditionnement?.id ?? null, quantite_base: ligne.quantiteBase, prix_reel: ligne.prixReel, moyen_paiement: moyen, ...champsClient(credit), date_echeance: credit?.date_echeance ?? null })
+        envoyees++
       }
       vibration.reussite()
       pluieDeConfettis() // Design 3.4 — célébration d'encaissement
-      definirDerniereVente(panier); definirDernierMoyen(moyen); definirPanier([]); definirPaiementOuvert(false); definirCreditOuvert(false); recharger()
+      terminerVente(moyen); recharger()
       /* Impression automatique (option) : le reçu s'ouvre et part à
          l'imprimante sans un geste de plus — utile aux boutiques équipées,
          invisible pour les autres. */
@@ -139,8 +157,11 @@ export default function Vente() {
         setTimeout(() => window.print(), 350)
       }
     } catch (e: any) {
-      // Erreur RÉSEAU (pas de réponse du serveur) → on bascule en file hors ligne.
-      if (!e?.response) return mettreEnFileHorsLigne(moyen, credit)
+      // Erreur RÉSEAU (pas de réponse du serveur) → le reste du panier part en file hors ligne.
+      if (!e?.response) return mettreEnFileHorsLigne(moyen, credit, lignes.slice(envoyees))
+      // Refus du serveur (stock insuffisant…) : les articles déjà vendus quittent
+      // le panier, pour qu'un nouvel essai ne les vende pas une seconde fois.
+      if (envoyees > 0) { definirPanier(panier.slice(envoyees)); recharger() }
       definirPaiementOuvert(false); definirCreditOuvert(false)
       bulle(e?.response?.data?.erreur || 'Erreur lors de la vente', 'erreur')
     }
@@ -256,7 +277,7 @@ export default function Vente() {
           total={total}
           client={client}
           clients={clients}
-          surChoixClient={() => { definirCreditOuvert(false); definirChoixClientOuvert(true) }}
+          surChoixClient={() => { definirCreditOuvert(false); definirChoixDepuisCredit(true); definirChoixClientOuvert(true) }}
           surFermeture={() => definirCreditOuvert(false)}
           surValidation={(donnees) => finaliser('credit', donnees)}
         />
@@ -265,8 +286,8 @@ export default function Vente() {
         <ChoixClient
           clients={clients}
           actuel={client}
-          surFermeture={() => definirChoixClientOuvert(false)}
-          surChoix={(c) => { definirClient(c); definirChoixClientOuvert(false) }}
+          surFermeture={() => { definirChoixClientOuvert(false); definirCreditOuvert(choixDepuisCredit); definirChoixDepuisCredit(false) }}
+          surChoix={(c) => { definirClient(c); definirChoixClientOuvert(false); definirCreditOuvert(choixDepuisCredit); definirChoixDepuisCredit(false) }}
         />
       )}
       {scan && <Suspense fallback={null}><ScannerCodeBarres surLecture={surLecture} surFermeture={() => definirScan(false)} /></Suspense>}

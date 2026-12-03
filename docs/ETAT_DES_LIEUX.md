@@ -14,7 +14,7 @@ détail des décisions se sera effacé.
 |---|---|
 | Application web (PWA) | https://samacommerce-web.onrender.com |
 | API | https://samacommerce-api-production-18ae26f8.up.railway.app (Railway, Amsterdam, toujours allumée, depuis le 03/12/2026) ; secours : https://samacommerce-api.onrender.com |
-| Micro-service IA | https://samacommerce-ia.onrender.com |
+| Micro-service IA | Railway, service `samacommerce-ia` (Amsterdam, toujours allumé) depuis le 03/12/2026, joint par l'API sur le réseau privé `http://samacommerce-ia.railway.internal:8001` ; ancienne copie Render (https://samacommerce-ia.onrender.com) plus appelée |
 | Base de données | Railway, service `Postgres` (PostgreSQL 18, Amsterdam, même centre que l'API) depuis le 03/12/2026 ; ancienne base Supabase (`eu-west-1`, Irlande) gardée intacte en secours |
 | Code source | https://github.com/ASS429/SamaCommerce (**public**) |
 
@@ -381,8 +381,9 @@ autres projets) la garde toujours allumée, pour environ 1 $ par mois
 
 - Projet Railway `fearless-fulfillment`, service `samacommerce-api`, région
   Amsterdam, dossier `apps/api`, contrôle de santé `/api/sante`, redéploiement
-  seulement si `apps/api/**` change. Les services `samacommerce-web` et
-  `samacommerce-ia` de ce projet sont débranchés du dépôt (inutiles).
+  seulement si `apps/api/**` change. Le service `samacommerce-web` de ce
+  projet a été supprimé (le site reste sur Render) ; `samacommerce-ia` sert
+  depuis à l'IA (voir plus bas).
 - Le site (toujours sur Render, gratuit) appelle Railway : `VITE_URL_API`
   dans `render.yaml`. L'API Render reste en secours sur la même base pour
   les téléphones dont le service worker n'a pas encore pris la nouvelle
@@ -431,13 +432,30 @@ navigateur, médiane 0,2 s (10 % les plus lentes : 0,34 s) au lieu de 0,5-0,6 s
   sauvegarde a été changé par l'utilisateur et la sauvegarde de contrôle a
   réussi (run 47111666581).
 
+**L'IA a suivi le même jour (~14h UTC).** Sur Render, elle dormait : l'API
+partait le plus souvent sur son calcul de secours. Elle tourne maintenant sur
+Railway (service `samacommerce-ia`, dossier `services/ia`, Amsterdam,
+redéploiement seulement si `services/ia/**` change), et l'API la joint par le
+réseau privé : `URL_SERVICE_IA=http://samacommerce-ia.railway.internal:8001`.
+Mesuré : sonde de `/api/sante` 7 à 14 ms ; les prévisions de la démo sortent
+du modèle (`methode: modele`) et non plus de l'heuristique.
+
+- Piège : `uvicorn --host ::` n'écoute qu'en IPv6 (asyncio), alors que le
+  contrôle de santé de Railway arrive en IPv4 : déploiement refusé. Le réseau
+  privé de cet environnement passe aussi en IPv4, donc `0.0.0.0` suffit.
+- L'ancienne IA Render n'est plus appelée par personne (l'API Render est
+  suspendue) ; elle peut être suspendue à son tour.
+- **Vers le 17/12/2026** : supprimer l'ancienne base Supabase (après une
+  dernière sauvegarde), puis la variable `DB_URL_SUPABASE` de l'API Railway.
+
 ---
 
 ## 4. Dette technique connue
 
-**Le plan gratuit Render.** Les services s'endorment après 15 minutes ; le réveil
-prend 30 à 50 secondes. Un plan payant (~7 $/mois) supprimerait le problème et
-permettrait de garder l'IA éveillée.
+**Le plan gratuit Render** *(réglé le 03/12/2026)*. Les services s'endormaient
+après 15 minutes, avec 30 à 50 secondes de réveil. L'API, la base et l'IA
+sont passées sur Railway (plan Hobby, toujours allumées) ; seul le site,
+statique, reste sur Render, où il ne s'endort pas (voir 3.10).
 
 ---
 

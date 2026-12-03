@@ -1,6 +1,6 @@
 # SamaCommerce — état des lieux
 
-*Dernière mise à jour : 3 octobre 2026.*
+*Dernière mise à jour : 3 décembre 2026 (phase de test, voir 3.9).*
 
 Ce document dit **où en est la plateforme**, **ce qui reste à faire** et **comment
 l'exploiter au quotidien**. Il est fait pour être relu dans trois mois, quand le
@@ -31,14 +31,16 @@ plupart des choix d'exploitation ci-dessous.
 | Cloisonnement des données | Vérifié : chaque commerçant ne voit que sa boutique |
 | Inscription | Ouverte, boutique créée automatiquement |
 | Politique de mot de passe | Refuse les mots de passe déjà compromis |
-| Mot de passe oublié | Envoi réel par e-mail (Resend) |
+| Mot de passe oublié | Envoi réel par e-mail (Resend), mais seulement à l'adresse du titulaire tant que le domaine n'est pas vérifié (3.1). Dépannage : Admin › Commerçants › fiche › « Nouveau mot de passe » ; le commerçant le change ensuite dans Paramètres › Sécurité |
 | Administration | Fermée — les identifiants publics ne fonctionnent plus |
 | Sauvegarde | Quotidienne, chiffrée, **restauration testée** |
 | IA | Modèles entraînés servis (`methode: "modele"`) |
 | Abonnements et administration | En ligne depuis le 02/10/2026 (09h19 UTC) : migration appliquée, 34 contrôles verts en production, parcours « Mon plan » vérifié dans un navigateur (voir 3.6) |
 | Dettes techniques soldées | En ligne depuis le 02/10/2026 (14h30 UTC) : 23 contrôles verts en production, parcours dans un navigateur (ordinateur, téléphone, compte de démonstration) sans erreur (voir 3.7) |
 | Assistant vocal (wolof, français) | En ligne depuis le 03/10/2026 (01h12 UTC), réservé aux abonnés : 26 contrôles verts en production sur 27 (le rouge concerne la remise à zéro de la démonstration, voir 3.8), parcours dans un navigateur sans erreur ; essai réel sur téléphone à faire par le propriétaire |
-| Tests | PHPUnit 187/187 · Vitest 192/192 · pytest 16/16 (dont 6 sur le découpage chronologique, 26/11/2026) |
+| Phase de test | Depuis le 03/12/2026 : 90 jours d'essai Entreprise pour chaque nouveau compte, assistant vocal compris ; la démonstration affiche le même essai (voir 3.9) |
+| Fluidité | Lot du 03/12/2026 : écrans servis en ~0,5 s au lieu de 1,0 à 1,6 s, base à ~65 ms |
+| Tests | PHPUnit 194/194 · Vitest 193/193 · pytest 16/16 (03/12/2026) |
 | Code en français | API, base de données et IA depuis le 29/09/2026 ; site depuis le 30/09/2026 ; finitions et retrait des passerelles de transition le 01/10/2026 (détail : [`GLOSSAIRE_NOMMAGE.md`](GLOSSAIRE_NOMMAGE.md), section 12) |
 
 ---
@@ -320,6 +322,54 @@ dans la bonne langue, bons boutons, 1,5 à 2,8 s.
 de l'écran de connexion avait gardé son texte blanc, dessiné pour l'ancien fond
 violet ; posé sur la carte claire, il était illisible. Il devient une pastille
 teintée (titre 15:1, sous-titre 4,9:1, lisible aussi en thème sombre).
+
+### 3.9 — Phase de test avec de vrais commerçants *(en ligne depuis le 03/12/2026)*
+
+But : confier l'application à des commerçants pour recueillir les données du
+mémoire.
+
+**Gratuit trois mois, tout compris.** Une migration règle l'essai à 90 jours
+sur le plan Entreprise ; l'assistant vocal, d'habitude réservé aux abonnés,
+est ouvert pendant l'essai (la démonstration publique reste sans assistant).
+L'écran d'inscription l'annonce. Les comptes déjà inscrits en profitent aussi
+à partir du 03/12, sauf ceux qui paient déjà.
+**À la fin de la phase de test** : remettre la durée et le plan d'essai voulus
+dans Admin › Paramètres, et retirer la ligne « Phase de test » de l'écran de
+connexion (`sections/Connexion.tsx`).
+
+**Fluidité.** Connexions persistantes à la base (`DB_PERSISTANTE`), limiteur
+de débit en mémoire APCu (`CACHE_LIMITER=apc`), routes et événements mis en
+cache, appels parallèles vers l'IA, mesure `Server-Timing` sur chaque
+réponse, moins de fichiers pré-téléchargés par le site (1,6 Mo au lieu de 3).
+Retour arrière sans redéploiement : `DB_PERSISTANTE=false` et retirer
+`CACHE_LIMITER` dans Render.
+
+**Essai complet de l'application** (petit téléphone 360 px, téléphone
+390 px, tablette, ordinateur, thème sombre, hors ligne, processeur ralenti).
+Défauts trouvés et corrigés : carte d'inscription coupée sur petit écran ;
+champs sans étiquette (le remplissage automatique ne marchait pas) ; badge
+« Gratuit » affiché à un commerçant en essai Entreprise ; choix du client
+impossible depuis la fenêtre de crédit ; client gardé d'une vente à l'autre ;
+**ventes en double** quand le réseau coupait au milieu d'un panier ; graphique
+des rapports sans remplissage ; tutoiement ; nombres mal écrits dans
+l'écran de réapprovisionnement ; contrastes insuffisants en thème sombre ;
+barre de défilement qui clignotait sur ordinateur ; animation de fond
+continue sur téléphone ; logos absents hors ligne ; verrou de la remise à
+zéro de la démonstration posé avant la réussite (corrigé : posé après) ;
+confirmations de l'admin cachées derrière la fiche du commerçant sur
+téléphone ; titre et description des réglages collés.
+
+**Ajouté pour les vrais utilisateurs** : « Nouveau mot de passe » dans la
+fiche d'un commerçant (admin), et « Changer mon mot de passe » dans les
+paramètres. Avant, un commerçant qui oubliait son mot de passe restait
+dehors (3.1), et personne ne pouvait changer le sien une fois connecté.
+
+**Mises en ligne du 03/12/2026** : sauvegarde manuelle chiffrée (réussie)
+puis `9365ee4` à 01h08 UTC (migration de l'essai, fluidité, corrections),
+puis `4ccee19` à 01h30 (mots de passe, admin mobile). Vérifié en
+production : commit annoncé par `/api/sante`, démonstration en essai
+Entreprise jusqu'au 03/03/2027, assistant refusé à la démonstration (403),
+site avec les nouveaux textes et les logos pré-téléchargés.
 
 ---
 

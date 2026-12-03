@@ -166,8 +166,11 @@ services:
       # à la main, le site s'était déployé avec `connect-src 'self'` et chaque
       # écran affichait « Le serveur ne répond pas ». Depuis, une valeur vide
       # fait ÉCHOUER la construction (vite.config.ts).
+      # Depuis le 03/12/2026 l'API servie au site tourne sur Railway (toujours
+      # allumée, plan Hobby). Le service samacommerce-api ci-dessus reste en
+      # secours sur la même base : les téléphones pas encore mis à jour l'appellent.
       - key: VITE_URL_API
-        value: https://samacommerce-api.onrender.com/api
+        value: https://samacommerce-api-production-18ae26f8.up.railway.app/api
     # SPA : toutes les routes retombent sur index.html
     routes:
       - type: rewrite

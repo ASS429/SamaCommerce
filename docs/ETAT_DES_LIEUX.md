@@ -13,7 +13,7 @@ détail des décisions se sera effacé.
 | Élément | Adresse |
 |---|---|
 | Application web (PWA) | https://samacommerce-web.onrender.com |
-| API | https://samacommerce-api.onrender.com |
+| API | https://samacommerce-api-production-18ae26f8.up.railway.app (Railway, Amsterdam, toujours allumée, depuis le 03/12/2026) ; secours : https://samacommerce-api.onrender.com |
 | Micro-service IA | https://samacommerce-ia.onrender.com |
 | Base de données | Supabase (PostgreSQL, pooler `eu-west-1`) |
 | Code source | https://github.com/ASS429/SamaCommerce (**public**) |

@@ -41,9 +41,9 @@ return [
 
     'version' => env('VERSION_APPLICATION', '3.3.0'),
 
-    // Commit déployé, fourni par Render à chaque mise en ligne : il dit quel
-    // code tourne vraiment, alors que la version ci-dessus ne change qu'à la main.
-    'commit' => substr((string) env('RENDER_GIT_COMMIT', ''), 0, 7) ?: null,
+    // Commit déployé, fourni par Render ou Railway à chaque mise en ligne : il dit
+    // quel code tourne vraiment, alors que la version ci-dessus ne change qu'à la main.
+    'commit' => substr((string) (env('RENDER_GIT_COMMIT') ?: env('RAILWAY_GIT_COMMIT_SHA', '')), 0, 7) ?: null,
 
     /*
     |--------------------------------------------------------------------------

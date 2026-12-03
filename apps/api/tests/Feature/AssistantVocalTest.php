@@ -60,6 +60,7 @@ class AssistantVocalTest extends TestCase
     public function test_l_assistant_reste_ferme_aux_comptes_hors_de_la_beta(): void
     {
         config(['assistant_vocal.comptes' => ['autre@test.sn']]);
+        $this->proprietaire->update(['essai_jusqu_au' => null]); // ni dans la liste, ni en essai, ni abonné
         Http::fake();
 
         $this->getJson('/api/assistant-vocal/etat', $this->entetes($this->jeton))
@@ -114,20 +115,21 @@ class AssistantVocalTest extends TestCase
             ->assertOk()->assertJson(['disponible' => true, 'questions_restantes' => 40]);
     }
 
-    public function test_ni_l_essai_gratuit_ni_le_plan_gratuit_n_ont_l_assistant(): void
+    public function test_l_essai_gratuit_a_l_assistant_mais_pas_le_plan_gratuit(): void
     {
         config(['assistant_vocal.comptes' => []]);
         Http::fake();
 
-        // Juste inscrit : essai du plan Pro, mais aucun abonnement payé.
+        // Juste inscrit : essai (phase de test), toutes les fonctionnalités, sans rien payer.
         $this->assertNotNull($this->proprietaire->essai_jusqu_au);
+        $this->getJson('/api/assistant-vocal/etat', $this->entetes($this->jeton))
+            ->assertJson(['disponible' => true, 'questions_restantes' => 40]);
+
+        // Essai terminé : plan Gratuit, plus d'assistant.
+        $this->proprietaire->update(['essai_jusqu_au' => null]);
         $this->getJson('/api/assistant-vocal/etat', $this->entetes($this->jeton))->assertJson(['disponible' => false]);
         $this->postJson('/api/assistant-vocal/questions', ['langue' => 'fr', 'texte' => 'Bonjour'], $this->entetes($this->jeton))
             ->assertForbidden();
-
-        // Essai terminé : plan Gratuit.
-        $this->proprietaire->update(['essai_jusqu_au' => null]);
-        $this->getJson('/api/assistant-vocal/etat', $this->entetes($this->jeton))->assertJson(['disponible' => false]);
         Http::assertNothingSent();
     }
 

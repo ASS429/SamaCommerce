@@ -36,15 +36,18 @@ class AbonnementCommercantTest extends TestCase
         ], $this->entetes($jeton));
     }
 
-    public function test_l_inscription_offre_trente_jours_du_plan_pro(): void
+    public function test_l_inscription_offre_trois_mois_du_plan_entreprise(): void
     {
         [$commercant, $jeton] = $this->inscrireCommercant();
 
+        // Phase de test : toutes les fonctionnalités pendant 90 jours.
         $etat = $this->getJson('/api/abonnement', $this->entetes($jeton))->assertOk()->json();
-        $this->assertSame('pro', $etat['etat']['plan']['code']);
+        $this->assertSame('entreprise', $etat['etat']['plan']['code']);
         $this->assertSame('essai', $etat['etat']['source']);
-        $this->assertSame('2026-11-19', $etat['etat']['essai_jusqu_au']);
-        $this->assertSame(30, $etat['etat']['jours_restants']);
+        $this->assertSame('2027-01-18', $etat['etat']['essai_jusqu_au']);
+        $this->assertSame(90, $etat['etat']['jours_restants']);
+        $this->assertSame(['boutiques' => null, 'employes' => null, 'produits' => null, 'ia' => null], $etat['etat']['limites']);
+        $this->assertEqualsCanonicalizing(array_keys(\App\Models\Plan::FONCTIONNALITES), $etat['etat']['fonctionnalites']);
         $this->assertSame('77 000 00 01', $etat['paiement']['numero_wave']);
         $this->assertCount(4, $etat['plans']);
         // Le plan PAYÉ reste « Gratuit » : l'essai n'est pas un paiement.
@@ -126,7 +129,7 @@ class AbonnementCommercantTest extends TestCase
     public function test_apres_l_essai_les_ajouts_au_dela_du_plan_gratuit_sont_refuses_sans_rien_retirer(): void
     {
         [$proprietaire, $jeton] = $this->inscrireCommercant();
-        // Pendant l'essai Pro : fournisseurs, rapports complets, boutiques…
+        // Pendant l'essai : fournisseurs, rapports complets, boutiques…
         $fournisseur = $this->postJson('/api/fournisseurs', ['nom' => 'Grossiste'], $this->entetes($jeton))->assertCreated()->json('id');
         Produit::withoutEvents(function () use ($proprietaire) {
             for ($i = 1; $i <= 100; $i++) {
@@ -134,8 +137,8 @@ class AbonnementCommercantTest extends TestCase
             }
         });
 
-        // Un mois plus tard (nouveau jeton : les jetons expirent au bout de 7 jours).
-        $this->travel(31)->days();
+        // Après les 90 jours d'essai (nouveau jeton : les jetons expirent au bout de 7 jours).
+        $this->travel(91)->days();
         $jeton = $proprietaire->createToken('test')->plainTextToken;
         $etat = $this->getJson('/api/abonnement', $this->entetes($jeton))->json('etat');
         $this->assertSame('gratuit', $etat['plan']['code']);
@@ -165,7 +168,7 @@ class AbonnementCommercantTest extends TestCase
     public function test_le_quota_de_conseils_ia_du_plan_gratuit(): void
     {
         [$commercant] = $this->inscrireCommercant();
-        $this->travel(31)->days();
+        $this->travel(91)->days();
         $jeton = $commercant->createToken('test')->plainTextToken;
 
         for ($i = 0; $i < 5; $i++) {

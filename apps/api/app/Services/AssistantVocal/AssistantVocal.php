@@ -45,11 +45,12 @@ final class AssistantVocal
     /**
      * Ouvert au commerçant ?
      *
-     * Réservé aux ABONNÉS dont le plan inclut l'assistant : période payée (ou
-     * offerte par l'administrateur), ou délai de grâce. Pas pendant l'essai
-     * gratuit : chaque question est facturée par Soynade. La liste
-     * COMPTES_ASSISTANT_VOCAL l'ouvre EN PLUS à d'autres comptes, pour les
-     * essais (« * » = tout le monde).
+     * Ouvert quand le plan qui s'applique inclut l'assistant : période payée
+     * (ou offerte par l'administrateur), délai de grâce, ou essai gratuit
+     * (phase de test, décision du 02/12/2026 : toutes les fonctions pendant
+     * l'essai ; chaque question reste facturée par Soynade, d'où le quota
+     * quotidien). La liste COMPTES_ASSISTANT_VOCAL l'ouvre EN PLUS à d'autres
+     * comptes (« * » = tout le monde).
      */
     public static function estOuvertA(Utilisateur $proprietaire): bool
     {
@@ -62,7 +63,7 @@ final class AssistantVocal
         }
         $etat = Abonnements::etat($proprietaire);
 
-        return in_array($etat->source, ['paye', 'grace'], true) && $etat->inclut(self::FONCTIONNALITE);
+        return in_array($etat->source, ['paye', 'grace', 'essai'], true) && $etat->inclut(self::FONCTIONNALITE);
     }
 
     /** Recopié à la main dans Render : « Fatou@Mail.sn » ou « 77 123 45 67 » désignent le même compte. */

@@ -3,6 +3,7 @@
 namespace Tests\Feature\Outils;
 
 use App\Mail\CodeParEmail;
+use App\Models\ReglagesAbonnement;
 use App\Models\Utilisateur;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Hash;
@@ -255,6 +256,9 @@ trait RejeuScenario
         $this->app->setLocale('fr');
         $this->app['translator']->setFallback('en');
         $this->travelTo(Carbon::parse('2026-09-15 10:00:00'));
+        // Scénario enregistré avec l'essai Pro de 30 jours (avant la phase de test du 02/12/2026).
+        ReglagesAbonnement::courants()->update(['duree_essai_jours' => 30, 'plan_essai' => 'pro']);
+        ReglagesAbonnement::oublier();
         Utilisateur::create([
             'identifiant' => 'admin@samacommerce.sn', 'mot_de_passe' => Hash::make('MotDePasseAdmin2026'),
             'nom_commerce' => 'Admin', 'role' => 'admin', 'plan' => 'Premium',

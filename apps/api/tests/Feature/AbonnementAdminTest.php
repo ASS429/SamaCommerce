@@ -33,7 +33,8 @@ class AbonnementAdminTest extends TestCase
     {
         parent::setUp();
         $this->travelTo(Carbon::parse('2026-10-20 10:00:00'));
-        ReglagesAbonnement::courants()->update(['numero_wave' => '77 000 00 01', 'numero_orange' => '78 000 00 02']);
+        // Calendrier vérifié avec un essai Pro de 30 jours ; la durée en vigueur (phase de test) est vérifiée dans AbonnementCommercantTest.
+        ReglagesAbonnement::courants()->update(['numero_wave' => '77 000 00 01', 'numero_orange' => '78 000 00 02', 'duree_essai_jours' => 30, 'plan_essai' => 'pro']);
         ReglagesAbonnement::oublier();
         $admin = Utilisateur::create([
             'identifiant' => 'admin@test.sn', 'mot_de_passe' => bcrypt('Password123'), 'role' => 'admin', 'nom_commerce' => 'Admin',

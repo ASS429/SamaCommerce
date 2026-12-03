@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Models\Categorie;
 use App\Models\Produit;
+use App\Models\ReglagesAbonnement;
 use App\Models\Tontine;
 use App\Models\Utilisateur;
 use App\Models\Vente;
@@ -47,7 +48,9 @@ class AmorceurDemo extends Seeder
                 'statut' => 'Actif',
                 'plan' => 'Gratuit',
                 'statut_demande_premium' => 'validé',
-                'essai_jusqu_au' => Carbon::today()->addDays(30),
+                // La durée réglée (90 j pendant la phase de test), jamais moins de 30 :
+                // la démo doit annoncer le même essai que l'inscription.
+                'essai_jusqu_au' => Carbon::today()->addDays(max(30, ReglagesAbonnement::courants()->duree_essai_jours)),
                 'double_facteur_actif' => false,
                 'photo' => null,
                 'preferences' => null,

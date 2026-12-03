@@ -447,6 +447,33 @@ class ControleurAuthentification extends Controleur
         ]);
     }
 
+    /**
+     * Changer son mot de passe une fois connecté (avant : impossible, et le mot
+     * de passe provisoire donné par l'administrateur restait à vie). Les autres
+     * appareils sont déconnectés, celui-ci reste connecté. Jamais sur le compte
+     * public de démonstration : il le fermerait aux visiteurs suivants.
+     */
+    public function changerMotDePasse(Request $requete)
+    {
+        $reel = $requete->attributes->get('utilisateur_reel') ?? $requete->user();
+        if ($reel->estCompteDemo()) {
+            return response()->json(['erreur' => 'Le compte de démonstration garde son mot de passe.'], 403);
+        }
+        $donnees = $requete->validate([
+            'mot_de_passe_actuel' => ['required', 'string'],
+            'mot_de_passe' => $this->reglesMotDePasse(),
+        ]);
+        if (! Hash::check($donnees['mot_de_passe_actuel'], $reel->mot_de_passe)) {
+            throw ValidationException::withMessages(['mot_de_passe_actuel' => ['Mot de passe actuel incorrect.']]);
+        }
+
+        $reel->update(['mot_de_passe' => Hash::make($donnees['mot_de_passe'])]);
+        $actuel = $reel->currentAccessToken()?->id;
+        $reel->tokens()->when($actuel, fn ($q) => $q->where('id', '<>', $actuel))->delete();
+
+        return response()->json(['message' => 'Mot de passe changé. Vos autres appareils sont déconnectés.']);
+    }
+
     /** Mise à jour du profil / de la boutique principale. */
     public function modifierProfil(Request $requete)
     {

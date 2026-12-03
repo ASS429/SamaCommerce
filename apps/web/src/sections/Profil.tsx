@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { modifierProfil, enregistrerUtilisateur, lireUtilisateur, deconnecterPartout, JournalActivite, type Activite, type Utilisateur } from '../outils/api'
+import { modifierProfil, changerMotDePasse, enregistrerUtilisateur, lireUtilisateur, deconnecterPartout, JournalActivite, type Activite, type Utilisateur } from '../outils/api'
 import { bulle, demanderSaisie, demanderConfirmation } from '../outils/bulles'
 import { activerNotifications, desactiverNotifications, notificationsActives, notificationsPrisesEnCharge } from '../outils/notifications'
 import { aUnCode, definirCode, retirerCode } from '../outils/verrouPin'
@@ -15,6 +15,50 @@ import { nomDuPlan } from '../outils/abonnement'
 const ICONES_ACTIONS: Record<string, string> = {
   vente: '🛒', remboursement: '💰', 'produit.ajout': '➕', 'produit.suppr': '🗑️',
   'caisse.cloture': '🔒', 'equipe.invitation': '✉️', 'equipe.retrait': '👋',
+}
+
+/** Ancien + nouveau mot de passe ; les autres appareils sont déconnectés par le serveur. */
+function ChangementMotDePasse() {
+  const [ouvert, definirOuvert] = useState(false)
+  const [actuel, definirActuel] = useState('')
+  const [nouveau, definirNouveau] = useState('')
+  const [erreur, definirErreur] = useState('')
+  const [envoi, definirEnvoi] = useState(false)
+
+  const valider = async (e: React.FormEvent) => {
+    e.preventDefault(); definirEnvoi(true); definirErreur('')
+    try {
+      bulle((await changerMotDePasse(actuel, nouveau)).message, 'succes')
+      definirOuvert(false); definirActuel(''); definirNouveau('')
+    } catch (e: any) {
+      const donnees = e?.response?.data
+      definirErreur(donnees?.erreur || (donnees?.errors ? (Object.values(donnees.errors)[0] as string[])[0] : 'Pas de connexion : réessayez.'))
+    } finally { definirEnvoi(false) }
+  }
+
+  return (
+    <>
+      <button className="reglage-ligne" aria-expanded={ouvert} onClick={() => definirOuvert(!ouvert)}>
+        <span className="reglage-icone" aria-hidden="true">🔑</span>
+        <span className="reglage-corps">
+          <span className="reglage-titre">Changer mon mot de passe</span>
+          <span className="reglage-description">Par exemple après un mot de passe provisoire</span>
+        </span>
+        <span className="reglage-aller" aria-hidden="true">{ouvert ? '⌄' : '›'}</span>
+      </button>
+      {ouvert && (
+        <form onSubmit={valider} style={{ padding: '4px 0 12px' }}>
+          <div className="groupe-champ"><label htmlFor="mdp-actuel">Mot de passe actuel</label>
+            <input id="mdp-actuel" type="password" autoComplete="current-password" value={actuel} onChange={(e) => definirActuel(e.target.value)} required /></div>
+          <div className="groupe-champ"><label htmlFor="mdp-nouveau">Nouveau mot de passe</label>
+            <input id="mdp-nouveau" type="password" autoComplete="new-password" minLength={8} value={nouveau} onChange={(e) => definirNouveau(e.target.value)} required aria-describedby="mdp-aide" /></div>
+          <div id="mdp-aide" style={{ fontSize: 13, color: 'var(--attenue)', marginBottom: 10 }}>8 caractères au moins, avec des lettres et des chiffres.</div>
+          {erreur && <div className="ligne-alerte" role="alert" style={{ marginBottom: 10 }}>{erreur}</div>}
+          <button type="submit" className="bouton-principal" disabled={envoi || !actuel || nouveau.length < 8}>{envoi ? 'Envoi…' : 'Changer le mot de passe'}</button>
+        </form>
+      )}
+    </>
+  )
 }
 
 export default function Profil({ utilisateur, surDeconnexion, surMonPlan }: { utilisateur: Utilisateur | null; surDeconnexion: () => void; surMonPlan: () => void }) {
@@ -213,6 +257,7 @@ export default function Profil({ utilisateur, surDeconnexion, surMonPlan }: { ut
       <div className="carte">
         <div className="carte-titre">🛡️ Sécurité du compte</div>
         <div className="reglages-liste">
+          <ChangementMotDePasse />
           <button className="reglage-ligne" onClick={deconnecterTousLesAppareils}>
             <span className="reglage-icone" aria-hidden="true" style={{ background: 'var(--attention-fond)' }}>📵</span>
             <span className="reglage-corps">

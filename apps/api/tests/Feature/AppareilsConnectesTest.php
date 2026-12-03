@@ -52,6 +52,36 @@ class AppareilsConnectesTest extends TestCase
         $this->assertTrue($appareils[0]['actuel']);
     }
 
+    /** Changer son mot de passe : l'actuel est exigé, les autres appareils tombent, pas celui-ci. */
+    public function test_changer_son_mot_de_passe(): void
+    {
+        $this->postJson('/api/auth/inscription', [
+            'identifiant' => 'patron@test.sn', 'mot_de_passe' => 'Password123', 'nom_appareil' => 'ordi-1a2b3c4d',
+        ])->assertCreated();
+        $jeton = $this->postJson('/api/auth/connexion', [
+            'identifiant' => 'patron@test.sn', 'mot_de_passe' => 'Password123', 'nom_appareil' => 'mobile-9z8y7x6w',
+        ])->assertOk()->json('jeton');
+
+        $this->putJson('/api/auth/mot-de-passe', ['mot_de_passe_actuel' => 'Faux12345', 'mot_de_passe' => 'Nouveau2026'], $this->entetes($jeton))
+            ->assertStatus(422)->assertJsonValidationErrors('mot_de_passe_actuel');
+        $this->putJson('/api/auth/mot-de-passe', ['mot_de_passe_actuel' => 'Password123', 'mot_de_passe' => 'court'], $this->entetes($jeton))
+            ->assertStatus(422)->assertJsonValidationErrors('mot_de_passe');
+        $this->putJson('/api/auth/mot-de-passe', ['mot_de_passe_actuel' => 'Password123', 'mot_de_passe' => 'Nouveau2026'], $this->entetes($jeton))->assertOk();
+
+        $this->assertCount(1, $this->getJson('/api/auth/appareils', $this->entetes($jeton))->assertOk()->json());
+        $this->postJson('/api/auth/connexion', ['identifiant' => 'patron@test.sn', 'mot_de_passe' => 'Password123'])->assertStatus(422);
+        $this->postJson('/api/auth/connexion', ['identifiant' => 'patron@test.sn', 'mot_de_passe' => 'Nouveau2026'])->assertOk();
+    }
+
+    /** Le compte public de démonstration garde son mot de passe. */
+    public function test_la_demo_ne_change_pas_de_mot_de_passe(): void
+    {
+        $demo = \App\Models\Utilisateur::create(['identifiant' => config('app.compte_demo'), 'mot_de_passe' => bcrypt('password'), 'role' => 'commercant']);
+        $jeton = $demo->createToken('ordi-demo')->plainTextToken;
+
+        $this->putJson('/api/auth/mot-de-passe', ['mot_de_passe_actuel' => 'password', 'mot_de_passe' => 'Nouveau2026'], $this->entetes($jeton))->assertForbidden();
+    }
+
     public function test_deconnecter_les_autres_garde_cet_appareil(): void
     {
         [$proprietaire, $jeton] = $this->inscrireCommercant();

@@ -278,6 +278,26 @@ class AbonnementAdminTest extends TestCase
         $this->postJson('/api/auth/connexion', ['identifiant' => 'bloque@test.sn', 'mot_de_passe' => 'Password123'])->assertOk();
     }
 
+    /** Mot de passe oublié : l'administrateur rend l'accès, l'ancien mot de passe et les sessions tombent. */
+    public function test_l_administrateur_donne_un_mot_de_passe_provisoire(): void
+    {
+        [$commercant, $jeton] = $this->inscrireCommercant('oubli@test.sn');
+
+        $provisoire = $this->admin('POST', "/api/admin/utilisateurs/{$commercant->id}/mot-de-passe")->assertOk()->json('mot_de_passe_provisoire');
+        $this->assertMatchesRegularExpression('/^[a-z0-9]{4}-\d{4}-[a-z0-9]{4}$/', $provisoire);
+
+        $this->getJson('/api/auth/moi', $this->entetes($jeton))->assertUnauthorized();
+        $this->postJson('/api/auth/connexion', ['identifiant' => 'oubli@test.sn', 'mot_de_passe' => 'Password123'])->assertStatus(422);
+        $this->postJson('/api/auth/connexion', ['identifiant' => 'oubli@test.sn', 'mot_de_passe' => $provisoire])->assertOk();
+
+        // Ni un administrateur, ni le compte public de démonstration, ni un non-administrateur.
+        $this->admin('POST', "/api/admin/utilisateurs/{$this->idAdmin}/mot-de-passe")->assertStatus(422);
+        $demo = Utilisateur::create(['identifiant' => config('app.compte_demo'), 'mot_de_passe' => bcrypt('password'), 'role' => 'commercant']);
+        $this->admin('POST', "/api/admin/utilisateurs/{$demo->id}/mot-de-passe")->assertStatus(422);
+        [, $autreJeton] = $this->inscrireCommercant('curieux@test.sn');
+        $this->postJson("/api/admin/utilisateurs/{$commercant->id}/mot-de-passe", [], $this->entetes($autreJeton))->assertForbidden();
+    }
+
     /** Un retrait ou un transfert ne vide pas un compte au-delà de son solde. */
     public function test_retraits_et_transferts_restent_dans_le_solde(): void
     {

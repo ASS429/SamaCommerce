@@ -566,6 +566,8 @@ export const Admin = {
   bloquer: (id: number) => api.put(`/admin/utilisateurs/${id}/bloquer`),
   activer: (id: number) => api.put(`/admin/utilisateurs/${id}/activer`),
   supprimer: (id: number) => api.delete(`/admin/utilisateurs/${id}`),
+  nouveauMotDePasse: (id: number) =>
+    api.post<{ mot_de_passe_provisoire: string }>(`/admin/utilisateurs/${id}/mot-de-passe`).then((r) => r.data),
   relancer: (id: number) =>
     api.post<{ message: string; texte: string; lien_whatsapp: string | null; email_envoye: boolean }>(`/admin/utilisateurs/${id}/relancer`).then((r) => r.data),
 
@@ -642,6 +644,10 @@ export function modifierPreferences(preferences: Preferences) {
 
 export function modifierProfil(charge: { nom_commerce?: string; telephone?: string; photo?: string | null }) {
   return api.put('/auth/profil', charge).then((r) => r.data)
+}
+
+export function changerMotDePasse(actuel: string, nouveau: string) {
+  return api.put<{ message: string }>('/auth/mot-de-passe', { mot_de_passe_actuel: actuel, mot_de_passe: nouveau }).then((r) => r.data)
 }
 
 export const fcfa = (n: number) => new Intl.NumberFormat('fr-FR').format(Math.round(n)) + ' F'

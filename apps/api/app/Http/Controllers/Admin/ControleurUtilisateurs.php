@@ -37,7 +37,7 @@ class ControleurUtilisateurs extends Controleur
             'telephone' => ['nullable', 'string', 'max:32'],
         ]);
 
-        $motDePasse = Str::lower(Str::random(4)).'-'.random_int(1000, 9999).'-'.Str::lower(Str::random(4));
+        $motDePasse = self::motDePasseProvisoire();
         $essai = ReglagesAbonnement::courants()->duree_essai_jours;
 
         $utilisateur = Utilisateur::create([
@@ -59,6 +59,34 @@ class ControleurUtilisateurs extends Controleur
         $utilisateur->update(['boutique_active_id' => $boutique->id]);
 
         return response()->json($utilisateur->fresh()->toArray() + ['mot_de_passe_provisoire' => $motDePasse], 201);
+    }
+
+    /** Lisible et dictable au téléphone : « abcd-1234-efgh ». */
+    private static function motDePasseProvisoire(): string
+    {
+        return Str::lower(Str::random(4)).'-'.random_int(1000, 9999).'-'.Str::lower(Str::random(4));
+    }
+
+    /**
+     * Mot de passe oublié, dépannage par l'administrateur : tant qu'aucun
+     * domaine n'est vérifié chez Resend, le code de réinitialisation ne part
+     * qu'à l'adresse du titulaire du compte Resend, et un commerçant restait
+     * enfermé dehors. Nouveau mot de passe provisoire, montré une seule fois ;
+     * les appareils déjà connectés sont déconnectés. Jamais pour un
+     * administrateur ni pour le compte public de démonstration.
+     */
+    public function nouveauMotDePasse(int $id)
+    {
+        $utilisateur = Utilisateur::findOrFail($id);
+        if ($utilisateur->role !== 'commercant' || $utilisateur->estCompteDemo()) {
+            return response()->json(['erreur' => 'Ce compte ne peut pas recevoir de mot de passe provisoire.'], 422);
+        }
+
+        $motDePasse = self::motDePasseProvisoire();
+        $utilisateur->update(['mot_de_passe' => Hash::make($motDePasse)]);
+        $utilisateur->tokens()->delete();
+
+        return response()->json(['mot_de_passe_provisoire' => $motDePasse]);
     }
 
     /**

@@ -61,6 +61,9 @@ class ContratFrancaisTest extends TestCase
         'GET|HEAD api/assistant-vocal/etat',
         'POST api/assistant-vocal/questions',
         'POST api/assistant-vocal/questions/{id}/voix',
+        // Mots de passe (03/12/2026), éprouvés par AbonnementAdminTest et AppareilsConnectesTest.
+        'POST api/admin/utilisateurs/{id}/mot-de-passe',
+        'PUT api/auth/mot-de-passe',
     ];
 
     public function test_chaque_route_francaise_repond_comme_l_ancienne(): void

@@ -73,6 +73,7 @@ Route::middleware(['auth:sanctum', 'proprietaire', 'throttle:api'])->group(funct
     Route::get('/auth/appareils', [ControleurAuthentification::class, 'appareils']);
     Route::post('/auth/deconnexion-autres', [ControleurAuthentification::class, 'deconnecterAutres']);
     Route::put('/auth/profil', [ControleurAuthentification::class, 'modifierProfil']);
+    Route::put('/auth/mot-de-passe', [ControleurAuthentification::class, 'changerMotDePasse'])->middleware('throttle:5,1');
     // Réglages d'écran du compte connecté (sections masquées, impression auto).
     Route::put('/auth/preferences', [ControleurAuthentification::class, 'modifierPreferences']);
     Route::put('/auth/double-facteur', [ControleurAuthentification::class, 'basculerDoubleFacteur']);
@@ -256,6 +257,7 @@ Route::middleware(['auth:sanctum', 'admin'])->prefix('admin')->group(function ()
     Route::put('/utilisateurs/{id}/activer', [ControleurUtilisateurs::class, 'activer']);
     Route::delete('/utilisateurs/{id}', [ControleurUtilisateurs::class, 'supprimer']);
     Route::post('/utilisateurs/{id}/relancer', [ControleurUtilisateurs::class, 'relancer']);
+    Route::post('/utilisateurs/{id}/mot-de-passe', [ControleurUtilisateurs::class, 'nouveauMotDePasse']);
 
     // Commerçants : plan qui s'applique, fiche, gestes (jours offerts, plan)
     Route::get('/commercants', [ControleurCommercants::class, 'lister']);

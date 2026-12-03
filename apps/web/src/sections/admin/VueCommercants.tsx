@@ -4,7 +4,7 @@
 
 import { useEffect, useState, type FormEvent } from 'react'
 import { keepPreviousData, useMutation, useQuery } from '@tanstack/react-query'
-import { ArrowLeft, Ban, CalendarPlus, ChevronLeft, ChevronRight, Copy, Gift, Mail, MessageCircle, Repeat, RotateCcw, Search, Store, Trash2, UserPlus } from 'lucide-react'
+import { ArrowLeft, Ban, CalendarPlus, ChevronLeft, ChevronRight, Copy, Gift, KeyRound, Mail, MessageCircle, Repeat, RotateCcw, Search, Store, Trash2, UserPlus } from 'lucide-react'
 import { Admin, fcfa, type CleLimite, type CodePlan, type FicheCommercant, type FiltreCommercants, type LigneCommercant, type MoyenAbonnement, type PaiementAbonnement, type PlanPublic } from '../../outils/api'
 import { LIBELLES_LIMITES, dateLongue, texteUtilisation } from '../../outils/abonnement'
 import { bulle, demanderConfirmation } from '../../outils/bulles'
@@ -27,6 +27,19 @@ const FILTRES: { id: FiltreCommercants; libelle: string }[] = [
 const PAR_PAGE = 25
 const CLES_LIMITES: CleLimite[] = ['produits', 'boutiques', 'employes', 'ia']
 const STATUTS_PAIEMENT: Record<PaiementAbonnement['statut'], string> = { en_attente: 'à vérifier', valide: 'validé', refuse: 'refusé' }
+
+/** Mot de passe provisoire, montré une seule fois : à copier ou à noter. */
+function MotDePasseProvisoire({ valeur }: { valeur: string }) {
+  const copier = async () => {
+    try { await navigator.clipboard.writeText(valeur); bulle('Mot de passe copié.') } catch { bulle('Copie impossible : notez-le à la main.', 'info') }
+  }
+  return (
+    <div className="adm-motpasse">
+      <code>{valeur}</code>
+      <button type="button" className="adm-bouton adm-bouton--contour" onClick={copier}><Copy size={16} aria-hidden="true" />Copier</button>
+    </div>
+  )
+}
 
 export default function VueCommercants({ params }: { params: URLSearchParams }) {
   const brut = params.get('filtre')
@@ -182,6 +195,7 @@ function VoletCommercant({ id, plans, surFermer }: { id: number; plans: PlanPubl
     onSuccess: () => { bulle('Compte supprimé.'); rafraichir(); surFermer() },
     onError: signalerErreur,
   })
+  const motDePasse = useMutation({ mutationFn: () => Admin.nouveauMotDePasse(id), onError: signalerErreur })
 
   const retour = (
     <button type="button" className="adm-bouton adm-bouton--contour adm-volet-retour" onClick={surFermer}>
@@ -198,6 +212,9 @@ function VoletCommercant({ id, plans, surFermer }: { id: number; plans: PlanPubl
   const attente = f.paiements.find((p) => p.statut === 'en_attente')
   const occupe = basculer.isPending || supprimer.isPending
 
+  const confirmerMotDePasse = async () => {
+    if (await demanderConfirmation(`Donner un nouveau mot de passe à ${nom} ? L’ancien ne marchera plus et ses appareils seront déconnectés.`, 'Changer')) motDePasse.mutate()
+  }
   const confirmerBlocage = async () => {
     if (bloque) { basculer.mutate(false); return }
     if (await demanderConfirmation(`Bloquer ${nom} ? Il est déconnecté de tous ses appareils et ne peut plus se connecter tant que vous ne le réactivez pas.`, 'Bloquer')) basculer.mutate(true)
@@ -251,11 +268,22 @@ function VoletCommercant({ id, plans, surFermer }: { id: number; plans: PlanPubl
         <button type="button" className="adm-bouton adm-bouton--doux" aria-expanded={formulaire === 'plan'} onClick={() => definirFormulaire(formulaire === 'plan' ? null : 'plan')}>
           <Repeat size={18} aria-hidden="true" />Changer de plan
         </button>
+        <button type="button" className="adm-bouton adm-bouton--doux" disabled={motDePasse.isPending} onClick={confirmerMotDePasse}>
+          <KeyRound size={18} aria-hidden="true" />{motDePasse.isPending ? 'Envoi…' : 'Nouveau mot de passe'}
+        </button>
         <button type="button" className={`adm-bouton ${bloque ? 'adm-bouton--contour' : 'adm-bouton--danger'}`} disabled={occupe} onClick={confirmerBlocage}>
           {bloque ? <RotateCcw size={18} aria-hidden="true" /> : <Ban size={18} aria-hidden="true" />}
           {bloque ? 'Réactiver le compte' : 'Bloquer le compte'}
         </button>
       </div>
+
+      {motDePasse.data && (
+        <section className="adm-pile" role="status" aria-labelledby={`motpasse-${f.id}`}>
+          <h3 id={`motpasse-${f.id}`} className="adm-h3">Nouveau mot de passe provisoire</h3>
+          <p className="adm-legende">Transmettez-le au commerçant (identifiant : {f.identifiant}). Il ne sera plus affiché ; il pourra le changer dans ses paramètres.</p>
+          <MotDePasseProvisoire valeur={motDePasse.data.mot_de_passe_provisoire} />
+        </section>
+      )}
 
       {formulaire === 'offrir' && <FormulaireOffrir fiche={f} plans={plans} surFini={() => definirFormulaire(null)} />}
       {formulaire === 'plan' && <FormulairePlan fiche={f} plans={plans} surFini={() => definirFormulaire(null)} />}
@@ -427,22 +455,16 @@ function AjoutCommercant({ surFermer }: { surFermer: () => void }) {
 
   if (creer.data) {
     const compte = creer.data
-    const copier = async () => {
-      try { await navigator.clipboard.writeText(compte.mot_de_passe_provisoire); bulle('Mot de passe copié.') } catch { bulle('Copie impossible : notez-le à la main.', 'info') }
-    }
     return (
       <section className="adm-carte" aria-labelledby="titre-compte-cree" role="status">
         <h2 id="titre-compte-cree" className="adm-h2">Compte créé pour {nomCommercant(compte)}</h2>
         <p className="adm-soustitre">
-          Transmettez ces accès au commerçant. Le mot de passe provisoire ne sera plus affiché ; il pourra le changer ensuite.
+          Transmettez ces accès au commerçant. Le mot de passe provisoire ne sera plus affiché ; il pourra le changer dans ses paramètres.
         </p>
         <dl className="adm-dl">
           <div><dt>Identifiant</dt><dd>{compte.identifiant}</dd></div>
         </dl>
-        <div className="adm-motpasse">
-          <code>{compte.mot_de_passe_provisoire}</code>
-          <button type="button" className="adm-bouton adm-bouton--contour" onClick={copier}><Copy size={16} aria-hidden="true" />Copier</button>
-        </div>
+        <MotDePasseProvisoire valeur={compte.mot_de_passe_provisoire} />
         <div className="adm-actions">
           <button type="button" className="adm-bouton" onClick={() => { surFermer(); aller('commercants', { id: compte.id }) }}>Ouvrir sa fiche</button>
           <button type="button" className="adm-bouton adm-bouton--contour" onClick={surFermer}>Terminé</button>

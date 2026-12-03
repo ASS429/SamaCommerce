@@ -19,9 +19,11 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 # Apache : servir Laravel depuis /public + limites adaptées au free tier (512 Mo).
 ENV APACHE_DOCUMENT_ROOT=/var/www/html/public
 # Recette officielle docker-php pour déplacer le DocumentRoot.
+# KeepAlive Off : derrière le relais de Railway, chaque connexion gardée ouverte
+# immobilisait un des 4 processus pendant 5 s (requêtes en attente 4-6 s, 03/12/2026).
 RUN sed -ri -e 's!/var/www/html!${APACHE_DOCUMENT_ROOT}!g' /etc/apache2/sites-available/*.conf \
     && sed -ri -e 's!/var/www/!${APACHE_DOCUMENT_ROOT}!g' /etc/apache2/apache2.conf /etc/apache2/conf-available/*.conf \
-    && printf '<IfModule mpm_prefork_module>\n  StartServers 2\n  MinSpareServers 1\n  MaxSpareServers 3\n  MaxRequestWorkers 4\n  MaxConnectionsPerChild 300\n</IfModule>\n' > /etc/apache2/conf-available/lowmem.conf \
+    && printf '<IfModule mpm_prefork_module>\n  StartServers 2\n  MinSpareServers 1\n  MaxSpareServers 3\n  MaxRequestWorkers 4\n  MaxConnectionsPerChild 300\n</IfModule>\nKeepAlive Off\n' > /etc/apache2/conf-available/lowmem.conf \
     && a2enconf lowmem
 
 # Opcache + limite mémoire PHP. DIMENSIONNEMENT CRITIQUE (free tier = 512 Mo) :

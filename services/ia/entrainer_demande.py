@@ -27,6 +27,7 @@ Usage :
 """
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 import joblib
@@ -131,6 +132,17 @@ def main() -> None:
     joblib.dump(modele, MODELES / "prevision_demande.joblib")
     print(f"[OK] Modèle réentraîné sur les {len(X)} exemples et sauvegardé -> "
           f"{MODELES / 'prevision_demande.joblib'}")
+
+    # Le service n'emploie le modèle que dans cette plage : les arbres n'extrapolent pas.
+    domaine = {
+        "origine": f"{len(X)} exemples de {DONNEES.name}",
+        "variables": ["moyenne_14j", "moyenne_7j", "max_14j", "min_14j", "nb_jours"],
+        "min": X.min(axis=0).tolist(),
+        "max": X.max(axis=0).tolist(),
+    }
+    (MODELES / "domaine_demande.json").write_text(
+        json.dumps(domaine, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )
 
 
 if __name__ == "__main__":

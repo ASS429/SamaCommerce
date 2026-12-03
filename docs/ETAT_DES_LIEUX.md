@@ -448,6 +448,27 @@ du modèle (`methode: modele`) et non plus de l'heuristique.
 - **Vers le 17/12/2026** : supprimer l'ancienne base Supabase (après une
   dernière sauvegarde), puis la variable `DB_URL_SUPABASE` de l'API Railway.
 
+### 3.11 — Prévision de la demande : le modèle reste dans sa plage *(03/12/2026)*
+
+Le modèle de demande prédisait ~4,4 ventes/jour pour un produit sans vente,
+créé la veille, ou vendu à 200/jour : les arbres n'extrapolent pas hors des
+données apprises. Et l'API envoyait toujours 30 jours, complétés par des zéros
+avant la création du produit et comptant la journée en cours, inachevée : la
+méthode simple promise pour les produits sans historique ne servait jamais.
+
+- `services/ia` : le modèle ne sert que si chacune de ses 5 variables reste
+  dans la plage vue à l'entraînement (`modeles/domaine_demande.json`, écrit
+  désormais par `entrainer_demande.py` à côté du modèle) ; sinon, moyenne
+  pondérée. `nb_jours` y vaut toujours 14 : un historique plus court en sort.
+- `ControleurIa::reappro` : série du jour de création du produit (ou J-30)
+  jusqu'à la veille.
+- Conséquence assumée : avec les données synthétiques, la plage est étroite
+  (moyenne sur 14 jours de 3,7 à 6,7) ; la démo (~1 vente/jour/produit) et la
+  plupart des produits réels affichent « Estimation » jusqu'au réentraînement
+  sur données réelles.
+- L'amorceur de la démo date ses produits de J-31, sinon leur mois de ventes
+  serait invisible pour la prévision.
+
 ---
 
 ## 4. Dette technique connue
@@ -467,6 +488,7 @@ statique, reste sur Render, où il ne s'endort pas (voir 3.10).
 |---|---|---|
 | **Sauvegarde base** (`sauvegarde-base.yml`) | Chaque nuit, 02h17 UTC | Export chiffré, contrôlé, conservé 90 jours |
 | **Intégration continue** (`integration-continue.yml`) | À chaque envoi sur `main` | Tests API + site + IA, analyse du code, construction |
+| **Vérifier la restauration** (`verifier-restauration.yml`) | Le 1er de chaque trimestre, ou à la main | Restaure la dernière sauvegarde dans une base PostgreSQL 18 jetable et compare chaque table à l'archive |
 
 Jusqu'au 30/09/2026, ces fichiers s'appelaient `backup.yml`, `keepalive.yml` et
 `ci.yml` : GitHub range leurs anciennes exécutions sous ces noms.
@@ -491,7 +513,7 @@ Sur **GitHub** (secrets) : `SUPABASE_DB_URL`, `BACKUP_PASSPHRASE`.
 
 Procédure complète dans [`RESTAURATION_BASE.md`](RESTAURATION_BASE.md).
 À tester **une fois par trimestre** : une sauvegarde jamais restaurée n'est pas
-une sauvegarde.
+une sauvegarde. C'est automatique depuis le 03/12/2026 (`verifier-restauration.yml`).
 
 ---
 

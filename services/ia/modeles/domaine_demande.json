@@ -1,0 +1,24 @@
+{
+  "origine": "373 exemples d'apprentissage du modèle déployé (découpage aléatoire d'origine : 75 % de 498, random_state=42)",
+  "variables": [
+    "moyenne_14j",
+    "moyenne_7j",
+    "max_14j",
+    "min_14j",
+    "nb_jours"
+  ],
+  "min": [
+    3.7036428571428575,
+    3.471285714285714,
+    5.034,
+    1.962,
+    14.0
+  ],
+  "max": [
+    6.714999999999999,
+    7.187285714285713,
+    9.292,
+    5.31,
+    14.0
+  ]
+}

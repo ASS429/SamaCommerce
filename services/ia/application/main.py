@@ -13,6 +13,7 @@ remplacent automatiquement ces heuristiques.
 """
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 import joblib
@@ -31,6 +32,13 @@ def _charger(nom: str):
 
 modele_demande = _charger("prevision_demande.joblib")
 modele_credit = _charger("score_credit.joblib")
+
+# Plage de chaque variable vue à l'entraînement du modèle de demande. Les arbres
+# n'extrapolent pas : hors de cette plage, ils prédisaient ~4,4/j aussi bien pour
+# un produit sans vente que pour un produit à 200/j. Sans ce fichier, le modèle
+# n'est jamais employé (repli sur la moyenne pondérée).
+_DOMAINE = REPERTOIRE_MODELES / "domaine_demande.json"
+domaine_demande = json.loads(_DOMAINE.read_text(encoding="utf-8")) if _DOMAINE.exists() else None
 
 
 # --------------------------------------------------------------------------- #
@@ -56,12 +64,14 @@ class ReponsePrevision(BaseModel):
 @application.post("/prevision", response_model=ReponsePrevision)
 def prevision(demande: DemandePrevision) -> ReponsePrevision:
     historique = [h for h in demande.historique_jour_base if h is not None]
+    variables = _variables_demande(historique) if historique else None
 
-    if modele_demande is not None and historique:
-        moyenne = float(modele_demande.predict([_variables_demande(historique)])[0])
+    if modele_demande is not None and variables is not None and _dans_le_domaine(variables):
+        moyenne = float(modele_demande.predict([variables])[0])
         methode = "modele"
     else:
-        # Heuristique : moyenne mobile pondérée vers les jours récents
+        # Heuristique : moyenne mobile pondérée vers les jours récents. Elle sert
+        # aussi pour un historique de moins de 14 jours (produit récent).
         moyenne = _moyenne_ponderee(historique) if historique else 0.0
         methode = "heuristique"
 
@@ -126,6 +136,19 @@ def _moyenne_ponderee(historique: list[float]) -> float:
     fenetre = historique[-14:]
     poids = list(range(1, len(fenetre) + 1))
     return sum(v * p for v, p in zip(fenetre, poids)) / sum(poids)
+
+
+def _dans_le_domaine(variables: list[float]) -> bool:
+    """Vrai si chaque variable reste dans la plage vue à l'entraînement.
+
+    `nb_jours` y vaut toujours 14 : un historique plus court en sort aussi.
+    """
+    if domaine_demande is None:
+        return False
+    return all(
+        bas <= v <= haut
+        for v, bas, haut in zip(variables, domaine_demande["min"], domaine_demande["max"], strict=True)
+    )
 
 
 def _variables_demande(historique: list[float]) -> list[float]:

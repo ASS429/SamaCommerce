@@ -154,10 +154,14 @@ class AmorceurDemo extends Seeder
 
     private function produit(Utilisateur $u, Categorie $c, string $nom, float $achat, float $vente, int $stock): Produit
     {
-        return Produit::updateOrCreate(
+        $produit = Produit::updateOrCreate(
             ['utilisateur_id' => $u->id, 'nom' => $nom],
             ['boutique_id' => $this->boutiqueId, 'categorie_id' => $c->id, 'prix_achat' => $achat, 'prix_vente' => $vente, 'stock' => $stock],
         );
+        // Créé avant son mois de ventes : la prévision ne lit les ventes qu'à partir de la création du produit.
+        $produit->forceFill(['cree_le' => Carbon::now()->subDays(31)])->saveQuietly();
+
+        return $produit;
     }
 
     private function vente(Utilisateur $u, Produit $p, int $quantite, string $moyen, Carbon $date, array $complement = []): void

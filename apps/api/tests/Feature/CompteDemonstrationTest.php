@@ -94,6 +94,10 @@ class CompteDemonstrationTest extends TestCase
         $fatou = \App\Models\Client::where('utilisateur_id', $demo)->where('nom', 'Fatou Ndiaye')->value('id');
         $this->assertSame(4, \App\Models\Client::where('utilisateur_id', $demo)->count());
         $this->assertTrue(Vente::where('client_id', $fatou)->where('moyen_paiement', 'credit')->where('paye', false)->exists());
+
+        // Les produits datent d'avant leurs ventes : la prévision voit le mois entier.
+        $lignes = $this->withToken($this->connexionDemo())->getJson('/api/ia/reappro')->assertOk()->json();
+        $this->assertGreaterThan(0, collect($lignes)->sum('moyenne_jour_affichee'));
     }
 
     public function test_aucun_paiement_ne_se_declare_sur_le_compte_de_demonstration(): void

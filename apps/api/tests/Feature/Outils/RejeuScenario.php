@@ -119,6 +119,17 @@ trait RejeuScenario
                     ['status' => 'Actif', 'updated_at' => $parNom['utilisateur bloqué']['reponse']['created_at']],
                 )) + ['mot_de_passe_provisoire' => '<MOT_DE_PASSE>']]),
             ],
+            // 03/12/2026 — la série envoyée à la prévision commence à la création
+            // du produit et s'arrête la veille. Le scénario crée et vend tout le
+            // même jour : aucun jour complet, donc ni demande ni rupture annoncée
+            // (l'empreinte comptait la journée en cours, inachevée).
+            'réappro IA' => [
+                'defaut' => fn (array $e) => $e['reponse'][0]['avg_daily_display'] === 7,
+                'corrige' => fn (array $e) => array_replace($e, ['reponse' => array_map(
+                    fn (array $ligne) => array_replace($ligne, ['avg_daily_display' => 0, 'days_until_stockout' => null, 'reorder_display' => 0]),
+                    $e['reponse'],
+                )]),
+            ],
             'utilisateur bloqué' => [
                 'defaut' => fn (array $e) => $e['reponse']['plan'] === 'Premium',
                 'corrige' => fn (array $e) => array_replace($e, ['reponse' => $compteCreeParAdmin($e['reponse'])]),

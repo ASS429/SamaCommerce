@@ -25,8 +25,11 @@ class ControleurIa extends Controleur
         $produits = $proprietaire->produits()
             ->get();
 
-        $depuis = Carbon::today()->subDays(30);
-        $ventes = $proprietaire->ventes()->where('cree_le', '>=', $depuis)->get(['produit_id', 'quantite', 'quantite_base', 'cree_le']);
+        // 30 jours COMPLETS : la journée en cours, inachevée, ferait baisser la moyenne.
+        $hier = Carbon::yesterday();
+        $depuis = $hier->copy()->subDays(29);
+        $ventes = $proprietaire->ventes()->where('cree_le', '>=', $depuis)->where('cree_le', '<', Carbon::today())
+            ->get(['produit_id', 'quantite', 'quantite_base', 'cree_le']);
 
         // Agrégation [produit_id][date] = quantité vendue en unités de base
         $parProduit = [];
@@ -38,10 +41,12 @@ class ControleurIa extends Controleur
 
         $series = [];
         foreach ($produits as $p) {
+            // Avant sa création, un produit n'a pas d'historique : compter ces jours
+            // comme des jours sans vente cachait au service d'IA qu'il est récent.
+            $jour = $p->cree_le && $p->cree_le->gt($depuis) ? $p->cree_le->copy()->startOfDay() : $depuis->copy();
             $serie = [];
-            for ($i = 29; $i >= 0; $i--) {
-                $jour = Carbon::today()->subDays($i)->toDateString();
-                $serie[] = (float) ($parProduit[$p->id][$jour] ?? 0);
+            for (; $jour->lte($hier); $jour->addDay()) {
+                $serie[] = (float) ($parProduit[$p->id][$jour->toDateString()] ?? 0);
             }
             $series[$p->id] = $serie;
         }

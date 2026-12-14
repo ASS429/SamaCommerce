@@ -49,8 +49,8 @@ const cspProduction: Plugin = {
       const csp = [
         "default-src 'self'",
         `script-src ${scriptSrc}`,
-        "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-        "font-src 'self' https://fonts.gstatic.com",
+        "style-src 'self' 'unsafe-inline'",
+        "font-src 'self'",
         "img-src 'self' data: blob:",
         `connect-src ${connectSrc}`,
         "media-src 'self' blob:",
@@ -104,14 +104,14 @@ export default defineConfig({
       },
       workbox: {
         navigateFallback: '/index.html',
-        /* Pas de pré-téléchargement pour ce qu'un téléphone n'ouvre jamais : la
-           scène 3D (connexion sur grand écran seulement), le panneau admin, et
-           les dépendances facultatives de jsPDF que notre export n'appelle pas
+        globPatterns: ['**/*.{js,css,html}', 'assets/*-latin-wght-normal-*.woff2'],
+        /* Pas de pré-téléchargement pour ce qu'un téléphone n'ouvre jamais : le
+           panneau admin et les dépendances facultatives de jsPDF que notre export n'appelle pas
            (html2canvas, DOMPurify, canvg). 3 Mo → 1,6 Mo à la première visite,
            sur des forfaits mobiles payés au Mo. Mis en cache à la 1re utilisation. */
         globIgnores: [
           '**/node_modules/**/*', 'sw.js', 'workbox-*.js',
-          '**/SceneBanniere-*', '**/ApplicationAdmin-*', '**/html2canvas-*', '**/purify.es-*', '**/index.es-*',
+          '**/ApplicationAdmin-*', '**/html2canvas-*', '**/purify.es-*', '**/index.es-*',
         ],
         runtimeCaching: [
           {

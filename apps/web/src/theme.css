@@ -4,6 +4,14 @@
    Téléphone d'abord + disposition BUREAU (colonne latérale) adaptative
 ═══════════════════════════════════════════════════ */
 
+/* Polices servies par NOTRE site : la feuille de Google bloquait le premier
+   affichage (11 s d'écran blanc mesurées le 14/12/2026 sur un réseau lent).
+   « latin-ext » porte le ŋ du wolof ; il n'est téléchargé que s'il sert. */
+@font-face { font-family: 'Sora'; font-style: normal; font-display: swap; font-weight: 100 800; src: url(./assets/polices/sora-latin-wght-normal.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Sora'; font-style: normal; font-display: swap; font-weight: 100 800; src: url(./assets/polices/sora-latin-ext-wght-normal.woff2) format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'DM Sans'; font-style: normal; font-display: swap; font-weight: 100 1000; src: url(./assets/polices/dm-sans-latin-wght-normal.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'DM Sans'; font-style: normal; font-display: swap; font-weight: 100 1000; src: url(./assets/polices/dm-sans-latin-ext-wght-normal.woff2) format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+
 :root {
   --marque: #7C3AED; --marque-fonce: #5B21B6; --marque-clair: #A78BFA; --accent: #EC4899;
   --marque-teinte: #F3EFFE; --marque-bordure: #E7E2F7;
@@ -546,25 +554,6 @@ html.sombre .squelette { background: linear-gradient(100deg, #2a2640 30%, #34304
 
 .lecteur-ecran-seul { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
 
-/* ═══ Design 3.2 : ÉCRAN DE CONNEXION — scène 3D + carte de verre ═══ */
-.ecran-connexion { position: relative; min-height: 100dvh; display: flex; align-items: center; justify-content: center; padding: 16px; overflow: hidden; background: #2a1747; }
-.fond-banniere { position: absolute; inset: 0; z-index: 0; }
-.fond-aurore { position: absolute; inset: 0;
-  background: radial-gradient(120% 90% at 30% 20%, #5B21B6 0%, transparent 55%),
-              radial-gradient(120% 90% at 80% 80%, #EC4899 0%, transparent 50%),
-              linear-gradient(135deg, #2a1747, #3b1d63);
-  background-size: 200% 200%; animation: glissementAurore 18s ease-in-out infinite; }
-@keyframes glissementAurore { 0%, 100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
-.fond-vignette { position: absolute; inset: 0; pointer-events: none;
-  background: radial-gradient(120% 80% at 50% 30%, transparent 40%, rgba(19,17,31,.55) 100%); }
-.carte-verre { position: relative; z-index: 1;
-  background: color-mix(in srgb, var(--surface) 86%, transparent);
-  backdrop-filter: blur(24px) saturate(150%);
-  border: 1px solid rgba(255,255,255,.35);
-  box-shadow: 0 24px 70px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.25); }
-html.sombre .carte-verre { border-color: rgba(255,255,255,.12); }
-@media (prefers-reduced-motion: reduce) { .fond-aurore { animation: none; } }
-
 @media (prefers-reduced-motion: reduce) {
   .marge-attention .marge-remplissage, .marge-danger, .bureau-contenu::before, .conteneur-appli::before, .vide-icone { animation: none !important; }
 }
@@ -1018,21 +1007,7 @@ button.bandeau-couleur { cursor: pointer; }
 .volet-tuile-libelle { font-family: var(--police-titre); font-size: 11px; font-weight: 700; color: var(--encre);
   text-align: center; line-height: 1.2; }
 
-/* ─── Écran de connexion : bandeau coloré + onglets ─── */
-/* max-height: none : sinon la carte est coupée à 90dvh SANS défilement (overflow
-   hidden) et, sur un téléphone de 640 px, le bouton « Créer ma boutique » sort de
-   l'écran. C'est la page qui défile. */
-.carte-connexion { padding: 0; overflow: hidden; max-height: none; }
-.entete-connexion { position: relative; overflow: hidden; padding: 22px 20px 20px; text-align: center;
-  color: #fff; background: var(--panneau-violet); }
-.entete-connexion::after { content: ''; position: absolute; left: -50px; bottom: -70px; width: 190px; height: 190px;
-  border-radius: 50%; background: rgba(255,255,255,.09); }
-.entete-connexion > * { position: relative; }
-.marque-connexion { font-family: var(--police-titre); font-size: 21px; font-weight: 800; letter-spacing: -.4px; margin-top: 10px; }
-.slogan-connexion { font-size: 12.5px; color: rgba(255,255,255,.88); margin-top: 3px; }
-.corps-connexion { padding: 18px 20px 20px; }
-.note-connexion { display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 16px;
-  font-size: 11.5px; color: var(--attenue); text-align: center; }
+/* Bouton-lien discret (fermer un reçu). */
 .lien-connexion { width: 100%; margin-top: 12px; background: none; border: none; cursor: pointer;
   font-size: 12.5px; font-weight: 600; color: var(--marque-fonce); }
 .lien-connexion:hover { text-decoration: underline; }
@@ -1146,27 +1121,3 @@ html.sombre .compteur-jaune b { color: var(--attention); }
 .plantage-titre { font-family: var(--police-titre); font-size: 19px; font-weight: 800; }
 .plantage-aide { font-size: 14px; color: var(--attenue); max-width: 300px; line-height: 1.5; margin-bottom: 8px; }
 
-/* ═══ BOUTON « ESSAYER SANS COMPTE » (écran de connexion) ═══
-   Volontairement distinct des boutons d'action : une pastille teintée, pour
-   qu'on le remarque sans qu'il concurrence « Se connecter ». Le pictogramme
-   porte le sens (👀 = regarder), le sous-titre prévient que rien n'est réel —
-   un commerçant ne doit pas croire qu'il vient d'ouvrir sa vraie boutique.
-   Il est posé sur le corps CLAIR de la carte de connexion : dessiné à
-   l'origine pour le fond violet (texte blanc), il était devenu illisible
-   après la refonte de la carte (signalé le 03/10/2026). Contrastes : titre
-   15:1, sous-titre 4,9:1 en clair, 8:1 en sombre. */
-.bouton-demo {
-  width: 100%; margin: 12px 0 4px; padding: 12px 14px;
-  display: flex; align-items: center; gap: 12px; text-align: left; cursor: pointer;
-  background: var(--marque-teinte); border: 1px solid var(--marque-bordure);
-  border-radius: 14px; color: var(--encre);
-  transition: border-color .15s, transform .1s;
-}
-.bouton-demo:hover { border-color: var(--marque-clair); }
-.bouton-demo:active { transform: scale(.985); }
-.bouton-demo:focus-visible { outline: 3px solid var(--marque-clair); outline-offset: 2px; }
-.bouton-demo:disabled { opacity: .5; cursor: default; }
-.bouton-demo-icone { font-size: 22px; line-height: 1; flex-shrink: 0; }
-.bouton-demo-texte { display: flex; flex-direction: column; min-width: 0; }
-.bouton-demo-texte b { font-family: var(--police-titre); font-size: 14px; font-weight: 700; }
-.bouton-demo-texte small { font-size: 11.5px; color: var(--libelle); margin-top: 1px; }

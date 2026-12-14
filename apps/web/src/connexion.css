@@ -1,0 +1,248 @@
+/* ═══ ÉCRAN D'ENTRÉE : la boutique, et deux cartes posées devant ═══
+   Une colonne sur téléphone et tablette debout, deux sur ordinateur et téléphone
+   couché. Deux couleurs qu'on reconnaît SANS LIRE : violet = j'ai un compte,
+   rose bissap = je suis nouveau. Contrastes contrôlés dans les deux thèmes. */
+
+.ecran-connexion {
+  --carte-violet: #7C3AED; --carte-violet-fonce: #5B21B6;
+  --carte-bissap: #BE185D; --carte-bissap-fonce: #9D174D;
+  --haut-scene: clamp(150px, 28dvh, 420px);
+  position: relative; isolation: isolate; overflow: hidden;
+  min-height: 100dvh; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: max(14px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  background:
+    radial-gradient(70% 45% at 50% 34%, rgba(236,72,153,.34), transparent 70%),
+    linear-gradient(180deg, #1d0f3a 0%, #3b1d6b 52%, #2a1747 100%);
+}
+/* Quelques étoiles, dessinées une fois et immobiles. */
+.ecran-connexion::before {
+  content: ''; position: absolute; inset: 0 0 45%; z-index: -1; pointer-events: none;
+  background-image:
+    radial-gradient(1.6px 1.6px at 22px 34px, #fff, transparent), radial-gradient(1.2px 1.2px at 118px 92px, #ddd6fe, transparent),
+    radial-gradient(1.4px 1.4px at 176px 22px, #fbcfe8, transparent), radial-gradient(1px 1px at 68px 138px, #fff, transparent),
+    radial-gradient(1px 1px at 208px 152px, #ddd6fe, transparent);
+  /* Cinq pas différents : le motif ne se répète pas à l'œil. */
+  background-size: 331px 211px, 197px 173px, 419px 283px, 139px 229px, 263px 317px; opacity: .6;
+  -webkit-mask-image: linear-gradient(#000 30%, transparent); mask-image: linear-gradient(#000 30%, transparent);
+}
+
+/* ─── La marque ─── */
+.connexion-marque { align-self: stretch; display: flex; align-items: center; gap: 11px; color: #fff; }
+.connexion-marque > svg, .connexion-marque > img { flex-shrink: 0; }
+.connexion-marque div { display: flex; flex-direction: column; min-width: 0; }
+.connexion-marque b { font-family: var(--police-titre); font-size: 19px; font-weight: 800; letter-spacing: -.02em; line-height: 1.2; }
+.connexion-marque span { font-size: 13.5px; line-height: 1.35; color: #ddd6fe; }
+
+/* ─── La boutique ─── */
+.connexion-scene { width: 100%; display: flex; justify-content: center; margin: 4px 0 calc(var(--haut-scene) * -.1); transition: transform .5s var(--courbe-sortie-expo); }
+.scene-boutique { position: relative; height: var(--haut-scene); aspect-ratio: 1440 / 1022; max-width: 100%; flex-shrink: 0; }
+.scene-boutique img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; -webkit-user-drag: none; user-select: none; }
+/* Le rideau de fer se lève : on découvre l'image ouverte, de bas en haut, dans
+   le cadre exact de la devanture (points de reperes.json). */
+.scene-rideau { clip-path: polygon(26.4% 67.64%, 77.12% 63.61%, 77.12% 63.61%, 26.4% 67.64%); }
+.scene-lumiere { opacity: 0; }
+.est-ouverte .scene-rideau { clip-path: polygon(26.4% 35.63%, 77.12% 31.6%, 77.12% 63.61%, 26.4% 67.64%); transition: clip-path .85s cubic-bezier(.5, 0, .2, 1) .25s; }
+.est-ouverte .scene-lumiere { opacity: 1; transition: opacity .5s ease-out .95s; }
+.scene-enseigne { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.scene-enseigne text { font-family: var(--police-titre); font-weight: 800; letter-spacing: -.01em; fill: #FFF3D6; }
+
+/* ─── Le paquet de cartes ─── */
+.connexion-colonne { position: relative; z-index: 1; width: 100%; max-width: 440px; perspective: 1200px; }
+.paquet-cartes { display: grid; transition: transform .5s var(--courbe-sortie-expo); }
+.carte-paquet { grid-area: 1 / 1; display: flex; flex-direction: column; min-width: 0; touch-action: pan-y; transform-origin: 50% 60%; }
+.carte-connexion { --carte: var(--carte-violet); --carte-fonce: var(--carte-violet-fonce); --carte-texte: #6D28D9; }
+.carte-inscription { --carte: var(--carte-bissap); --carte-fonce: var(--carte-bissap-fonce); --carte-texte: #BE185D; }
+html.sombre .carte-connexion { --carte-texte: #C4B5FD; }
+html.sombre .carte-inscription { --carte-texte: #F9A8D4; }
+/* Le vide à côté de l'onglet laisse passer le doigt : dessous, il y a l'autre onglet. */
+.carte-paquet.devant { z-index: 2; pointer-events: none; }
+.carte-paquet.devant > * { pointer-events: auto; }
+.carte-paquet.derriere { z-index: 1; transform: translate3d(7px, -7px, 0) rotate(1.6deg); cursor: pointer; } /* = POSE_ARRIERE */
+
+/* L'onglet dépasse du paquet : c'est lui qu'on touche pour changer de carte. */
+.carte-onglet {
+  align-self: flex-start; width: calc(50% - 5px); min-height: 50px; padding: 0 10px 2px; border: none; border-radius: 17px 17px 0 0;
+  display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer;
+  font-family: var(--police-titre); font-size: 14.5px; font-weight: 700; letter-spacing: -.01em; white-space: nowrap;
+  background: var(--carte); color: #fff;
+  position: relative; z-index: 1; margin-bottom: -1px; /* par-dessus l'ombre de la carte : un seul morceau de papier */
+}
+.carte-inscription .carte-onglet { align-self: flex-end; }
+.carte-onglet svg { width: 20px; height: 20px; flex-shrink: 0; }
+.devant .carte-onglet { background: var(--surface); color: var(--carte-texte); cursor: default; }
+.carte-corps {
+  flex: 1; display: flex; flex-direction: column; padding: 20px 20px 18px; border-radius: 0 24px 24px 24px;
+  background: var(--carte); box-shadow: 0 18px 44px -12px rgba(20,8,48,.6);
+}
+.carte-inscription .carte-corps { border-radius: 24px 0 24px 24px; }
+.devant .carte-corps { background: var(--surface); }
+/* La carte du dessous n'est qu'une couverture : son contenu ne se devine pas. */
+.carte-corps > form { flex: 1; display: flex; flex-direction: column; transition: opacity .16s ease-out; }
+.derriere .carte-corps > form { opacity: 0; }
+
+/* ─── Dans la carte ─── */
+.carte-titre-connexion { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 14px; }
+.carte-titre-connexion > div { flex: 1; min-width: 0; }
+.carte-titre-connexion h1 { margin: 0; font-size: 22px; font-weight: 800; line-height: 1.2; letter-spacing: -.025em; color: var(--encre); text-wrap: balance; }
+.carte-titre-connexion p { margin: 5px 0 0; font-size: 15px; line-height: 1.4; color: var(--attenue); text-wrap: pretty; }
+html:not(.sombre) .carte-titre-connexion p { color: #565070; }
+.bouton-ecouter { width: 46px; height: 46px; flex-shrink: 0; display: grid; place-items: center; border: none; border-radius: 50%; cursor: pointer;
+  background: color-mix(in srgb, var(--carte) 13%, var(--surface)); color: var(--carte-texte); transition: transform .15s var(--courbe-sortie-expo); }
+.bouton-ecouter svg { width: 22px; height: 22px; }
+
+.champ-grand { margin-bottom: 14px; }
+/* À l'inscription, le titre POSE déjà la question : l'étiquette reste pour les lecteurs d'écran. */
+.carte-inscription .champ-grand-entete { justify-content: flex-end; min-height: 0; }
+.carte-inscription .champ-grand-entete label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.carte-inscription .champ-bascule { padding-block: 8px; }
+.champ-grand-entete { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 34px; }
+.champ-grand-entete label { display: flex; align-items: center; gap: 8px; min-width: 0; font-size: 15.5px; font-weight: 700; color: var(--encre); }
+.champ-grand-entete label svg { width: 20px; height: 20px; flex-shrink: 0; color: var(--carte-texte); }
+/* Cible de 44 px de haut, sans écarter les lignes. */
+.champ-bascule { position: relative; display: flex; align-items: center; gap: 6px; padding: 6px 0 6px 8px; border: none; background: none; cursor: pointer; white-space: nowrap;
+  font-size: 14px; font-weight: 700; color: var(--carte-texte); text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 3px; }
+.champ-bascule::after { content: ''; position: absolute; inset: -6px -6px -6px 0; }
+.champ-bascule svg { width: 16px; height: 16px; }
+.champ-grand-case { display: flex; align-items: center; background: var(--fond); border: 2px solid #8b80b3; border-radius: 16px; transition: border-color .15s, box-shadow .15s; }
+html.sombre .champ-grand-case:not(:focus-within) { border-color: #6f688f; }
+.champ-grand-case:focus-within { border-color: var(--carte-texte); box-shadow: 0 0 0 4px color-mix(in srgb, var(--carte) 22%, transparent); }
+.champ-grand-case input { flex: 1; width: 100%; min-width: 0; height: 52px; padding: 0 15px; border: none; background: none; outline: none; border-radius: 14px;
+  font-family: inherit; font-size: 18px; font-weight: 600; color: var(--encre); }
+.champ-grand-case input::placeholder { color: var(--attenue); font-weight: 400; opacity: .85; }
+.champ-grand-case input[inputmode=tel] { font-variant-numeric: tabular-nums; letter-spacing: .02em; }
+.champ-grand-case input.saisie-code { text-align: center; font-size: 28px; letter-spacing: .35em; padding-left: calc(15px + .35em); font-variant-numeric: tabular-nums; }
+/* Remplissage automatique : Chrome peint un fond clair qui jurerait en sombre. */
+.champ-grand-case input:-webkit-autofill { -webkit-text-fill-color: var(--encre); box-shadow: inset 0 0 0 60px var(--fond); caret-color: var(--encre); }
+.champ-oeil { align-self: stretch; min-width: 62px; padding: 0 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; border: none; background: none; cursor: pointer;
+  border-radius: 14px; font-size: 12px; font-weight: 700; color: var(--carte-texte); }
+.champ-oeil svg { width: 21px; height: 21px; }
+
+.regles-mdp { list-style: none; display: flex; flex-wrap: wrap; gap: 6px 14px; margin: -4px 0 14px; padding: 0; }
+.regles-mdp li { display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; color: var(--attenue); }
+.regles-mdp li svg { width: 20px; height: 20px; padding: 3px; border-radius: 50%; color: transparent; border: 2px solid #8b80b3; transition: background-color .15s, border-color .15s; }
+.regles-mdp li.ok { color: var(--encre); }
+.regles-mdp li.ok svg { background: #047857; border-color: #047857; color: #fff; stroke-width: 4; }
+
+.connexion-erreur { display: flex; align-items: flex-start; gap: 9px; margin: 0 0 14px; padding: 11px 13px; border-radius: 14px; font-size: 14.5px; font-weight: 600; line-height: 1.4;
+  background: var(--danger-fond); color: #B91C1C; }
+html.sombre .connexion-erreur { color: #FCA5A5; }
+.connexion-erreur svg { width: 20px; height: 20px; flex-shrink: 0; }
+
+.bouton-entrer { margin-top: auto; width: 100%; min-height: 56px; padding: 8px 18px; display: flex; align-items: center; justify-content: center; gap: 10px; border: none; border-radius: 17px; cursor: pointer;
+  font-family: var(--police-titre); font-size: 17px; font-weight: 800; letter-spacing: -.01em; color: #fff; background: var(--carte);
+  box-shadow: 0 8px 18px -8px var(--carte); transition: background-color .15s, transform .15s var(--courbe-sortie-expo); }
+.bouton-entrer svg { width: 22px; height: 22px; stroke-width: 2.6; }
+.bouton-entrer:disabled { cursor: progress; background: var(--carte-fonce); }
+.rond-attente { width: 22px; height: 22px; border-radius: 50%; border: 3px solid rgba(255,255,255,.35); border-top-color: #fff; animation: rotationAurore .7s linear infinite; }
+
+.carte-retour { align-self: flex-start; min-height: 44px; margin: -10px 0 2px -6px; padding: 0 10px 0 6px; display: flex; align-items: center; gap: 7px; border: none; background: none; cursor: pointer;
+  font-size: 15px; font-weight: 700; color: var(--carte-texte); }
+.carte-retour svg { width: 20px; height: 20px; }
+
+/* Trois étapes, trois dessins : on voit où on en est sans lire. */
+.etapes-inscription { list-style: none; display: flex; align-items: center; margin: 0 0 14px; padding: 0; }
+.etapes-inscription li { display: flex; align-items: center; }
+.etapes-inscription li + li { flex: 1; }
+.etapes-inscription li + li::before { content: ''; flex: 1; height: 4px; margin: 0 6px; border-radius: 4px; background: color-mix(in srgb, var(--carte) 18%, var(--surface)); transition: background-color .2s; }
+.etapes-inscription li.faite::before, .etapes-inscription li.en-cours::before { background: var(--carte); }
+.etapes-inscription button { width: 44px; height: 44px; display: grid; place-items: center; border: none; border-radius: 50%;
+  background: color-mix(in srgb, var(--carte) 12%, var(--surface)); color: var(--carte-texte); }
+.etapes-inscription button:not(:disabled) { cursor: pointer; }
+.etapes-inscription svg { width: 21px; height: 21px; }
+.etapes-inscription .en-cours button, .etapes-inscription .faite button { background: var(--carte); color: #fff; }
+.etapes-inscription .en-cours button { box-shadow: 0 0 0 4px color-mix(in srgb, var(--carte) 24%, var(--surface)); }
+.connexion-cadeau { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 12px 0 0; font-size: 14px; font-weight: 600; color: var(--encre); text-align: center; }
+.connexion-cadeau svg { width: 19px; height: 19px; flex-shrink: 0; color: var(--carte-texte); }
+
+/* ─── Sous les cartes ─── */
+.bouton-essai { width: 100%; min-height: 64px; margin-top: 14px; padding: 9px 16px 9px 10px; display: flex; align-items: center; gap: 13px; text-align: left; cursor: pointer;
+  border: 2px solid rgba(221,214,254,.45); border-radius: 20px; background: #35205f; color: #fff; transition: background-color .15s, transform .15s var(--courbe-sortie-expo); }
+.bouton-essai > span:last-child { display: flex; flex-direction: column; min-width: 0; }
+.bouton-essai b { font-family: var(--police-titre); font-size: 15.5px; font-weight: 700; }
+.bouton-essai small { font-size: 13.5px; line-height: 1.35; color: #ddd6fe; }
+.bouton-essai-rond { width: 44px; height: 44px; flex-shrink: 0; display: grid; place-items: center; border-radius: 50%; background: #FFB020; color: #2a1747; }
+.bouton-essai-rond svg { width: 20px; height: 20px; margin-left: 2px; fill: currentColor; }
+.bouton-essai:disabled { opacity: .6; cursor: default; }
+.connexion-hors-ligne { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 12px 0 0; font-size: 13.5px; color: #ddd6fe; text-align: center; }
+.connexion-hors-ligne svg { width: 17px; height: 17px; flex-shrink: 0; }
+
+/* ─── États ─── */
+.bouton-entrer:active:not(:disabled), .bouton-essai:active:not(:disabled), .bouton-ecouter:active { transform: scale(.97); }
+.ecran-connexion button:focus-visible { outline: 3px solid var(--carte-texte, #fff); outline-offset: 2px; }
+.derriere .carte-onglet:focus-visible, .bouton-essai:focus-visible { outline-color: #fff; }
+@media (hover: hover) and (pointer: fine) {
+  .bouton-entrer:hover:not(:disabled) { background: var(--carte-fonce); }
+  .champ-bascule:hover, .carte-retour:hover { text-decoration-line: underline; text-decoration-color: currentColor; }
+  .bouton-essai:hover:not(:disabled) { background: #45297c; }
+  .derriere:hover .carte-onglet, .derriere:hover .carte-corps { background: var(--carte-fonce); }
+}
+
+/* On entre dans la boutique : elle avance vers nous, les cartes s'effacent. */
+.entree .connexion-scene { animation: avancerVersBoutique .62s cubic-bezier(.6, 0, .3, 1) forwards; transform-origin: 51% 50%; }
+.entree .connexion-colonne, .entree .connexion-marque { pointer-events: none; opacity: 0; transition: opacity .22s ease-out; }
+.entree::after { content: ''; position: absolute; inset: 0; z-index: 2; background: var(--fond); animation: ouvrirAppli .62s ease-in both; }
+@keyframes avancerVersBoutique { to { transform: scale(3.4); } }
+@keyframes ouvrirAppli { 0%, 45% { opacity: 0; } 100% { opacity: 1; } }
+
+/* ─── Petits téléphones : le bouton principal reste visible sans défiler ─── */
+@media (max-height: 700px) and (max-width: 639px) {
+  .ecran-connexion { --haut-scene: clamp(120px, 24dvh, 170px); justify-content: flex-start; }
+  .connexion-marque span { display: none; }
+  .carte-corps { padding: 15px 16px 14px; }
+  .carte-titre-connexion { margin-bottom: 8px; }
+  .carte-titre-connexion h1 { font-size: 20px; }
+  .champ-grand, .etapes-inscription { margin-bottom: 10px; }
+}
+@media (max-width: 379px) { .carte-onglet { font-size: 13.5px; gap: 6px; padding-inline: 6px; } }
+@media (max-width: 339px) {
+  .champ-bascule { font-size: 13px; }
+  .champ-bascule svg { display: none; }
+}
+
+/* ─── Tablette debout ─── */
+@media (min-width: 640px) and (orientation: portrait) {
+  .ecran-connexion { --haut-scene: min(40dvh, 62vw); }
+  .connexion-marque { align-self: center; }
+  .connexion-colonne { max-width: 540px; }
+  .carte-corps { padding: 26px 28px 24px; }
+}
+
+/* ─── Ordinateur, tablette et téléphone couchés : deux colonnes ─── */
+@media (min-width: 900px), (orientation: landscape) and (min-width: 600px) {
+  .ecran-connexion {
+    display: grid; grid-template: auto 1fr / minmax(0, 1fr) minmax(340px, 440px); align-items: center; column-gap: clamp(20px, 5vw, 88px);
+    padding: max(22px, env(safe-area-inset-top)) max(clamp(22px, 6vw, 104px), env(safe-area-inset-right)) max(22px, env(safe-area-inset-bottom)) max(clamp(18px, 3vw, 52px), env(safe-area-inset-left));
+    background:
+      radial-gradient(46% 56% at 30% 56%, rgba(236,72,153,.36), transparent 72%),
+      linear-gradient(160deg, #1d0f3a 0%, #3b1d6b 58%, #2a1747 100%);
+  }
+  .connexion-marque { grid-area: 1 / 1; }
+  .connexion-scene { grid-area: 2 / 1; margin: 0; }
+  .scene-boutique { width: min(100%, calc((100dvh - 130px) * 1.409)); height: auto; }
+  .connexion-colonne { grid-area: 1 / 2 / 3 / 3; max-width: none; }
+}
+/* Très grand écran : tout grandit un peu, la boutique surtout. */
+@media (min-width: 1600px) and (min-height: 900px) {
+  .ecran-connexion { grid-template-columns: minmax(0, 1fr) 480px; }
+  .carte-corps { padding: 28px 28px 24px; }
+}
+/* Téléphone couché : la boutique reste en vue pendant que la carte défile. */
+@media (orientation: landscape) and (max-height: 560px) and (min-width: 600px) {
+  .ecran-connexion { align-items: start; overflow: clip; padding-block: 12px; }
+  .connexion-scene { position: sticky; top: 64px; }
+  .scene-boutique { width: min(100%, calc((100dvh - 84px) * 1.409)); }
+  .connexion-marque span, .carte-titre-connexion p { display: none; }
+  .carte-onglet { min-height: 44px; }
+  .carte-corps { padding-block: 12px; }
+  .carte-titre-connexion { align-items: center; margin-bottom: 4px; }
+  .carte-titre-connexion h1 { font-size: 19px; }
+  .champ-grand { margin-bottom: 8px; }
+  .champ-grand-case input { height: 46px; }
+  .bouton-entrer { min-height: 48px; }
+  .etapes-inscription { margin-bottom: 8px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .est-ouverte .scene-rideau, .est-ouverte .scene-lumiere, .connexion-scene, .paquet-cartes { transition: none; }
+  .rond-attente { animation-duration: 1.6s; }
+}

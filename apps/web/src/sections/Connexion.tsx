@@ -1,207 +1,337 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState, type FormEvent, type PointerEvent, type ReactNode } from 'react'
+import { flushSync } from 'react-dom'
+import { ArrowLeft, ArrowRight, Check, Gift, KeyRound, LockKeyhole, Mail, Phone, Play, ShieldCheck, Store, User, WifiOff } from 'lucide-react'
 import { connecter, inscrire, motDePasseOublie, reinitialiserMotDePasse, verifierDoubleFacteur, Membres, type Utilisateur } from '../outils/api'
 import { bulle } from '../outils/bulles'
+import { pluieDeConfettis } from '../outils/celebrer'
+import { estEmail, estTelephone, normaliserIdentifiant, reglesMotDePasse } from '../outils/identifiant'
 import { invitationEnAttente } from '../outils/invitation'
-import FondBanniere from '../composants/FondBanniere'
+import { useLecture } from '../outils/lecture'
+import { usePaquetCartes } from '../outils/usePaquetCartes'
+import { vibration } from '../outils/vibrations'
+import { Champ, ChampIdentifiant, ChampMotDePasse, Erreur, ReglesMotDePasse, TitreCarte, type GenreIdentifiant } from '../composants/ChampsConnexion'
 import Logo from '../composants/Logo'
+import SceneBoutique from '../composants/SceneBoutique'
+import '../connexion.css'
+
+/* Écran d'entrée : deux cartes posées devant une boutique de quartier.
+ *  - carte violette « J'ai un compte » : numéro + mot de passe ;
+ *  - carte rose « Je suis nouveau » : UNE question par écran, et le nom tapé
+ *    s'écrit sur l'enseigne.
+ * On passe de l'une à l'autre en touchant l'onglet ou en poussant la carte. */
 
 type Invitation = { boutique: string | null; role: string; email: string; nom: string | null }
+type NomCarte = 'connexion' | 'inscription'
+
+/* Identifiants de la boutique-vitrine. Ils sont publics par nature : ce compte
+   ne contient que des données fictives, et le cloisonnement par propriétaire
+   empêche d'y voir quoi que ce soit d'un vrai commerçant. */
+const DEMO = { identifiant: 'demo@samacommerce.sn', motDePasse: 'password' }
+const CLE_GENRE = 'samacommerce_genre_identifiant'
+const CHAMPS_ETAPES = ['champ-nom', 'champ-identifiant-nouveau', 'champ-mot-de-passe-nouveau']
+const DUREE_ENTREE = 620 // = animation .ecran-connexion.entree
+
+function Carte({ nom, devant, icone, onglet, surOnglet, gestes, children }: {
+  nom: NomCarte; devant: boolean; icone: ReactNode; onglet: string
+  surOnglet: () => void; gestes: object; children: ReactNode
+}) {
+  return (
+    <section className={`carte-paquet carte-${nom} ${devant ? 'devant' : 'derriere'}`} aria-label={onglet}
+      {...(devant ? gestes : { onClick: () => surOnglet() })}>
+      <button type="button" className="carte-onglet" aria-pressed={devant}
+        onClick={(e) => { e.stopPropagation(); if (!devant) surOnglet() }}>{icone}{onglet}</button>
+      <div className="carte-corps" inert={!devant}>{children}</div>
+    </section>
+  )
+}
+
+function BoutonPrincipal({ chargement, children }: { chargement: boolean; children: ReactNode }) {
+  return (
+    <button className="bouton-entrer" disabled={chargement}>
+      {chargement ? <><span className="rond-attente" aria-hidden />Un instant…</> : children}
+    </button>
+  )
+}
 
 export default function Connexion({ surConnexion }: { surConnexion: (u: Utilisateur) => void }) {
-  const [mode, definirMode] = useState<'connexion' | 'inscription' | 'oubli'>('connexion')
+  const [carte, definirCarte] = useState<NomCarte>('connexion')
+  const [vue, definirVue] = useState<'connexion' | 'oubli' | 'code'>('connexion')
+  const [etape, definirEtape] = useState(0)
+  const [genre, definirGenre] = useState<GenreIdentifiant>(() => (localStorage.getItem(CLE_GENRE) === 'email' ? 'email' : 'telephone'))
   /* Champs VIDES au départ. Ils étaient préremplis avec le compte de
-     démonstration : un commerçant arrivait donc sur un formulaire portant
-     l'identifiant de quelqu'un d'autre, et pouvait valider sans regarder — il
-     atterrissait alors dans une boutique fictive en croyant voir la sienne.
-     On entre désormais en démonstration PARCE QU'ON L'A CHOISI (bouton). */
+     démonstration : un commerçant pouvait valider sans regarder, et atterrir dans
+     une boutique fictive en croyant voir la sienne. */
   const [identifiant, definirIdentifiant] = useState('')
   const [motDePasse, definirMotDePasse] = useState('')
-  const [invitation, definirInvitation] = useState<Invitation | null>(null)
   const [nomCommerce, definirNomCommerce] = useState('')
+  const [invitation, definirInvitation] = useState<Invitation | null>(null)
   const [code, definirCode] = useState('')
   const [codeEnvoye, definirCodeEnvoye] = useState(false)
-  const [doubleFacteurEnAttente, definirDoubleFacteurEnAttente] = useState(false)
   const [erreur, definirErreur] = useState('')
   const [chargement, definirChargement] = useState(false)
+  const [entree, definirEntree] = useState(false)
+  /** L'écriture de l'identifiant que le serveur a reconnue (double facteur). */
+  const identifiantReconnu = useRef('')
+  const scene = useRef<HTMLDivElement>(null)
+  const lire = useLecture()
+
+  const { paquet, echanger, gestes } = usePaquetCartes(() => {
+    vibration.toucher()
+    definirCarte((c) => (c === 'connexion' ? 'inscription' : 'connexion'))
+    definirErreur(''); definirMotDePasse(''); definirVue('connexion')
+  })
 
   /* Un employé qui arrive par un lien d'invitation doit voir QUI l'invite, pas
-     un formulaire nu. On bascule d'office sur « Inscription » (il n'a en
-     général pas de compte) et on préremplit l'email saisi par le patron — les
-     identifiants de démonstration seraient ici une fausse piste. */
+     un formulaire nu. On ouvre d'office « Je suis nouveau » (il n'a en général
+     pas de compte), l'enseigne porte le nom de la boutique qui l'invite, et
+     l'e-mail saisi par le patron est déjà rempli. */
   useEffect(() => {
     const jeton = invitationEnAttente()
     if (!jeton) return
     Membres.apercu(jeton)
       .then((d) => {
         definirInvitation(d)
-        definirMode('inscription')
-        if (d.email) definirIdentifiant(d.email)
-        definirMotDePasse('')
+        definirCarte('inscription')
+        if (d.email) { definirIdentifiant(d.email); definirGenre('email') }
         if (d.nom) definirNomCommerce(d.nom)
       })
       .catch(() => { /* jeton mort : l'écran reste une connexion ordinaire */ })
   }, [])
 
-  const erreurApi = (e: any, repli: string) =>
-    definirErreur(e?.response?.data?.erreur || (e?.response?.data?.errors ? Object.values(e.response.data.errors)[0] as string : repli))
-
-  /* Identifiants de la boutique-vitrine. Ils sont publics par nature : ce
-     compte ne contient que des données fictives, et le cloisonnement par
-     propriétaire empêche d'y voir quoi que ce soit d'un vrai commerçant. */
-  const DEMO = { identifiant: 'demo@samacommerce.sn', motDePasse: 'password' }
-
-  const essayerDemo = () => {
-    definirMode('connexion')
-    definirErreur('')
-    definirIdentifiant(DEMO.identifiant)
-    definirMotDePasse(DEMO.motDePasse)
+  const echec = (texte: string) => { vibration.avertissement(); definirErreur(texte) }
+  const erreurApi = (e: any, repli: string) => {
+    // Sans réponse du serveur, ce n'est PAS le mot de passe qui est faux.
+    if (!e?.response) return echec('Pas de réseau. Vérifiez votre connexion, puis réessayez.')
+    const d = e.response.data
+    echec(d?.erreur || (d?.errors ? Object.values(d.errors).flat()[0] as string : repli))
   }
-
-  const valider = async (e: React.FormEvent) => {
-    e.preventDefault(); definirChargement(true); definirErreur('')
-    try {
-      if (mode === 'inscription') { surConnexion(await inscrire({ identifiant, mot_de_passe: motDePasse, nom_commerce: nomCommerce })); return }
-      const resultat = await connecter(identifiant, motDePasse)
-      if ('double_facteur_requis' in resultat) {
-        definirDoubleFacteurEnAttente(true); definirCode('')
-        // Ne jamais annoncer « envoyé » sans que le serveur l'ait confirmé.
-        if (resultat.envoye === false) definirErreur(resultat.message || 'Le code n\'a pas pu être envoyé.')
-        else bulle(resultat.code_dev ? `Code 2FA (dev) : ${resultat.code_dev}` : (resultat.message || 'Code de vérification envoyé'), 'info')
-        return
-      }
-      surConnexion(resultat.utilisateur)
-    } catch (e: any) {
-      erreurApi(e, 'Identifiants incorrects.')
-    } finally { definirChargement(false) }
-  }
-
-  const verifier = async (e: React.FormEvent) => {
-    e.preventDefault(); definirChargement(true); definirErreur('')
-    try { surConnexion(await verifierDoubleFacteur(identifiant, code)) }
-    catch (e: any) { erreurApi(e, 'Code invalide') } finally { definirChargement(false) }
-  }
-
-  const envoyerCode = async () => {
+  /** Enveloppe commune des envois : attente, erreur effacée, bouton rendu. */
+  const envoyer = async (action: () => Promise<void>, surErreur: (e: any) => void) => {
     definirChargement(true); definirErreur('')
-    try {
-      const r = await motDePasseOublie(identifiant)
-      definirCodeEnvoye(true)
-      // Le serveur dit si l'e-mail est vraiment parti : son message fait foi.
-      bulle(r.code_dev ? `Code (dev) : ${r.code_dev}` : (r.message || 'Code envoyé'), r.envoye === false ? 'erreur' : 'info')
-    } catch (e: any) { erreurApi(e, 'Erreur') } finally { definirChargement(false) }
+    try { await action() } catch (e) { surErreur(e) } finally { definirChargement(false) }
   }
-  const reinitialiser = async (e: React.FormEvent) => {
-    e.preventDefault(); definirChargement(true); definirErreur('')
-    try {
-      await reinitialiserMotDePasse(identifiant, code, motDePasse)
-      bulle('Mot de passe réinitialisé ✅', 'succes')
-      definirMode('connexion'); definirCodeEnvoye(false); definirCode('')
-    } catch (e: any) { erreurApi(e, 'Code invalide') } finally { definirChargement(false) }
+
+  /** On entre dans la boutique : la scène avance, puis l'application s'ouvre. */
+  const entrer = (u: Utilisateur) => {
+    vibration.reussite()
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return surConnexion(u)
+    definirEntree(true)
+    setTimeout(() => surConnexion(u), DUREE_ENTREE)
   }
+
+  const seConnecter = (saisie: string, mdp: string) => envoyer(async () => {
+    const tenter = async (id: string) => { const r = await connecter(id, mdp); identifiantReconnu.current = id; return r }
+    const brut = saisie.trim(); const normal = normaliserIdentifiant(saisie)
+    // Un compte créé avant le 14/12/2026 a pu garder les espaces de son numéro : on essaie aussi l'écriture brute.
+    const resultat = await tenter(normal).catch((e) => { if (brut === normal || e?.response?.status !== 422) throw e; return tenter(brut) })
+    if ('double_facteur_requis' in resultat) {
+      definirVue('code'); definirCode('')
+      // Ne jamais annoncer « envoyé » sans que le serveur l'ait confirmé.
+      if (resultat.envoye === false) definirErreur(resultat.message || 'Le code n\'a pas pu être envoyé.')
+      else bulle(resultat.code_dev ? `Code 2FA (dev) : ${resultat.code_dev}` : (resultat.message || 'Code de vérification envoyé'), 'info')
+      return
+    }
+    if (saisie !== DEMO.identifiant) localStorage.setItem(CLE_GENRE, genre)
+    entrer(resultat.utilisateur)
+  }, (e) => {
+    const texte = e?.response?.data?.errors?.identifiant?.[0]
+    if (/incorrects/.test(texte ?? '')) echec(`${genre === 'telephone' ? 'Numéro' : 'E-mail'} ou mot de passe incorrect. Touchez « Voir » pour relire votre mot de passe.`)
+    else erreurApi(e, 'Connexion impossible.')
+  })
+
+  const validerConnexion = (e: FormEvent) => {
+    e.preventDefault()
+    if (!identifiant.trim()) return echec(genre === 'telephone' ? 'Tapez votre numéro de téléphone.' : 'Tapez votre e-mail ou votre identifiant.')
+    if (!motDePasse) return echec('Tapez votre mot de passe.')
+    void seConnecter(identifiant, motDePasse)
+  }
+
+  /** Essayer avant de s'inscrire. Les champs se remplissent : on voit QUEL compte s'ouvre. */
+  const essayerDemo = () => {
+    if (carte !== 'connexion') echanger()
+    definirVue('connexion'); definirGenre('email')
+    definirIdentifiant(DEMO.identifiant); definirMotDePasse(DEMO.motDePasse)
+    void seConnecter(DEMO.identifiant, DEMO.motDePasse)
+  }
+
+  /* Le curseur passe à la case suivante DANS le geste (flushSync) : sinon iOS
+     referme le clavier entre deux questions. */
+  const allerEtape = (n: number) => {
+    flushSync(() => { definirErreur(''); definirEtape(n) })
+    document.getElementById(CHAMPS_ETAPES[n])?.focus({ preventScroll: true })
+  }
+
+  const validerInscription = (e: FormEvent) => {
+    e.preventDefault()
+    if (etape === 0) return allerEtape(1) // sans nom, la boutique s'appelle « Ma Boutique »
+    if (etape === 1) {
+      if (genre === 'telephone' && !estTelephone(identifiant)) return echec('Ce numéro n’est pas complet. Exemple : 77 123 45 67.')
+      if (genre === 'email' && !estEmail(identifiant)) return echec('Cette adresse n’est pas complète. Exemple : nom@exemple.com.')
+      return allerEtape(2)
+    }
+    const manque = reglesMotDePasse(motDePasse).filter((r) => !r.ok).map((r) => r.mot)
+    if (manque.length) return echec(`Il manque : ${manque.join(', ')}.`)
+    void envoyer(async () => {
+      const id = normaliserIdentifiant(identifiant)
+      const u = await inscrire({ identifiant: id, mot_de_passe: motDePasse, nom_commerce: nomCommerce.trim(), ...(genre === 'telephone' && { telephone: id }) })
+      localStorage.setItem(CLE_GENRE, genre)
+      pluieDeConfettis()
+      entrer(u)
+    }, (err) => {
+      // Le refus porte sur une question déjà passée : on y ramène la personne.
+      if (!err?.response?.data?.errors?.identifiant) return erreurApi(err, 'La boutique n’a pas pu être créée.')
+      allerEtape(1)
+      if (/déjà/.test(err.response.data.errors.identifiant[0])) echec(`${genre === 'telephone' ? 'Ce numéro' : 'Cet e-mail'} a déjà un compte. Touchez « J’ai un compte ».`)
+      else erreurApi(err, '')
+    })
+  }
+
+  const verifierCode = (e: FormEvent) => {
+    e.preventDefault()
+    void envoyer(async () => entrer(await verifierDoubleFacteur(identifiantReconnu.current, code)), (err) => erreurApi(err, 'Code invalide'))
+  }
+
+  const reinitialiser = (e: FormEvent) => {
+    e.preventDefault()
+    const id = normaliserIdentifiant(identifiant)
+    if (!codeEnvoye) {
+      void envoyer(async () => {
+        const r = await motDePasseOublie(id)
+        // Le serveur dit si l'e-mail est vraiment parti : sinon, demander un code qui n'arrivera pas serait un piège.
+        if (r.envoye === false && !r.code_dev) return echec(r.message || 'Le code n’a pas pu partir.')
+        definirCodeEnvoye(true)
+        bulle(r.code_dev ? `Code (dev) : ${r.code_dev}` : (r.message || 'Code envoyé'), 'info')
+      }, (err) => erreurApi(err, 'Le code n’a pas pu partir.'))
+      return
+    }
+    void envoyer(async () => {
+      await reinitialiserMotDePasse(id, code, motDePasse)
+      bulle('Mot de passe changé ✅', 'succes')
+      definirVue('connexion'); definirCodeEnvoye(false); definirCode('')
+    }, (err) => erreurApi(err, 'Code invalide'))
+  }
+
+  const retourConnexion = () => { definirVue('connexion'); definirErreur(''); definirCode(''); definirCodeEnvoye(false) }
+
+  /** La scène et le paquet suivent la souris, à peine. Jamais au doigt. */
+  const surSouris = (e: PointerEvent) => {
+    if (e.pointerType !== 'mouse' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const x = e.clientX / window.innerWidth - .5
+    const y = e.clientY / window.innerHeight - .5
+    if (scene.current) scene.current.style.transform = `translate3d(${(-x * 16).toFixed(1)}px, ${(-y * 10).toFixed(1)}px, 0)`
+    // Souris sur les cartes : elles se remettent à plat, un texte penché se lit moins bien.
+    if (paquet.current) paquet.current.style.transform = paquet.current.contains(e.target as Node) ? '' : `rotateY(${(x * 4).toFixed(2)}deg) rotateX(${(-y * 3).toFixed(2)}deg)`
+  }
+
+  const enseigne = carte === 'connexion' ? 'Dalal ak jàmm' : invitation ? (invitation.boutique || 'Votre boutique') : (nomCommerce.trim() || 'Ma boutique')
+  const champCode = (
+    <Champ id="champ-code-recu" icone={<ShieldCheck aria-hidden />} libelle="Code reçu" className="saisie-code" value={code} placeholder="000000"
+      onChange={(e) => definirCode(e.target.value.replace(/\D/g, ''))} inputMode="numeric" autoComplete="one-time-code" maxLength={6} enterKeyHint="go" />
+  )
+  const retour = <button type="button" className="carte-retour" onClick={retourConnexion}><ArrowLeft aria-hidden />Retour</button>
+  const ETAPES = [
+    invitation
+      ? { icone: <User aria-hidden />, titre: 'Comment vous appelez-vous ?', aide: `${invitation.boutique || 'La boutique'} vous invite comme ${invitation.role === 'gerant' ? 'gérant' : 'vendeur'}.` }
+      : { icone: <Store aria-hidden />, titre: 'Le nom de votre boutique ?', aide: 'Regardez l’enseigne : elle change quand vous écrivez.' },
+    genre === 'telephone'
+      ? { icone: <Phone aria-hidden />, titre: 'Votre numéro de téléphone ?', aide: 'Il vous servira à entrer.' }
+      : { icone: <Mail aria-hidden />, titre: 'Votre adresse e-mail ?', aide: 'Elle vous servira à entrer.' },
+    { icone: <LockKeyhole aria-hidden />, titre: 'Choisissez un mot de passe', aide: 'Ne le donnez à personne.' },
+  ]
 
   return (
-    <div className="ecran-connexion">
-      <FondBanniere />
-      <div className="fenetre-boite carte-verre carte-connexion" style={{ animation: 'none' }}>
-        {/* Bandeau de marque : la carte s'ouvre sur le logo et le violet de
-            l'application, pas sur un formulaire. On sait où l'on arrive. */}
-        <div className="entete-connexion">
-          <Logo taille={64} style={{ margin: '0 auto', borderRadius: 18, boxShadow: '0 6px 18px rgba(0,0,0,.25)' }} />
-          <div className="marque-connexion">SamaCommerce</div>
-          <div className="slogan-connexion">Gérez votre boutique, même sans réseau</div>
-        </div>
-        <div className="corps-connexion">
-        {/* Invitation : le nom de la boutique en premier. C'est lui qui dit à
-            l'employé qu'il est au bon endroit — pas le jeton du lien. */}
-        {invitation && !doubleFacteurEnAttente && (
-          <div className="bandeau-couleur" style={{ marginBottom: 14 }}>
-            <span className="bandeau-icone" aria-hidden="true">🤝</span>
-            <span style={{ minWidth: 0 }}>
-              <span className="bandeau-titre" style={{ display: 'block' }}>{invitation.boutique || 'Une boutique'} vous invite</span>
-              <span className="bandeau-sous-titre" style={{ display: 'block' }}>
-                {invitation.role === 'gerant' ? '👔 Gérant' : '🧑‍💼 Vendeur'} · créez votre code d'accès pour entrer
-              </span>
-            </span>
-          </div>
-        )}
-        {!doubleFacteurEnAttente && mode !== 'oubli' && (
-          <div className="onglets-connexion segments">
-            <button type="button" className={`segment ${mode === 'connexion' ? 'allume' : ''}`} onClick={() => { definirMode('connexion'); definirErreur('') }}>Connexion</button>
-            <button type="button" className={`segment ${mode === 'inscription' ? 'allume' : ''}`} onClick={() => { definirMode('inscription'); definirErreur('') }}>Inscription</button>
-          </div>
-        )}
-        {doubleFacteurEnAttente ? (
-          <form onSubmit={verifier}>
-            <div style={{ textAlign: 'center', fontSize: 13, color: 'var(--attenue)', marginBottom: 14 }}>🔐 Vérification en 2 étapes — saisissez le code à 6 chiffres.</div>
-            <div className="groupe-champ"><label>Code de vérification</label><input value={code} onChange={(e) => definirCode(e.target.value)} inputMode="numeric" placeholder="123456" autoFocus /></div>
-            {erreur && <p style={{ color: 'var(--rouge)', fontSize: 13, textAlign: 'center', margin: '0 0 10px' }}>{erreur}</p>}
-            <button className="bouton-valider" style={{ width: '100%' }} disabled={chargement}>{chargement ? '…' : '✅ Vérifier'}</button>
-            <button type="button" onClick={() => { definirDoubleFacteurEnAttente(false); definirErreur('') }} style={{ width: '100%', marginTop: 10, background: 'none', border: 'none', color: 'var(--principal)', fontWeight: 600, fontSize: 13, cursor: 'pointer' }}>← Annuler</button>
-          </form>
-        ) : mode === 'oubli' ? (
-          <form onSubmit={reinitialiser}>
-            <div className="groupe-champ"><label>Email / identifiant</label><input value={identifiant} onChange={(e) => definirIdentifiant(e.target.value)} autoCapitalize="none" /></div>
-            {!codeEnvoye
-              ? <button type="button" className="bouton-valider" style={{ width: '100%' }} disabled={chargement} onClick={envoyerCode}>{chargement ? '…' : '📩 Recevoir un code'}</button>
-              : (
-                <>
-                  <div className="groupe-champ"><label>Code reçu (6 chiffres)</label><input value={code} onChange={(e) => definirCode(e.target.value)} inputMode="numeric" placeholder="123456" /></div>
-                  <div className="groupe-champ"><label>Nouveau mot de passe</label><input type="password" value={motDePasse} onChange={(e) => definirMotDePasse(e.target.value)} /></div>
-                  <button className="bouton-valider" style={{ width: '100%' }} disabled={chargement}>{chargement ? '…' : '🔒 Réinitialiser'}</button>
-                </>
-              )}
-            {erreur && <p style={{ color: 'var(--rouge)', fontSize: 13, textAlign: 'center', margin: '10px 0 0' }}>{erreur}</p>}
-          </form>
-        ) : (
-          <form onSubmit={valider}>
-            {/* Un invité ne crée pas une boutique, il rejoint celle du patron :
-                ce champ nomme SON compte, d'où le libellé qui change. */}
-            {mode === 'inscription' && (
-              <div className="groupe-champ">
-                <label htmlFor="champ-nom">{invitation ? '👤 Votre nom' : '🏪 Nom de la boutique'}</label>
-                <input id="champ-nom" value={nomCommerce} onChange={(e) => definirNomCommerce(e.target.value)}
-                  placeholder={invitation ? 'Ex. Awa Ndiaye' : 'Ex. Boutique Ndiaye'} />
+    <div className={`ecran-connexion ${entree ? 'entree' : ''}`} onPointerMove={surSouris}>
+      <header className="connexion-marque">
+        <Logo taille={44} />
+        <div><b>SamaCommerce</b><span>Ventes, stock, crédits : tout est noté</span></div>
+      </header>
+
+      <div className="connexion-scene" ref={scene}><SceneBoutique enseigne={enseigne} /></div>
+
+      <main className="connexion-colonne">
+        <div className="paquet-cartes" ref={paquet}>
+          <Carte nom="connexion" devant={carte === 'connexion'} icone={<KeyRound aria-hidden />} onglet="J’ai un compte" surOnglet={echanger} gestes={gestes}>
+            {vue === 'connexion' && (
+              <form onSubmit={validerConnexion} noValidate>
+                <TitreCarte titre="Bon retour !" aide={genre === 'telephone' ? 'Tapez votre numéro, puis votre mot de passe.' : 'Tapez votre e-mail, puis votre mot de passe.'} lire={lire} />
+                <ChampIdentifiant id="champ-identifiant" valeur={identifiant} surValeur={definirIdentifiant} genre={genre} surGenre={definirGenre} />
+                <ChampMotDePasse id="champ-mot-de-passe" value={motDePasse} onChange={(e) => definirMotDePasse(e.target.value)} autoComplete="current-password" enterKeyHint="go"
+                  action={<button type="button" className="champ-bascule" onClick={() => { definirVue('oubli'); definirErreur(''); definirMotDePasse('') }}>Oublié ?</button>} />
+                <Erreur texte={carte === 'connexion' ? erreur : ''} />
+                <BoutonPrincipal chargement={chargement}>Se connecter<ArrowRight aria-hidden /></BoutonPrincipal>
+              </form>
+            )}
+            {vue === 'code' && (
+              <form onSubmit={verifierCode} noValidate>
+                {retour}
+                <TitreCarte titre="C’est bien vous ?" aide="Tapez le code à 6 chiffres reçu par e-mail." lire={lire} />
+                {champCode}
+                <Erreur texte={carte === 'connexion' ? erreur : ''} />
+                <BoutonPrincipal chargement={chargement}>Vérifier<Check aria-hidden /></BoutonPrincipal>
+              </form>
+            )}
+            {vue === 'oubli' && (
+              <form onSubmit={reinitialiser} noValidate>
+                {retour}
+                <TitreCarte titre="Mot de passe oublié" aide={codeEnvoye ? 'Tapez le code reçu, puis un nouveau mot de passe.' : 'Un code arrive par e-mail, pour en choisir un nouveau.'} lire={lire} />
+                {!codeEnvoye
+                  ? <ChampIdentifiant id="champ-identifiant-oubli" valeur={identifiant} surValeur={definirIdentifiant} genre={genre} surGenre={definirGenre} />
+                  : (
+                    <>
+                      {champCode}
+                      <ChampMotDePasse id="champ-mot-de-passe-oubli" libelle="Nouveau mot de passe" value={motDePasse} onChange={(e) => definirMotDePasse(e.target.value)} autoComplete="new-password" enterKeyHint="go" />
+                      <ReglesMotDePasse motDePasse={motDePasse} />
+                    </>
+                  )}
+                <Erreur texte={carte === 'connexion' ? erreur : ''} />
+                <BoutonPrincipal chargement={chargement}>{codeEnvoye ? <>Changer le mot de passe<Check aria-hidden /></> : <>Recevoir un code<Mail aria-hidden /></>}</BoutonPrincipal>
+              </form>
+            )}
+          </Carte>
+
+          <Carte nom="inscription" devant={carte === 'inscription'} icone={<Store aria-hidden />} onglet="Je suis nouveau" surOnglet={echanger} gestes={gestes}>
+            <form onSubmit={validerInscription} noValidate>
+              <ol className="etapes-inscription" aria-label={`Étape ${etape + 1} sur 3`}>
+                {ETAPES.map((e, i) => (
+                  <li key={i} className={i < etape ? 'faite' : i === etape ? 'en-cours' : ''}>
+                    <button type="button" disabled={i >= etape} onClick={() => allerEtape(i)} aria-label={`Étape ${i + 1}`}>{i < etape ? <Check aria-hidden /> : e.icone}</button>
+                  </li>
+                ))}
+              </ol>
+              <TitreCarte titre={ETAPES[etape].titre} aide={ETAPES[etape].aide} lire={lire} />
+              {/* Les trois questions restent dans le formulaire : le gestionnaire
+                  de mots de passe retrouve ainsi l'identifiant à enregistrer. */}
+              <div hidden={etape !== 0}>
+                {/* Un invité ne crée pas une boutique, il rejoint celle du patron : ce champ nomme SON compte. */}
+                <Champ id="champ-nom" icone={invitation ? <User aria-hidden /> : <Store aria-hidden />} libelle={invitation ? 'Votre nom' : 'Nom de la boutique'}
+                  value={nomCommerce} onChange={(e) => definirNomCommerce(e.target.value)} placeholder={invitation ? 'Awa Ndiaye' : 'Boutique Ndiaye'}
+                  maxLength={60} autoComplete={invitation ? 'name' : 'organization'} autoCapitalize="words" enterKeyHint="next" />
               </div>
-            )}
-            {/* autoComplete : le téléphone propose alors d'enregistrer le mot de passe
-                et le remplit à la connexion suivante. */}
-            <div className="groupe-champ"><label htmlFor="champ-identifiant">✉️ Email / identifiant</label><input id="champ-identifiant" value={identifiant} onChange={(e) => definirIdentifiant(e.target.value)} autoCapitalize="none" autoComplete="username" /></div>
-            <div className="groupe-champ"><label htmlFor="champ-mot-de-passe">🔒 Mot de passe</label><input id="champ-mot-de-passe" type="password" value={motDePasse} onChange={(e) => definirMotDePasse(e.target.value)} autoComplete={mode === 'connexion' ? 'current-password' : 'new-password'} /></div>
-            {/* Durée tenue à la main : reglages_abonnement.duree_essai_jours (90 depuis le 02/12/2026). */}
-            {mode === 'inscription' && !invitation && (
-              <p className="note-connexion" style={{ margin: '0 0 12px' }}>🎁 Phase de test : gratuit pendant 3 mois, toutes les fonctions incluses</p>
-            )}
-            {erreur && <p style={{ color: 'var(--rouge)', fontSize: 13, textAlign: 'center', marginBottom: 10 }}>{erreur}</p>}
-            <button className="bouton-valider" style={{ width: '100%' }} disabled={chargement}>
-              {chargement ? '…' : mode === 'connexion' ? 'Se connecter' : invitation ? '🤝 Rejoindre la boutique' : 'Créer ma boutique'}
-            </button>
-          </form>
-        )}
-        {/* Essayer avant de s'inscrire : on remplit les champs sous les yeux de
-            l'utilisateur plutôt que de le connecter d'office, pour qu'il voie
-            QUEL compte il ouvre — et qu'il puisse revenir en arrière. */}
-        {!doubleFacteurEnAttente && mode !== 'oubli' && !invitation && (
-          <button type="button" className="bouton-demo" onClick={essayerDemo} disabled={chargement}>
-            <span className="bouton-demo-icone" aria-hidden="true">👀</span>
-            <span className="bouton-demo-texte">
-              <b>Essayer sans compte</b>
-              <small>Boutique de démonstration, rien n'est réel</small>
-            </span>
-          </button>
-        )}
-        {!doubleFacteurEnAttente && mode === 'connexion' && (
-          <button className="lien-connexion" style={{ color: 'var(--attenue)' }} onClick={() => { definirMode('oubli'); definirErreur(''); definirCodeEnvoye(false) }}>
-            Mot de passe oublié ?
-          </button>
-        )}
-        {!doubleFacteurEnAttente && mode === 'oubli' && (
-          <button className="lien-connexion" onClick={() => { definirMode('connexion'); definirErreur(''); definirCodeEnvoye(false) }}>
-            ← Retour à la connexion
-          </button>
-        )}
-        <div className="note-connexion">📴 Fonctionne hors ligne : vos ventes partent au retour du réseau</div>
+              <div hidden={etape !== 1}>
+                <ChampIdentifiant id="champ-identifiant-nouveau" valeur={identifiant} surValeur={definirIdentifiant} genre={genre} surGenre={definirGenre} nouveau />
+              </div>
+              <div hidden={etape !== 2}>
+                <ChampMotDePasse id="champ-mot-de-passe-nouveau" value={motDePasse} onChange={(e) => definirMotDePasse(e.target.value)} autoComplete="new-password" enterKeyHint="go" />
+                <ReglesMotDePasse motDePasse={motDePasse} />
+              </div>
+              <Erreur texte={carte === 'inscription' ? erreur : ''} />
+              <BoutonPrincipal chargement={chargement}>
+                {etape < 2 ? <>Continuer<ArrowRight aria-hidden /></> : invitation ? <>Rejoindre la boutique<Check aria-hidden /></> : <>Créer ma boutique<Check aria-hidden /></>}
+              </BoutonPrincipal>
+              {/* Durée tenue à la main : reglages_abonnement.duree_essai_jours (90 depuis le 02/12/2026). */}
+              {!invitation && <p className="connexion-cadeau"><Gift aria-hidden />Gratuit pendant 3 mois, tout est inclus</p>}
+            </form>
+          </Carte>
         </div>
-      </div>
+
+        {!invitation && (
+          <button type="button" className="bouton-essai" onClick={essayerDemo} disabled={chargement}>
+            <span className="bouton-essai-rond" aria-hidden><Play /></span>
+            <span><b>Essayer sans compte</b><small>Une boutique d’exemple, rien n’est réel</small></span>
+          </button>
+        )}
+        <p className="connexion-hors-ligne"><WifiOff aria-hidden />Sans réseau, vos ventes sont gardées</p>
+      </main>
     </div>
   )
 }

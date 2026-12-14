@@ -1,6 +1,6 @@
 # SamaCommerce — état des lieux
 
-*Dernière mise à jour : 3 décembre 2026 (phase de test, voir 3.9).*
+*Dernière mise à jour : 14 décembre 2026 (nouvel écran d'entrée, voir 3.12).*
 
 Ce document dit **où en est la plateforme**, **ce qui reste à faire** et **comment
 l'exploiter au quotidien**. Il est fait pour être relu dans trois mois, quand le
@@ -470,6 +470,35 @@ méthode simple promise pour les produits sans historique ne servait jamais.
   sur données réelles.
 - L'amorceur de la démo date ses produits de J-31, sinon leur mois de ventes
   serait invisible pour la prévision.
+
+### 3.12 — Nouvel écran d'entrée *(14/12/2026)*
+
+Connexion et inscription sont deux cartes qu'on échange du doigt devant une
+boutique de quartier en 3D, dont l'enseigne porte le nom que le commerçant est
+en train de taper. L'inscription pose une question par carte : nom, numéro, mot
+de passe. Le détail du parti pris est dans `DESIGN.md` et dans
+`.impeccable/surfaces/apps-web-src-sections-connexion-tsx.md`.
+
+- **Identifiant.** Numéro de téléphone par défaut, écrit comme on veut
+  (« 77 123 45 67 », « +221… ») : le site le ramène à ses 9 chiffres avant
+  l'envoi (`outils/identifiant.ts`, même règle que `App\Support\Telephone`).
+  À la connexion, l'écriture brute est essayée en second, pour les comptes
+  créés avant avec des espaces.
+- **Défauts anciens corrigés au passage.** Sans réseau, l'écran annonçait
+  « Identifiants incorrects ». Un code de réinitialisation que le serveur
+  n'avait pas pu envoyer était quand même demandé.
+- **Polices servies par notre site.** La feuille de Google bloquait le premier
+  affichage : 11 s mesurées le 14/12 sur un réseau lent.
+- **Images, pas moteur 3D.** La scène est calculée dans Blender
+  (`apps/web/illustrations/boutique.py`, environ 20 minutes sur ce poste) et
+  livrée en images de 32 à 70 Ko. three.js est retiré du projet.
+- **Limite connue.** Un compte créé avec un numéro ne peut pas recevoir de code
+  par e-mail : en cas d'oubli, c'est l'administrateur qui change le mot de
+  passe (panneau d'administration, voir 3.9). L'écran le dit au lieu de faire
+  attendre un code.
+- **Revenir en arrière.** L'ancien design complet est sous l'étiquette Git
+  `design-v1-2026-12-14` ; copie hors dépôt et 120 captures dans
+  `_sauvegardes/design-2026-12-14`, avec la marche à suivre.
 
 ---
 

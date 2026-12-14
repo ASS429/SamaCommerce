@@ -84,7 +84,7 @@ describe('se connecter', () => {
     serveur(() => ({ donnees: { envoye: false, message: 'E-mail indisponible.' } }))
     fireEvent.click(screen.getByText('Oublié ?'))
     taper('champ-identifiant-oubli', '771234567'); valider()
-    expect((await screen.findByRole('alert')).textContent).toMatch(/E-mail indisponible/)
+    expect((await screen.findByRole('alert')).textContent).toMatch(/changer votre mot de passe/)
     expect(document.getElementById('champ-code-recu')).toBeNull()
   })
 })

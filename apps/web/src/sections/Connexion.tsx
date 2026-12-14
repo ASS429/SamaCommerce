@@ -128,7 +128,8 @@ export default function Connexion({ surConnexion }: { surConnexion: (u: Utilisat
       definirVue('code'); definirCode('')
       // Ne jamais annoncer « envoyé » sans que le serveur l'ait confirmé.
       if (resultat.envoye === false) definirErreur(resultat.message || 'Le code n\'a pas pu être envoyé.')
-      else bulle(resultat.code_dev ? `Code 2FA (dev) : ${resultat.code_dev}` : (resultat.message || 'Code de vérification envoyé'), 'info')
+      // La carte dit déjà « tapez le code reçu » : une bulle de plus cacherait le bouton.
+      else if (resultat.code_dev) bulle(`Code 2FA (dev) : ${resultat.code_dev}`, 'info')
       return
     }
     if (saisie !== DEMO.identifiant) localStorage.setItem(CLE_GENRE, genre)
@@ -198,9 +199,13 @@ export default function Connexion({ surConnexion }: { surConnexion: (u: Utilisat
       void envoyer(async () => {
         const r = await motDePasseOublie(id)
         // Le serveur dit si l'e-mail est vraiment parti : sinon, demander un code qui n'arrivera pas serait un piège.
-        if (r.envoye === false && !r.code_dev) return echec(r.message || 'Le code n’a pas pu partir.')
+        if (r.envoye === false && !r.code_dev) {
+          return echec(genre === 'telephone'
+            ? 'Le code ne peut pas partir vers un numéro. Demandez à la personne qui vous a présenté SamaCommerce : elle peut changer votre mot de passe.'
+            : r.message || 'Le code n’a pas pu partir.')
+        }
         definirCodeEnvoye(true)
-        bulle(r.code_dev ? `Code (dev) : ${r.code_dev}` : (r.message || 'Code envoyé'), 'info')
+        if (r.code_dev) bulle(`Code (dev) : ${r.code_dev}`, 'info')
       }, (err) => erreurApi(err, 'Le code n’a pas pu partir.'))
       return
     }

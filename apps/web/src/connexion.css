@@ -193,6 +193,7 @@ html.sombre .connexion-erreur { color: #FCA5A5; }
   .carte-titre-connexion h1 { font-size: 20px; }
   .champ-grand, .etapes-inscription { margin-bottom: 10px; }
 }
+@media (max-height: 600px) and (max-width: 639px) { .ecran-connexion { --haut-scene: 98px; } }
 @media (max-width: 379px) { .carte-onglet { font-size: 13.5px; gap: 6px; padding-inline: 6px; } }
 @media (max-width: 339px) {
   .champ-bascule { font-size: 13px; }
@@ -221,14 +222,20 @@ html.sombre .connexion-erreur { color: #FCA5A5; }
   .scene-boutique { width: min(100%, calc((100dvh - 130px) * 1.409)); height: auto; }
   .connexion-colonne { grid-area: 1 / 2 / 3 / 3; max-width: none; }
 }
-/* Très grand écran : tout grandit un peu, la boutique surtout. */
-@media (min-width: 1600px) and (min-height: 900px) {
-  .ecran-connexion { grid-template-columns: minmax(0, 1fr) 480px; }
-  .carte-corps { padding: 28px 28px 24px; }
+/* Très grand écran : on le regarde de plus loin, les cartes grandissent avec la boutique. */
+@media (min-width: 1600px) and (min-height: 860px) {
+  .ecran-connexion { grid-template-columns: minmax(0, 1fr) 560px; }
+  .connexion-colonne { zoom: 1.2; }
+}
+@media (min-width: 2200px) and (min-height: 1200px) {
+  .ecran-connexion { grid-template-columns: minmax(0, 1fr) 740px; }
+  .connexion-colonne { zoom: 1.6; }
+  .connexion-marque { zoom: 1.5; }
 }
 /* Téléphone couché : la boutique reste en vue pendant que la carte défile. */
 @media (orientation: landscape) and (max-height: 560px) and (min-width: 600px) {
-  .ecran-connexion { align-items: start; overflow: clip; padding-block: 12px; }
+  .ecran-connexion { align-items: start; overflow: clip; padding-block: 12px; column-gap: 18px; grid-template-columns: minmax(0, .85fr) minmax(310px, 1fr);
+    padding-left: max(16px, env(safe-area-inset-left)); padding-right: max(22px, env(safe-area-inset-right)); }
   .connexion-scene { position: sticky; top: 64px; }
   .scene-boutique { width: min(100%, calc((100dvh - 84px) * 1.409)); }
   .connexion-marque span, .carte-titre-connexion p { display: none; }

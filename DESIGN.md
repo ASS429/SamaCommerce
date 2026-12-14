@@ -245,6 +245,9 @@ Des angles francs mais doux, plus ronds à mesure que le conteneur grandit : 8px
 - **Administration, ordinateur :** colonne d'encre, rubriques de 44px, rubrique active en violet plein, compteur rose foncé pour les paiements à vérifier, identité de l'administrateur et état de la vérification en deux étapes en bas.
 - **Téléphone :** barre du bas blanche, icône au-dessus du mot, rubrique active en violet ; « Plus » ouvre une feuille montante (260ms, courbe `cubic-bezier(.32,.72,0,1)`).
 
+### Écran d'entrée (composant signature)
+Deux cartes de papier à onglet, l'une sur l'autre, devant la boutique 3D (images produites par `apps/web/illustrations/boutique.py`, jamais de moteur 3D embarqué). La couleur dit le chemin : violet #7C3AED « J'ai un compte », bissap #BE185D « Je suis nouveau » (contraste avec le blanc 5,7 et 6). La carte de devant est en surface pleine, celle de derrière est une couverture unie tournée de 1,6°, et son onglet de 50px reste toujours visible. Cases de 56px, texte de 18px, bouton de 56px : plus grand que le reste de l'application, parce que c'est le premier écran qu'on affronte. L'échange dure 460ms, l'entrée dans la boutique 620ms ; rien ne bouge en mouvement réduit.
+
 ### File de vérification (composant signature)
 La ligne d'un paiement montre le logo officiel du moyen (Wave, Orange Money), le commerce, la formule, le montant déclaré et l'ancienneté ; les écarts s'affichent en pastille. Le volet de détail aligne les champs à comparer, les contrôles automatiques (coche verte, triangle ambre, information bleue), l'effet exact d'une validation, puis la case « J'ai retrouvé ce paiement » qui seule déverrouille le bouton de validation.
 
@@ -257,7 +260,8 @@ La ligne d'un paiement montre le logo officiel du moyen (Wave, Orange Money), le
 - **Do** garder 44px de cible tactile minimum, sur toutes les tailles d'écran.
 - **Do** donner à chaque écran ses états vide, chargement (squelette de la forme finale) et erreur avec « Réessayer ».
 - **Do** définir chaque nouvelle couleur pour les deux thèmes (`:root` et `html.sombre`).
-- **Do** utiliser les icônes Lucide au trait de 2px dans l'administration.
+- **Do** utiliser les icônes Lucide au trait de 2px dans l'administration et sur l'écran d'entrée.
+- **Do** poser une seule question par écran quand on demande plusieurs choses à un nouveau commerçant.
 
 ### Don't:
 - **Don't** poser un libellé décoratif au-dessus d'un titre (surtitre) : le titre parle seul.
@@ -265,4 +269,5 @@ La ligne d'un paiement montre le logo officiel du moyen (Wave, Orange Money), le
 - **Don't** ouvrir une fenêtre modale pour une tâche simple : formulaire en ligne ou volet ; la modale reste réservée aux confirmations destructrices et aux codes de sécurité.
 - **Don't** écrire un numéro de paiement réel dans le code : il se règle dans les paramètres d'administration.
 - **Don't** annoncer à l'écran ce qui n'a pas eu lieu (un reçu « envoyé » qui n'est que consultable, un écran vide qui masque une panne).
+- **Don't** charger une police, une image ou un script depuis un autre site : sur un réseau lent, c'est lui qui décide quand notre écran s'affiche.
 - **Don't** mettre d'ombre noire : une ombre est teintée de violet ou d'encre.

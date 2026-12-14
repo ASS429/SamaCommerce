@@ -176,7 +176,8 @@ export type ResultatConnexion =
   | { utilisateur: Utilisateur }
   | { double_facteur_requis: true; envoye?: boolean; message?: string; code_dev?: string | null }
 export async function connecter(identifiant: string, motDePasse: string): Promise<ResultatConnexion> {
-  const { data } = await api.post('/auth/connexion', { identifiant, mot_de_passe: motDePasse, nom_appareil: nomAppareil() })
+  // Sans limite, une coupure laissait « Un instant… » plus d'une minute à l'écran (mesuré le 14/12/2026).
+  const { data } = await api.post('/auth/connexion', { identifiant, mot_de_passe: motDePasse, nom_appareil: nomAppareil() }, { timeout: 25_000 })
   if (data.double_facteur_requis) {
     return { double_facteur_requis: true, envoye: data.envoye, message: data.message, code_dev: data.code_dev }
   }

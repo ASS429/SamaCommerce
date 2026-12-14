@@ -25,7 +25,7 @@ export default function FenetreRecu({ lignes, surFermeture, surWhatsapp }: {
           <div className="recu-lignes">
             {lignes.map((l, i) => (
               <div key={i} className="recu-ligne">
-                <span className="recu-ligne-nom">{l.nom} <span style={{ color: 'var(--attenue)' }}>×{l.quantite}</span></span>
+                <span className="recu-ligne-nom">{l.nom}{l.quantite !== 1 && <span style={{ color: 'var(--attenue)' }}> ×{l.quantite}</span>}</span>
                 <span className="recu-ligne-montant">{fcfa(l.prix * l.quantite)}</span>
               </div>
             ))}

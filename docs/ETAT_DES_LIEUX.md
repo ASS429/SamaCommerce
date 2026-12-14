@@ -1,6 +1,6 @@
 # SamaCommerce — état des lieux
 
-*Dernière mise à jour : 14 décembre 2026 (nouvel écran d'entrée et navigation, voir 3.12 et 3.13).*
+*Dernière mise à jour : 14 décembre 2026 (écran d'entrée, navigation et écran Vendre, voir 3.12 à 3.14).*
 
 Ce document dit **où en est la plateforme**, **ce qui reste à faire** et **comment
 l'exploiter au quotidien**. Il est fait pour être relu dans trois mois, quand le
@@ -521,6 +521,27 @@ de passe. Le détail du parti pris est dans `DESIGN.md` et dans
 - **Accueil** : le bandeau défile avec la page au lieu d'occuper 210 px ; le montant
   encaissé, affiché deux fois, ne l'est plus qu'une ; le guide fermé reste fermé.
 - **Tablette debout** : l'application occupe la largeur (860 px au lieu de 480).
+
+### 3.14 — Écran Vendre *(15/12/2026)*
+
+- **Double vente corrigée.** Pendant l'envoi, « Espèces », « Wave »… restaient
+  touchables, et chaque toucher tirait un nouvel identifiant : sur un réseau lent,
+  deux touchers enregistraient DEUX ventes (prouvé par un test avant correction).
+  Un seul envoi à la fois désormais, et la feuille ne se ferme pas pendant l'envoi.
+- **Barre du panier** fixe dès le premier article : nombre d'articles, total,
+  ENCAISSER. Le panier s'ouvre en feuille montante ; « Retour » la ferme.
+- **Le produit montre ce qu'on a pris** (pastille violette) et porte un « − ».
+  Le stock ne s'affiche plus que s'il en reste 5 ou moins (« reste 3 », « Fini »).
+  Trois colonnes à partir de 360 px.
+- **Vente faite** : montant, « Vendu », reçu, et les billets que le client peut
+  tendre (aux couleurs des billets CFA) : un toucher donne la monnaie à rendre
+  (`outils/monnaie.ts`). Rien à fermer : le produit suivant efface tout.
+- **Recherche et scanner** sur la même ligne que les rayons, toujours visibles.
+  Un produit introuvable s'ajoute d'ici, avec le nom déjà tapé.
+- **Recherche « en bas de l'écran »** (idée de la capture) : écartée, le bas porte
+  déjà la barre du panier, le micro et la barre de navigation.
+- Le panier prévient quand on dépasse le stock (« Il en reste seulement 3 ») ;
+  la jauge de marge ne s'affiche plus que pour un prix à discuter ou en danger.
 
 ---
 

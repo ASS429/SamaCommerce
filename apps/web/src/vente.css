@@ -1,0 +1,167 @@
+/* ═══ VENDRE : l'écran du comptoir ═══
+   On reconnaît le produit à son image, on voit sur lui combien on en a pris, et
+   la barre du panier (total + ENCAISSER) est là dès le premier article. */
+
+/* ─── Rayons, recherche, scanner : une ligne qui reste en haut ─── */
+.vente-outils { position: sticky; top: -18px; z-index: 5; /* sous l'auvent de l'en-tête */ display: flex; align-items: center; gap: 8px; margin: -18px -16px 0; padding: 20px 16px 10px; background: linear-gradient(var(--fond) 82%, transparent); }
+.vente-rayons { flex: 1; min-width: 0; display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; padding-right: 18px;
+  -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 22px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 22px), transparent); }
+.vente-rayons::-webkit-scrollbar { display: none; }
+.vente-outils .puce { flex-shrink: 0; min-height: 46px; padding: 0 16px; border-radius: 16px; font-family: inherit; font-size: 15px; font-weight: 700; color: var(--encre); }
+.vente-outils .puce.actif { color: #fff; }
+.vente-outil { flex-shrink: 0; width: 46px; height: 46px; display: grid; place-items: center; border: 1px solid var(--trait); border-radius: 16px; background: var(--surface); color: var(--marque-fonce); cursor: pointer; }
+.vente-outil svg { width: 23px; height: 23px; stroke-width: 2.3; }
+.vente-recherche { flex: 1; min-width: 0; height: 46px; display: flex; align-items: center; gap: 8px; padding-left: 13px; border: 2px solid var(--marque); border-radius: 16px; background: var(--surface); color: var(--marque-fonce); }
+.vente-recherche svg { width: 21px; height: 21px; flex-shrink: 0; }
+.vente-recherche input { flex: 1; min-width: 0; height: 100%; border: none; outline: none; background: none; font-family: inherit; font-size: 17px; font-weight: 600; color: var(--encre); }
+.vente-recherche button { width: 44px; height: 100%; display: grid; place-items: center; border: none; background: none; color: inherit; cursor: pointer; }
+
+/* ─── Les produits ─── */
+.vente-grille { display: grid; grid-template-columns: repeat(auto-fill, minmax(102px, 1fr)); gap: 9px; }
+.vente-carte { position: relative; min-width: 0; border-radius: 20px; background: var(--surface); box-shadow: 0 5px 14px rgba(76,29,149,.08); transition: box-shadow .15s; }
+.vente-carte-ajout { width: 100%; height: 100%; min-height: 142px; padding: 11px 7px 12px; display: flex; flex-direction: column; align-items: center; gap: 3px; border: none; border-radius: inherit; background: none; cursor: pointer; font-family: inherit; text-align: center;
+  -webkit-tap-highlight-color: transparent; touch-action: manipulation; transition: transform .12s var(--courbe-sortie-expo); }
+.vente-carte-ajout:active:not(:disabled) { transform: scale(.95); }
+.vente-carte-ajout:disabled { cursor: not-allowed; }
+.vente-carte-ajout:disabled > * { opacity: .45; filter: grayscale(.8); }
+.vente-carte .v-nom { margin-top: 5px; font-size: 13.5px; font-weight: 600; line-height: 1.22; color: var(--encre); overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere; }
+.vente-carte .v-prix { margin-top: auto; font-family: var(--police-titre); font-size: 17px; font-weight: 800; letter-spacing: -.02em; line-height: 1.15; color: var(--vert-profond); white-space: nowrap; }
+.vente-carte .v-prix small { font-size: 11.5px; font-weight: 600; }
+.v-negociable { font-size: 11.5px; font-weight: 700; color: var(--marque-fonce); }
+.vente-carte.choisie { box-shadow: 0 0 0 3px var(--marque), 0 8px 18px rgba(76,29,149,.2); }
+.v-quantite { position: absolute; top: -7px; right: -5px; min-width: 32px; height: 32px; padding: 0 8px; display: grid; place-items: center; border-radius: 16px; border: 3px solid var(--fond); background: #7C3AED; color: #fff; font-family: var(--police-titre); font-size: 15px; font-weight: 800; pointer-events: none; animation: quantite-pousse .26s var(--courbe-ressort); }
+@keyframes quantite-pousse { from { transform: scale(.5); opacity: 0; } }
+.v-moins { position: absolute; top: -6px; left: -5px; width: 44px; height: 44px; display: grid; place-items: center; border: none; background: none; cursor: pointer; color: #B91C1C; }
+.v-moins svg { width: 32px; height: 32px; padding: 6px; border-radius: 50%; border: 2px solid var(--fond); background: var(--surface); stroke-width: 3.6; box-shadow: 0 2px 6px rgba(76,29,149,.2); }
+html.sombre .v-moins { color: #FCA5A5; }
+.v-reste { position: absolute; top: 7px; right: 7px; padding: 2px 8px; border-radius: 9px; font-size: 11.5px; font-weight: 800; background: #FEF3C7; color: #92400E; pointer-events: none; }
+.v-reste.fini { background: #FEE2E2; color: #991B1B; }
+.vente-nouveau { min-height: 142px; padding: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; border: 2px dashed var(--marque-clair); border-radius: 20px; background: none; color: var(--marque-fonce); cursor: pointer; font-family: inherit; font-size: 13.5px; font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; }
+.vente-nouveau svg { width: 32px; height: 32px; stroke-width: 1.9; }
+.vente-nouveau.seul { grid-column: 1 / -1; font-size: 16px; }
+
+/* ─── La barre du panier, au-dessus de la barre du bas ─── */
+.conteneur-appli .vente-disposition { display: flex; flex-direction: column; min-height: calc(100dvh - 110px - var(--hauteur-nav)); }
+.vente-dock { position: sticky; bottom: 2px; z-index: 12; /* la marge basse de .contenu-defilant compte déjà : juste au-dessus du rond « Vendre » */ margin-top: auto; border-radius: 24px; background: var(--surface); box-shadow: 0 12px 30px -6px rgba(46,16,101,.4), 0 0 0 1px var(--trait); animation: dock-monte .3s cubic-bezier(.32, .72, 0, 1); }
+html.sombre .vente-dock { background: #2A2540; }
+@keyframes dock-monte { from { transform: translateY(40px); opacity: 0; } }
+.vente-col-principale { padding-bottom: 14px; }
+.vente-dock.panier { display: flex; align-items: center; gap: 8px; padding: 8px; }
+.dock-panier { flex: 1; min-width: 0; min-height: 54px; display: flex; align-items: center; gap: 12px; padding: 0 4px 0 8px; border: none; border-radius: 18px; background: none; cursor: pointer; font-family: inherit; text-align: left; color: var(--encre); }
+.dock-panier:active { background: var(--marque-teinte); }
+.panier-image { position: relative; flex-shrink: 0; }
+.panier-nombre { min-width: 24px; height: 24px; padding: 0 6px; display: inline-grid; place-items: center; border-radius: 12px; background: #7C3AED; color: #fff; font-family: var(--police-titre); font-size: 13px; font-weight: 800; }
+.panier-image .panier-nombre { position: absolute; top: -5px; right: -8px; }
+.dock-total { min-width: 0; display: flex; flex-direction: column; font-size: 13px; line-height: 1.25; color: var(--attenue); }
+.dock-total b { font-family: var(--police-titre); font-size: clamp(16px, 5vw, 21px); font-weight: 800; letter-spacing: -.03em; color: var(--encre); white-space: nowrap; }
+.vente-dock .bouton-encaisser { width: auto; flex-shrink: 0; min-height: 54px; padding: 0 20px; border-radius: 18px; }
+.vente-dock .bouton-encaisser, .panier-barre .bouton-encaisser { font-size: 16px; letter-spacing: .01em; background: linear-gradient(160deg, #059669, #047857); box-shadow: 0 8px 16px -6px rgba(4,120,87,.7); }
+.panier-barre .bouton-encaisser { min-height: 58px; font-size: 18px; border-radius: 18px; }
+.panier-barre .bouton-encaisser:disabled { opacity: .45; cursor: default; }
+.panier-barre .barre-total { margin-bottom: 10px; border: none; }
+.panier-barre .barre-total-libelle { font-size: 16px; }
+.panier-barre .barre-total-montant { font-size: 28px; }
+
+/* ─── Vente faite, et monnaie à rendre ─── */
+.vente-faite { padding: 12px; }
+.bureau-contenu .vente-faite { border-radius: 22px; background: var(--surface); box-shadow: 0 0 0 2px #10B981; }
+.faite-tete { display: flex; align-items: center; gap: 8px; }
+.faite-coche { flex-shrink: 0; width: 46px; height: 46px; display: grid; place-items: center; border-radius: 50%; background: #047857; color: #fff; animation: quantite-pousse .34s var(--courbe-ressort); }
+.faite-coche svg { width: 28px; height: 28px; stroke-width: 3.4; }
+.faite-texte { flex: 1; min-width: 0; display: flex; flex-direction: column; font-size: 13.5px; line-height: 1.25; color: var(--attenue); }
+.faite-texte b { white-space: nowrap; font-family: var(--police-titre); font-size: clamp(17px, 5.2vw, 22px); font-weight: 800; letter-spacing: -.03em; color: var(--encre); }
+.faite-recu, .faite-fermer { flex-shrink: 0; height: 46px; display: flex; align-items: center; justify-content: center; gap: 6px; border: none; border-radius: 15px; cursor: pointer; font-family: inherit; font-size: 14.5px; font-weight: 700; background: var(--marque-teinte); color: var(--marque-fonce); }
+.faite-recu { padding: 0 13px; } .faite-fermer { width: 44px; background: none; color: var(--attenue); }
+.faite-recu svg, .faite-fermer svg { width: 21px; height: 21px; }
+.faite-monnaie { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--trait); }
+.faite-rendre { min-height: 34px; display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 600; }
+.faite-rendre b { font-family: var(--police-titre); font-size: 27px; font-weight: 800; letter-spacing: -.03em; color: var(--vert-profond); }
+.faite-billets { display: flex; gap: 7px; margin-top: 6px; }
+/* Les couleurs des billets en circulation : on les reconnaît avant de lire le chiffre. */
+.billet { --b: #5B5676; flex: 1; min-width: 0; min-height: 48px; padding: 0 4px; border: none; border-radius: 10px; cursor: pointer; font-family: var(--police-titre); font-size: 15px; font-weight: 800; letter-spacing: -.02em; color: #fff;
+  background: radial-gradient(circle at 18% 50%, rgba(255,255,255,.24) 0 9px, transparent 10px), var(--b); transition: transform .12s var(--courbe-sortie-expo), box-shadow .15s; }
+.billet-500 { --b: #8A6D1F; } .billet-1000 { --b: #A8432B; } .billet-2000 { --b: #2563A8; } .billet-5000 { --b: #1F7A4D; } .billet-10000 { --b: #7A3E9D; }
+.billet:active { transform: scale(.95); }
+.billet[aria-pressed=true] { box-shadow: 0 0 0 3px var(--surface), 0 0 0 6px var(--marque); }
+
+/* ─── La feuille qui monte (panier, paiement) ─── */
+.fenetre-calque.feuille { align-items: flex-end; padding: 12px 12px calc(12px + env(safe-area-inset-bottom)); }
+.feuille .fenetre-boite { max-width: 520px; max-height: calc(100dvh - 40px); padding: 14px 16px 16px; border-radius: 28px; display: flex; flex-direction: column; animation: feuille-monte .32s cubic-bezier(.32, .72, 0, 1); }
+@keyframes feuille-monte { from { transform: translateY(60%); opacity: .4; } }
+.feuille-tete { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; font-family: var(--police-titre); font-size: 20px; font-weight: 800; letter-spacing: -.02em; }
+.feuille-tete > span { flex: 1; min-width: 0; }
+.feuille-tete button { flex-shrink: 0; width: 46px; height: 46px; display: grid; place-items: center; border: none; border-radius: 15px; background: var(--fond); color: var(--encre); cursor: pointer; }
+.feuille-tete button:disabled { opacity: .4; }
+.feuille-corps { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; margin: 0 -16px 12px; padding: 0 16px; }
+@media (min-width: 1024px) { .fenetre-calque.feuille { align-items: center; } }
+
+.payer-montant { margin: 0 0 14px; text-align: center; font-family: var(--police-titre); font-size: clamp(40px, 13vw, 58px); font-weight: 800; letter-spacing: -.045em; line-height: 1.05; color: var(--encre); }
+.payer-moyens { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.payer-moyen { min-height: 118px; padding: 14px 8px 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 9px; border: 2px solid var(--trait); border-radius: 22px; background: var(--surface); cursor: pointer; font-family: var(--police-titre); font-size: 16.5px; font-weight: 800; letter-spacing: -.01em; color: var(--encre); transition: transform .14s var(--courbe-sortie-expo), opacity .15s; }
+.payer-moyen > img:not(.icone-section) { border-radius: 15px; }
+.payer-especes { background: var(--succes-fond); border-color: #34D399; }
+.payer-credit { background: var(--marque-teinte); border-color: var(--marque-clair); }
+.payer-moyen:active:not(:disabled) { transform: scale(.96); }
+.payer-moyen:disabled:not(.en-cours) { opacity: .35; }
+.payer-moyen .rond-attente { width: 44px; height: 44px; border-width: 5px; border-color: var(--trait); border-top-color: var(--marque); }
+
+/* ─── Contenu du panier ─── */
+.panier-ligne { padding: 12px 0; border-bottom: 1px solid var(--trait-doux); }
+.panier-ligne:last-child { border-bottom: none; }
+.panier-ligne-haut { display: flex; align-items: center; gap: 11px; }
+.panier-ligne-nom { flex: 1; min-width: 0; display: flex; flex-direction: column; font-size: 15px; font-weight: 600; line-height: 1.25; }
+.panier-ligne-nom b { font-family: var(--police-titre); font-size: 18px; font-weight: 800; letter-spacing: -.02em; color: var(--vert-profond); }
+.panier-retirer { width: 46px; height: 46px; display: grid; place-items: center; border: none; border-radius: 15px; background: var(--danger-fond); color: #B91C1C; cursor: pointer; }
+html.sombre .panier-retirer { color: #FCA5A5; }
+.panier-retirer svg { width: 21px; height: 21px; }
+.panier-ligne-bas { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin: 9px 0 0 57px; }
+.panier-ligne .stock-reglage { gap: 4px; }
+.panier-ligne .stock-bouton { width: 48px; height: 46px; border-radius: 15px; }
+.panier-ligne .stock-bouton svg { width: 21px; height: 21px; stroke-width: 3; }
+.panier-ligne .stock-nombre { min-width: 42px; text-align: center; font-size: 20px; }
+.panier-poids { display: flex; align-items: center; gap: 5px; font-size: 14px; font-weight: 600; color: var(--attenue); }
+.panier-poids input, .panier-prix input, .panier-choix { height: 46px; padding: 0 10px; border: 2px solid var(--trait); border-radius: 14px; background: var(--fond); color: var(--encre); font-family: inherit; font-size: 17px; font-weight: 700; }
+.panier-poids input { width: 78px; text-align: center; } .panier-choix { flex: 1 1 160px; font-size: 15px; }
+.panier-prix { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin: 9px 0 0 57px; font-size: 13.5px; font-weight: 600; color: var(--marque-fonce); }
+.panier-prix button { min-height: 46px; padding: 0 13px; border: none; border-radius: 14px; background: var(--marque-teinte); color: var(--marque-fonce); font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+.panier-prix input { width: 108px; } .panier-prix input.mauvais { border-color: var(--danger); }
+.panier-ligne .marge-jauge { margin-left: 57px; }
+.panier-alerte { margin: 8px 0 0 57px; font-size: 14px; font-weight: 700; color: #B45309; }
+html.sombre .panier-alerte { color: #FCD34D; }
+.panier-vide { margin: 4px 0 6px; font-size: 14.5px; color: var(--attenue); }
+.panier-dernier-recu { min-height: 46px; display: flex; align-items: center; gap: 8px; padding: 0 4px; border: none; background: none; color: var(--marque-fonce); font-family: inherit; font-size: 14.5px; font-weight: 700; cursor: pointer; }
+.panier-dernier-recu svg { width: 20px; height: 20px; }
+.puce-client { min-height: 62px; } .puce-client small { font-size: 13px; } .puce-client b { font-size: 15.5px; }
+.puce-client.manque { border-color: var(--attention); background: var(--attention-fond); }
+.fenetre-titre-image { display: flex; align-items: center; justify-content: center; gap: 9px; }
+
+.vente-disposition button:focus-visible, .feuille button:focus-visible { outline: 3px solid var(--marque); outline-offset: 2px; }
+@media (hover: hover) and (pointer: fine) {
+  .vente-carte:hover { box-shadow: 0 12px 26px rgba(76,29,149,.16); } .vente-carte.choisie:hover { box-shadow: 0 0 0 3px var(--marque), 0 12px 26px rgba(76,29,149,.24); }
+  .vente-outil:hover, .vente-nouveau:hover { background: var(--marque-teinte); }
+}
+
+/* ─── Tablette, ordinateur, téléphone couché ─── */
+@media (max-width: 359px) {
+  .dock-panier { gap: 10px; padding: 0 0 0 4px; } .dock-total { font-size: 12px; white-space: nowrap; } .vente-dock .bouton-encaisser { padding: 0 12px; font-size: 14px; }
+  .billet { font-size: 13.5px; } .feuille-tete { font-size: 18px; } .payer-moyen { font-size: 15px; }
+}
+@media (min-width: 640px) {
+  .vente-grille { grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 12px; }
+  .conteneur-appli .vente-outils { margin-inline: -28px; padding-inline: 28px; }
+  .conteneur-appli .vente-dock { width: 100%; max-width: 560px; margin-inline: auto; }
+  .vente-carte-ajout, .vente-nouveau { min-height: 156px; } .vente-carte .v-nom { font-size: 14.5px; } .vente-carte .v-prix { font-size: 19px; }
+}
+@media (min-width: 1024px) {
+  .vente-disposition { display: grid; grid-template-columns: minmax(0, 1fr) 372px; gap: 22px; align-items: start; }
+  .vente-outils { position: static; margin: 0; padding: 0 0 14px; background: none; }
+  .vente-col-cote { position: sticky; top: 0; }
+  .vente-panier { max-height: calc(100dvh - 300px); overflow-y: auto; margin-bottom: 12px; }
+}
+@media (max-height: 480px) {
+  .vente-dock.panier { padding: 5px; } .dock-panier, .vente-dock .bouton-encaisser { min-height: 46px; }
+  .payer-moyens { grid-template-columns: repeat(4, 1fr); } .payer-moyen { min-height: 96px; } .payer-montant { font-size: 34px; margin-bottom: 8px; } .feuille .fenetre-boite { max-width: 680px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vente-dock, .feuille .fenetre-boite, .v-quantite, .faite-coche { animation: none; }
+}

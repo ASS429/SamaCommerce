@@ -14,8 +14,11 @@
   display: flex; justify-content: flex-end; align-items: flex-end;
   padding: 0 16px calc(var(--hauteur-nav) + 14px + env(safe-area-inset-bottom));
 }
-/* Écran Vendre : le bouton ENCAISSER occupe le bas de l'écran. */
-.vocal-ligne.flottante.au-dessus-encaisser { padding-bottom: calc(var(--hauteur-nav) + 118px + env(safe-area-inset-bottom)); }
+/* Écran Vendre : la barre du panier, puis « vente faite », occupent le bas de l'écran. */
+.conteneur-appli:has(.vente-dock.panier) { --dock: 92px; }
+.conteneur-appli:has(.vente-dock.faite) { --dock: 100px; }
+.conteneur-appli:has(.vente-dock.faite .faite-monnaie) { --dock: 206px; }
+.vocal-ligne.flottante.au-dessus-encaisser { padding-bottom: calc(var(--hauteur-nav) + 14px + var(--dock, 0px) + env(safe-area-inset-bottom)); }
 
 .vocal-ligne.flottante.bureau { position: fixed; left: auto; right: 32px; bottom: 32px; padding: 0; }
 
@@ -52,7 +55,7 @@
 .vocal-repere { position: relative; z-index: 1; align-self: stretch; display: flex; align-items: center; gap: 10px;
   margin-left: -18px; padding: 0 8px 0 18px; background: inherit; }
 .vocal-ligne.compositeur .vocal-repere { margin-left: -16px; padding-left: 16px; }
-.vocal-ligne.au-dessus-encaisser .vocal-barre { bottom: calc(var(--hauteur-nav) + 118px + env(safe-area-inset-bottom)); }
+.vocal-ligne.au-dessus-encaisser .vocal-barre { bottom: calc(var(--hauteur-nav) + 14px + var(--dock, 0px) + env(safe-area-inset-bottom)); }
 .vocal-ligne.bureau .vocal-barre { left: auto; right: 0; bottom: 2px; width: 380px; }
 .vocal-ligne.compositeur .vocal-barre { position: static; flex: 1; height: 48px; padding: 0 16px; box-shadow: inset 0 0 0 1px var(--marque-bordure); }
 
@@ -68,7 +71,7 @@
   background: var(--surface); color: var(--attenue); box-shadow: 0 10px 26px -12px rgba(30,27,75,.45);
   display: flex; flex-direction: column; align-items: center; justify-content: space-between; pointer-events: none !important;
 }
-.vocal-ligne.au-dessus-encaisser .vocal-cadenas { bottom: calc(var(--hauteur-nav) + 206px + env(safe-area-inset-bottom)); }
+.vocal-ligne.au-dessus-encaisser .vocal-cadenas { bottom: calc(var(--hauteur-nav) + 102px + var(--dock, 0px) + env(safe-area-inset-bottom)); }
 .vocal-ligne.bureau .vocal-cadenas { right: 8px; bottom: 96px; }
 .vocal-ligne.compositeur .vocal-cadenas { right: 2px; bottom: 76px; }
 .vocal-cadenas-icone { display: flex; }
@@ -95,7 +98,7 @@ html.sombre .vocal-langue { color: var(--sarcelle); }
 .vocal-micro.enregistre .vocal-langue { display: none; }
 .vocal-aide-ecrire { display: block; margin-top: 8px; min-height: 36px; padding: 0 12px; border: none; border-radius: 10px; background: rgba(255,255,255,.16); color: #fff; font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
 .vocal-aide-ecrire:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
-.vocal-ligne.au-dessus-encaisser .vocal-aide { bottom: calc(var(--hauteur-nav) + 188px + env(safe-area-inset-bottom)); }
+.vocal-ligne.au-dessus-encaisser .vocal-aide { bottom: calc(var(--hauteur-nav) + 84px + var(--dock, 0px) + env(safe-area-inset-bottom)); }
 .vocal-ligne.bureau .vocal-aide { right: 0; bottom: 76px; }
 .vocal-ligne.compositeur .vocal-aide { right: 0; bottom: 60px; }
 
@@ -105,7 +108,7 @@ html.sombre .vocal-langue { color: var(--sarcelle); }
   box-shadow: 0 12px 30px -14px rgba(30,27,75,.45); display: flex; align-items: center; gap: 10px;
   font-weight: 700; font-size: 15px; animation: vocalApparait 220ms cubic-bezier(.23,1,.32,1) both;
 }
-.vocal-ligne.au-dessus-encaisser .vocal-annule { bottom: calc(var(--hauteur-nav) + 118px + env(safe-area-inset-bottom)); }
+.vocal-ligne.au-dessus-encaisser .vocal-annule { bottom: calc(var(--hauteur-nav) + 14px + var(--dock, 0px) + env(safe-area-inset-bottom)); }
 .vocal-ligne.bureau .vocal-annule { left: auto; right: 72px; bottom: 2px; width: 260px; }
 .vocal-ligne.compositeur .vocal-annule { position: static; flex: 1; height: 48px; box-shadow: inset 0 0 0 1px var(--marque-bordure); }
 .vocal-annule svg { animation: vocalCorbeille 420ms cubic-bezier(.23,1,.32,1) both; }
@@ -234,7 +237,7 @@ html.sombre .message-reessayer { color: var(--marque-clair); }
   box-shadow: 0 14px 32px -14px rgba(30,27,75,.45); display: flex; align-items: center; gap: 10px;
   animation: vocalApparait 220ms cubic-bezier(.23,1,.32,1) both;
 }
-.guide-carte.au-dessus-encaisser { bottom: calc(var(--hauteur-nav) + 116px + env(safe-area-inset-bottom)); }
+.guide-carte.au-dessus-encaisser { bottom: calc(var(--hauteur-nav) + 12px + var(--dock, 0px) + env(safe-area-inset-bottom)); }
 .guide-carte.bureau { position: fixed; left: auto; right: 108px; bottom: 32px; width: 360px; }
 .guide-carte-icone { width: 32px; height: 32px; border-radius: 10px; background: var(--marque); color: #fff; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
 .guide-carte p { flex: 1; margin: 0; font-size: 13.5px; line-height: 1.35; color: var(--encre); }

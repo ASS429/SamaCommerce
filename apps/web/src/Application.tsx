@@ -264,7 +264,7 @@ export default function Application() {
   const section = !peutAcceder(utilisateur, ecran) ? <AccesRefuse /> : (<Suspense fallback={<ChargementSection />}>
     {ecran === 'toutes-boutiques' && <TableauBordBoutiques surNavigation={definirEcran} />}
     {ecran === 'accueil' && <Accueil utilisateur={utilisateur} peutVoir={(e) => estVisible(utilisateur, e)} alertesAutorisees={peutLireAlertes} surNavigation={definirEcran} surDeconnexion={seDeconnecter} surMonPlan={() => aller('plan')} bureau={bureau} chiffres={chiffres} />}
-    {ecran === 'vente' && <Vente />}
+    {ecran === 'vente' && <Vente bureau={bureau} />}
     {ecran === 'stock' && <Stock />}
     {ecran === 'categories' && <SectionCategories />}
     {ecran === 'rapports' && <Rapports />}

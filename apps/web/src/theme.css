@@ -108,8 +108,8 @@ body { margin: 0; background: var(--fond); color: var(--encre); font-family: 'DM
 
 /* ─── Design 3.3 : cartes en lévitation (inclinaison subtile) — bureau uniquement ─── */
 @media (min-width: 1024px) and (hover: hover) {
-  .vente-carte, .produit-carte { transition: transform var(--mouvement-rapide) var(--courbe-sortie-expo), box-shadow var(--mouvement-rapide); }
-  .vente-carte:hover, .produit-carte:hover { transform: translateY(-3px) scale(1.012); box-shadow: 0 14px 34px rgba(30,27,75,.16); }
+  .produit-carte { transition: transform var(--mouvement-rapide) var(--courbe-sortie-expo), box-shadow var(--mouvement-rapide); }
+  .produit-carte:hover { transform: translateY(-3px) scale(1.012); box-shadow: 0 14px 34px rgba(30,27,75,.16); }
 }
 /* Boutons magnétiques / pressés (sensation tactile) */
 .bouton-encaisser, .bouton-valider { transition: transform var(--mouvement-rapide) var(--courbe-ressort), box-shadow var(--mouvement-rapide); }
@@ -169,8 +169,6 @@ body { margin: 0; background: var(--fond); color: var(--encre); font-family: 'DM
 .bouton-encaisser { width: 100%; background: linear-gradient(135deg, var(--vert), var(--vert-fonce)); color: #fff; border: none; padding: 15px; border-radius: 14px; font-family: var(--police-titre); font-size: 15px; font-weight: 800; cursor: pointer; box-shadow: 0 10px 22px rgba(16,185,129,.3); }
 .bouton-encaisser:active { transform: scale(.98); }
 /* barre encaisser collante */
-.vente-collante { position: sticky; bottom: 0; background: var(--fond); padding: 10px 0 4px; margin-top: 6px; z-index: 10; }
-.vente-collante::before { content: ''; position: absolute; top: -16px; left: 0; right: 0; height: 16px; background: linear-gradient(to top, var(--fond), transparent); pointer-events: none; }
 
 /* ─── PUCES ─── */
 .puces { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 12px; }
@@ -285,31 +283,6 @@ html.sombre .produit-icone { filter: brightness(.9); }
 .cat-nom { font-family: var(--police-titre); font-size: 14px; font-weight: 700; color: var(--encre); }
 .cat-pastille { background: var(--marque-teinte); color: var(--marque-fonce); border-radius: 999px; padding: 4px 10px; font-size: 11px; font-weight: 700; margin-top: auto; align-self: flex-start; }
 
-/* ─── GRILLE DES PRODUITS À VENDRE ─── */
-.vente-grille { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-/* ═══ Fiche produit du point de vente ═══
-   Conçue pour être lue SANS lire : le pictogramme identifie la marchandise,
-   le prix est l'élément textuel le plus gros (les commerçants manient les
-   chiffres même sans lire couramment), et la pastille de stock informe par
-   sa COULEUR avant son nombre. */
-.vente-carte { position: relative; background: var(--surface); border: 1px solid var(--trait-doux); border-radius: 18px;
-  padding: 12px 10px 14px; text-align: center; box-shadow: 0 6px 16px rgba(124,58,237,.07); cursor: pointer;
-  display: flex; flex-direction: column; align-items: center; gap: 8px; min-height: 148px; }
-.vente-carte:disabled { opacity: .55; cursor: not-allowed; }
-.vente-carte .v-corps { display: flex; flex-direction: column; gap: 2px; width: 100%; min-width: 0; }
-.vente-carte .v-nom { font-family: var(--police-titre); font-weight: 600; font-size: 12.5px; color: var(--attenue);
-  line-height: 1.25; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
-.vente-carte .v-prix { color: var(--vert-fonce); font-weight: 800; font-size: 19px; font-family: var(--police-titre); line-height: 1.1; }
-.vente-carte .v-prix small { font-size: 11px; font-weight: 600; color: var(--attenue); }
-/* Pastille de stock, en haut à droite */
-.vente-carte .v-stock { position: absolute; top: 8px; right: 8px; min-width: 26px; height: 24px; padding: 0 7px;
-  border-radius: 999px; font-family: var(--police-titre); font-size: 12px; font-weight: 800;
-  display: flex; align-items: center; justify-content: center; }
-.v-stock.est-ok { background: var(--succes-fond); color: var(--vert-fonce); }
-.v-stock.est-bas { background: var(--attention-fond); color: #9a4a06; }
-.v-stock.est-epuise { background: var(--danger-fond); color: var(--danger); }
-.vente-carte .v-etiquette { position: absolute; top: 8px; left: 8px; font-size: 13px; }
-
 /* ─── ÉTATS VIDES ─── */
 .etat-vide { display: flex; flex-direction: column; align-items: center; padding: 40px 20px; gap: 6px; text-align: center; }
 .vide-icone { width: 56px; height: 56px; border-radius: 50%; background: var(--fond); display: flex; align-items: center; justify-content: center; font-size: 28px; margin-bottom: 6px; }
@@ -405,7 +378,7 @@ html.sombre .bureau-barre-laterale { background: linear-gradient(180deg, #1a1230
 .bureau-contenu { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; padding: 24px 26px; }
 .bureau-contenu-interieur { max-width: 1080px; margin: 0 auto; }
 /* densifie les grilles sur ordinateur */
-.bureau-contenu .vente-grille, .bureau-contenu .grille-categories { grid-template-columns: repeat(4, 1fr); }
+.bureau-contenu .grille-categories { grid-template-columns: repeat(4, 1fr); }
 .bureau-contenu .grille-stats, .bureau-contenu .grille-mesures { grid-template-columns: repeat(4, 1fr); }
 
 /* ─── SQUELETTES DE CHARGEMENT (miroitement) ─── */
@@ -428,10 +401,6 @@ html.sombre .squelette { background: linear-gradient(100deg, #2a2640 30%, #34304
 
 /* ─── POINT DE VENTE SUR ORDINATEUR : 2 COLONNES ─── */
 @media (min-width: 1024px) {
-  .bureau-contenu .vente-disposition { display: grid; grid-template-columns: 1fr 350px; gap: 20px; align-items: start; }
-  .bureau-contenu .vente-col-cote { position: sticky; top: 16px; }
-  .bureau-contenu .vente-col-cote .vente-collante { position: static; padding: 0; margin-top: 10px; }
-  .bureau-contenu .vente-col-cote .vente-collante::before { display: none; }
 }
 
 /* ─── S11 : VERROUILLAGE PAR CODE PIN (comptoir) ─── */
@@ -714,7 +683,6 @@ html.sombre .fa-whatsapp { background: #0d3b22; color: #6EE7B7; }
   padding: 11px 13px; border-radius: 15px; border: 1.5px dashed var(--trait); background: var(--surface);
   cursor: pointer; text-align: left; }
 .puce-client.allume { border-style: solid; border-color: var(--marque-bordure); background: var(--marque-teinte); }
-.puce-client-icone { font-size: 22px; line-height: 1; flex-shrink: 0; }
 .puce-client-corps { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .puce-client-corps b { font-family: var(--police-titre); font-size: 14px; color: var(--encre); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .puce-client-corps small { font-size: 11.5px; color: var(--attenue); }

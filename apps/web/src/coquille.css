@@ -92,9 +92,6 @@ html.sombre .nav-menu { background: #2A2540; }
   font-size: 13px; font-weight: 700; color: var(--attenue); opacity: 0; pointer-events: none; transform: translateY(-50%) scale(.6); transition: background-color .15s, color .15s; }
 .retour-indice.pret { background: var(--marque-teinte); color: var(--marque-fonce); box-shadow: 0 0 0 2px var(--marque); }
 
-/* L'encaissement reste au-dessus de la pilule. */
-.conteneur-appli .vente-collante { bottom: calc(var(--hauteur-nav) + 2px + env(safe-area-inset-bottom)); }
-.conteneur-appli .vente-collante::after { content: ''; position: absolute; inset: 100% -16px auto; height: 120px; background: var(--fond); }
 
 /* ─── Tablette debout : on utilise la largeur ─── */
 @media (min-width: 640px) {
@@ -104,8 +101,6 @@ html.sombre .nav-menu { background: #2A2540; }
   .bandeau-montant { padding-inline: 32px; } .bandeau-cartes { padding-inline: 28px; }
   .entete-haut { padding-inline: 28px; }
   .conteneur-appli .tuiles { grid-template-columns: repeat(3, 1fr); }
-  .conteneur-appli .vente-grille { grid-template-columns: repeat(4, 1fr); }
-  .conteneur-appli .vente-collante::after { inset-inline: -28px; }
 }
 /* Téléphone couché : la hauteur est rare. */
 @media (max-height: 480px) {
@@ -113,7 +108,6 @@ html.sombre .nav-menu { background: #2A2540; }
   .bandeau-montant { padding-bottom: 8px; } .bandeau-ca { font-size: 30px; }
   .nav-grille { grid-template-columns: repeat(8, minmax(0, 1fr)); } .nav-tuile { font-size: 11px; }
   .navigation-bas { max-width: 640px; bottom: 6px; }
-  .conteneur-appli .vente-collante { position: static; } .conteneur-appli .vente-collante::after { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   .nav-menu, .ouverte .nav-menu { transition-duration: 0s; transition-delay: 0s; }

@@ -248,6 +248,9 @@ Des angles francs mais doux, plus ronds à mesure que le conteneur grandit : 8px
 - **Revenir :** le « Retour » du téléphone, la flèche, ou un glissé vers la droite depuis n'importe où mènent tous à l'accueil. Le glissé découvre la maison avant qu'on lâche. Un geste n'est jamais le SEUL moyen de faire quelque chose.
 - **En-tête :** le mur de la boutique la nuit (#2A1065 → #5B21B6), bordé d'un auvent rayé. C'est le lien avec l'écran d'entrée.
 
+### Vendre (composant signature)
+Grille d'images à trois colonnes ; le produit choisi s'entoure de violet avec sa quantité et un « − ». Une barre blanche posée au-dessus de la pilule porte le total et ENCAISSER, vert comme partout. Le paiement : montant en très grand, quatre grandes cases (espèces, Wave, Orange Money, crédit). Après la vente, les billets aux couleurs des billets CFA donnent la monnaie à rendre. Pendant un envoi, tout ce qui pourrait l'envoyer une seconde fois est désactivé.
+
 ### Images des sections (composant signature)
 Une section = une image 3D, la même partout (`IconeSection`) : barre, menu, tuiles, titres, colonne de l'ordinateur. Des objets du comptoir, pas des symboles : panier, cartons, cahier de dettes, calculatrice, scooter. Calculées par `apps/web/illustrations/icones.py`, 95 Ko en tout.
 

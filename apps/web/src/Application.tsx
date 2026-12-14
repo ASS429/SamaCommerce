@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, lazy, Suspense } from 'react'
+import { ArrowLeft, Bell } from 'lucide-react'
 import { lireJeton, lireUtilisateur, enregistrerUtilisateur, moi, deconnecter, EVENEMENT_SESSION_EXPIREE, Membres, Boutiques, Statistiques, Clients as ApiClients, fcfa, type AlerteStock, type Utilisateur, type Boutique, type Client } from './outils/api'
 import { oublierInvitation, invitationEnAttente } from './outils/invitation'
 import { bulle } from './outils/bulles'
@@ -16,16 +17,19 @@ const ApplicationAdmin = lazy(() => import('./sections/admin/ApplicationAdmin'))
 import MonPlan from './sections/MonPlan'
 import CartePlan from './composants/CartePlan'
 import FeuillePlanRequis from './composants/FeuillePlanRequis'
-import VoletPlus from './sections/VoletPlus'
+import NavigationBas from './composants/NavigationBas'
+import BandeauAccueil from './composants/BandeauAccueil'
+import IconeSection from './composants/IconeSection'
 import PremiersPas from './composants/PremiersPas'
 import VerrouPin from './composants/VerrouPin'
-import Compteur from './composants/Compteur'
 import PaletteCommandes, { type Commande } from './composants/PaletteCommandes'
 import { changerTheme, lirePreferenceTheme, LIBELLES_THEME, type PreferenceTheme } from './outils/theme'
 import { useProduits, LISTE_VIDE } from './outils/requetes'
 import { sectionVisible, EVENEMENT_SECTIONS, appliquerReglagesDuServeur, envoyerReglages, effacerReglagesLocaux } from './outils/modules'
 import Avatar from './composants/Avatar'
 import { useTirerPourRafraichir } from './outils/useTirerPourRafraichir'
+import { useEcran, useRetourFerme } from './outils/useEcran'
+import { useGlisserRetour } from './outils/useGlisserRetour'
 import { brancherSynchronisation, nombreVentesEnAttente, synchroniserVentesEnAttente } from './outils/fileHorsLigne'
 import { notifierStock } from './outils/notifications'
 import { traduire } from './outils/traductions'
@@ -41,6 +45,7 @@ import Profil from './sections/Profil'
 import IaReappro from './sections/IaReappro'
 import Logo from './composants/Logo'
 import AssistantVocal from './composants/AssistantVocalDiffere'
+import './coquille.css'
 
 const TITRES: Record<Ecran, string> = {
   accueil: traduire('titre.accueil'), 'toutes-boutiques': 'Toutes mes boutiques', vente: traduire('titre.vente'), stock: traduire('titre.stock'),
@@ -49,26 +54,9 @@ const TITRES: Record<Ecran, string> = {
   plan: traduire('titre.plan'),
 }
 
-// Liste de navigation (colonne latérale sur ordinateur) — emoji + libellé
-const NAVIGATION: { ecran: Ecran; icone: string; libelle: string }[] = [
-  { ecran: 'accueil', icone: '🏠', libelle: traduire('nav.accueil') },
-  { ecran: 'vente', icone: '🛒', libelle: traduire('nav.vente') },
-  { ecran: 'stock', icone: '📦', libelle: traduire('nav.stock') },
-  { ecran: 'rapports', icone: '📈', libelle: traduire('nav.rapports') },
-  { ecran: 'ia', icone: '🤖', libelle: traduire('nav.ia') },
-  { ecran: 'credits', icone: '🤝', libelle: traduire('nav.credits') },
-  { ecran: 'inventaire', icone: '📋', libelle: traduire('nav.inventaire') },
-  { ecran: 'categories', icone: '🗂️', libelle: traduire('nav.categories') },
-  { ecran: 'clients', icone: '👤', libelle: traduire('nav.clients') },
-  { ecran: 'fournisseurs', icone: '🚚', libelle: traduire('nav.fournisseurs') },
-  { ecran: 'commandes', icone: '📋', libelle: traduire('nav.commandes') },
-  { ecran: 'livraisons', icone: '🛵', libelle: traduire('nav.livraisons') },
-  { ecran: 'caisse', icone: '💰', libelle: traduire('nav.caisse') },
-  { ecran: 'retours', icone: '↩️', libelle: traduire('nav.retours') },
-  { ecran: 'boutiques', icone: '🏬', libelle: traduire('nav.boutiques') },
-  { ecran: 'equipe', icone: '👥', libelle: traduire('nav.equipe') },
-  { ecran: 'profil', icone: '⚙️', libelle: traduire('nav.profil') },
-]
+// Liste de navigation (colonne latérale sur ordinateur)
+const NAVIGATION = (['accueil', 'vente', 'stock', 'rapports', 'ia', 'credits', 'inventaire', 'categories', 'clients', 'fournisseurs',
+  'commandes', 'livraisons', 'caisse', 'retours', 'boutiques', 'equipe', 'profil'] as Ecran[]).map((ecran) => ({ ecran, libelle: traduire('nav.' + ecran) }))
 
 const PERMISSION_PAR_ECRAN: Partial<Record<Ecran, string>> = {
   vente: 'vente', stock: 'stock', categories: 'categories', rapports: 'rapports',
@@ -100,8 +88,8 @@ function estVisible(utilisateur: Utilisateur | null, ecran: Ecran): boolean {
 export default function Application() {
   const [utilisateur, definirUtilisateur] = useState<Utilisateur | null>(lireUtilisateur())
   const [connecte, definirConnecte] = useState(!!lireJeton())
-  const [ecran, definirEcran] = useState<Ecran>('accueil')
-  const [voletPlusOuvert, definirVoletPlusOuvert] = useState(false)
+  const [ecran, definirEcran] = useEcran()
+  const [montantVisible, definirMontantVisible] = useState(true)
   const [chiffres, definirChiffres] = useState({ ca: 0, articles: 0, stock: 0 })
   const [bureau, definirBureau] = useState(window.matchMedia('(min-width: 1024px)').matches)
   const [enLigne, definirEnLigne] = useState(navigator.onLine)
@@ -157,7 +145,7 @@ export default function Application() {
     }
     window.addEventListener(EVENEMENT_SESSION_EXPIREE, surExpiration)
     return () => window.removeEventListener(EVENEMENT_SESSION_EXPIREE, surExpiration)
-  }, [])
+  }, [definirEcran])
 
   // /auth/moi rapporte aussi les réglages d'écran du compte : c'est ce qui fait
   // qu'un second téléphone retrouve les mêmes sections affichées.
@@ -258,6 +246,9 @@ export default function Application() {
     await new Promise((r) => setTimeout(r, 450))
   })
 
+  const glisser = useGlisserRetour(ecran !== 'accueil', () => definirEcran('accueil'))
+  useRetourFerme(choixBoutiqueOuvert, () => definirChoixBoutiqueOuvert(false))
+
   if (!connecte) return <Connexion surConnexion={(u) => { definirUtilisateur(u); definirConnecte(true) }} />
 
   // Les réglages d'écran sont rechargés depuis le compte à la connexion : on
@@ -295,9 +286,9 @@ export default function Application() {
   // Design 3.6 — commandes de la palette (Ctrl+K) : navigation + actions rapides.
   const commandes: Commande[] = [
     ...NAVIGATION.filter((n) => estVisible(utilisateur, n.ecran)).map((n) => ({
-      id: 'aller-' + n.ecran, icone: n.icone, libelle: n.libelle, aide: 'Aller à', executer: () => aller(n.ecran),
+      id: 'aller-' + n.ecran, icone: <IconeSection ecran={n.ecran} taille={26} />, libelle: n.libelle, aide: 'Aller à', executer: () => aller(n.ecran),
     })),
-    { id: 'action-vendre', icone: '💳', libelle: 'Nouvelle vente', aide: 'Action', executer: () => aller('vente') },
+    { id: 'action-vendre', icone: <IconeSection ecran="vente" taille={26} />, libelle: 'Nouvelle vente', aide: 'Action', executer: () => aller('vente') },
     { id: 'action-theme', icone: '🌓', libelle: 'Thème : auto / clair / sombre', aide: 'Action', executer: () => definirPreferenceTheme(changerTheme()) },
     { id: 'action-deconnexion', icone: '🔓', libelle: 'Se déconnecter', aide: 'Action', executer: seDeconnecter },
   ]
@@ -321,7 +312,7 @@ export default function Application() {
           <nav className="bureau-nav">
             {NAVIGATION.filter((n) => estVisible(utilisateur, n.ecran)).map((n) => (
               <button key={n.ecran} className={`bureau-nav-element ${ecran === n.ecran ? 'actif' : ''}`} onClick={() => aller(n.ecran)}>
-                <span className="bureau-nav-icone">{n.icone}</span> {n.libelle}
+                <IconeSection ecran={n.ecran} taille={26} /> {n.libelle}
               </button>
             ))}
           </nav>
@@ -331,8 +322,8 @@ export default function Application() {
           {!enLigne && <div className="bandeau-hors-ligne">📴 Hors ligne — les données affichées peuvent être anciennes</div>}
           {nbVentesEnAttente > 0 && <button className="bandeau-synchro" onClick={() => synchroniserVentesEnAttente().then(() => nombreVentesEnAttente().then(definirNbVentesEnAttente))}>🔄 {nbVentesEnAttente} vente{nbVentesEnAttente > 1 ? 's' : ''} en attente de synchronisation{enLigne ? ' — cliquer pour synchroniser' : ''}</button>}
           <div className="bureau-barre-haut">
-            <div style={{ position: 'relative' }}>
-              <input className="bureau-recherche" style={{ border: 'none', outline: 'none' }} placeholder="🔍 Rechercher un produit, un client…" value={rechercheGlobale} onChange={(e) => definirRechercheGlobale(e.target.value)} />
+            <div style={{ position: 'relative', flex: '0 1 320px' }}>
+              <input className="bureau-recherche" style={{ border: 'none', outline: 'none', width: '100%', maxWidth: 'none' }} placeholder="🔍 Rechercher un produit, un client…" value={rechercheGlobale} onChange={(e) => definirRechercheGlobale(e.target.value)} />
               {recherche.length >= 2 && (
                 <div className="notif-panneau" style={{ left: 0, right: 'auto', top: 50, width: 320 }}>
                   {produitsTrouves.length === 0 && clientsTrouves.length === 0 && <div className="notif-element" style={{ color: 'var(--attenue)' }}>Aucun résultat</div>}
@@ -408,19 +399,20 @@ export default function Application() {
             : alertes.map((a, i) => <div key={i} className="notif-element"><span>⚠️</span><div style={{ flex: 1 }}>{a.produit}</div><span style={{ color: 'var(--danger)', fontWeight: 700 }}>{a.stock}</span></div>)}
         </div>
       )}
-      <div className="entete-haut">
+      <div className={`entete-haut ${ecran === 'accueil' ? 'entete-accueil' : ''}`}>
         <div className="entete-interieur">
           {ecran !== 'accueil'
-            ? <button className="bouton-retour" aria-label="Retour à l'accueil" onClick={() => definirEcran('accueil')}>←</button>
-            : <button className="entete-icone" style={{ border: 'none', padding: 0, cursor: 'pointer', background: 'transparent' }}
-                aria-label="Mon profil" onClick={() => definirEcran('profil')}>
-                <Avatar photo={utilisateur?.photo} nom={utilisateur?.nom_commerce} taille={40} rayon={12} fond="rgba(255,255,255,.18)" />
+            ? <button className="bouton-retour" aria-label="Retour à l'accueil" onClick={() => definirEcran('accueil')}><ArrowLeft size={24} strokeWidth={2.6} aria-hidden /></button>
+            : <button className="entete-icone" style={{ padding: 0, background: 'none' }}
+                aria-label="Mes paramètres" onClick={() => definirEcran('profil')}>
+                <Avatar photo={utilisateur?.photo} nom={utilisateur?.nom_commerce} taille={46} rayon={15} fond="rgba(255,255,255,.18)" />
               </button>}
-          <div className="entete-centre" style={{ textAlign: ecran === 'accueil' ? 'left' : 'center' }}>
+          <div className="entete-centre">
             {ecran === 'accueil'
               ? (
                 <>
-                  <div className="entete-sous-titre">Bonjour 👋</div>
+                  {/* Le montant du jour a défilé hors de l'écran : il reste lisible ici. */}
+                  <div className="entete-sous-titre">{montantVisible ? 'Bonjour 👋' : <>Aujourd'hui : <b>{fcfa(chiffres.ca)}</b></>}</div>
                   {/* Le sélecteur de boutique n'existait que sur ordinateur : sur
                       téléphone, on ne pouvait pas changer de point de vente.
                       Le nom devient donc un bouton dès qu'il y a plusieurs boutiques. */}
@@ -434,78 +426,28 @@ export default function Application() {
                   )}
                 </>
               )
-              : <div className="entete-titre">{TITRES[ecran]}</div>}
+              : <div className="entete-titre"><IconeSection ecran={ecran} taille={32} />{TITRES[ecran]}</div>}
           </div>
-          <button className="entete-icone" aria-label="Notifications" style={{ border: 'none', cursor: 'pointer', position: 'relative' }} onClick={() => definirNotificationsOuvertes((o) => !o)}>🔔{alertes.length > 0 && <span style={{ position: 'absolute', top: 7, right: 8, width: 8, height: 8, background: '#fbbf24', borderRadius: '50%' }} />}</button>
+          <button className="entete-icone" aria-label={`Alertes de stock${alertes.length ? ` (${alertes.length})` : ''}`} style={{ position: 'relative' }}
+            onClick={() => definirNotificationsOuvertes((o) => !o)}><Bell size={23} strokeWidth={2.2} aria-hidden />{alertes.length > 0 && <span className="entete-point" />}</button>
         </div>
-        {ecran === 'accueil' && (
-          <div style={{ marginTop: 16, position: 'relative', zIndex: 1 }}>
-            <div className="entete-sous-titre">🔥 Encaissé aujourd'hui</div>
-            <Compteur valeur={chiffres.ca} className="police-titre entete-ca" />
-          </div>
-        )}
       </div>
 
-      {/* Ces compteurs n'ont de sens que sur l'accueil : ailleurs ils mangeaient
-          110 px de hauteur utile sur chaque écran, et sur « Chiffres » ils
-          répétaient les chiffres affichés juste en dessous.
-          « En stock » compte des ARTICLES, pas des références — le libellé
-          précédent (« Réf. en stock ») annonçait une autre grandeur que celle
-          réellement calculée. La troisième case mène au stock quand un produit
-          s'épuise : le compteur devient alors une alerte sur laquelle agir. */}
-      {ecran === 'accueil' && (
-        <div className="jour-flottant">
-          <div className="compteur-jour vert"><Compteur valeur={chiffres.ca} className="valeur" /><div className="libelle">Encaissé</div></div>
-          <div className="compteur-jour bleu"><Compteur valeur={chiffres.articles} format={(n) => String(n)} className="valeur" /><div className="libelle">Vendus</div></div>
-          {alertes.length > 0
-            ? <button className="compteur-jour rouge" onClick={() => aller('stock')} style={{ border: 'none', cursor: 'pointer', font: 'inherit' }}>
-                <div className="valeur">{alertes.length}</div><div className="libelle">À racheter</div>
-              </button>
-            : <div className="compteur-jour orange"><Compteur valeur={chiffres.stock} format={(n) => String(n)} className="valeur" /><div className="libelle">En stock</div></div>}
-        </div>
-      )}
-
-      <div className="contenu-defilant" {...gestionnaires}>
+      <div className="retour-indice" ref={glisser.indice} aria-hidden="true"><IconeSection ecran="accueil" taille={52} />{traduire('nav.accueil')}</div>
+      <div className={`contenu-defilant ${ecran === 'accueil' ? 'accueil-defilant' : ''}`}
+        onTouchStart={(e) => { gestionnaires.onTouchStart(e); glisser.surDebut(e) }}
+        onTouchMove={(e) => { if (!glisser.surMouvement(e)) gestionnaires.onTouchMove(e) }}
+        onTouchEnd={(e) => { void gestionnaires.onTouchEnd(); glisser.surFin(e) }} onTouchCancel={glisser.surFin}>
         {(traction > 0 || rafraichissement) && (
-          <div style={{ height: traction, display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--attenue)', fontSize: 13, overflow: 'hidden', transition: rafraichissement ? 'none' : 'height .15s' }}>
+          <div className="tirer" style={{ height: traction, transition: rafraichissement ? 'none' : 'height .15s' }}>
             {rafraichissement ? '⟳ Actualisation…' : traction > 50 ? '↑ Relâcher pour actualiser' : '↓ Tirer pour actualiser'}
           </div>
         )}
+        {ecran === 'accueil' && <BandeauAccueil chiffres={chiffres} nbAlertes={alertes.length} surNavigation={aller} surMontantVisible={definirMontantVisible} />}
         <div className="page-section" key={`${ecran}-${cleRafraichissement}`}>{section}</div>
       </div>
 
-      <div className="navigation-bas">
-        <BoutonNavigation actif={ecran === 'accueil'} icone="🏠" libelle={traduire('nav.accueil')} surClic={() => definirEcran('accueil')} />
-        {/* Raccourci de gauche : la première section utile encore affichée. Si
-            le commerçant a tout masqué sauf Vendre, on ne laisse pas un bouton
-            mort dans sa barre. */}
-        {(() => {
-          const raccourci = (['rapports', 'stock', 'inventaire', 'clients', 'credits'] as Ecran[]).find((e) => estVisible(utilisateur, e))
-          const infos = NAVIGATION.find((n) => n.ecran === raccourci)
-          return raccourci && infos
-            ? <BoutonNavigation actif={ecran === raccourci} icone={infos.icone} libelle={infos.libelle} surClic={() => definirEcran(raccourci)} />
-            : <span className="bouton-nav" aria-hidden="true" />
-        })()}
-        {/* Bouton central : Vendre, ou la principale section restante. Le rond
-            porte son libellé — un pictogramme seul dans un cercle ne dit pas
-            ce qu'il déclenche. */}
-        {(() => {
-          const principal = (['vente', 'stock', 'rapports'] as Ecran[]).find((e) => estVisible(utilisateur, e))
-          const infos = NAVIGATION.find((n) => n.ecran === principal)
-          const libelle = principal ? (infos?.libelle || traduire('nav.vente')) : traduire('nav.accueil')
-          return (
-            <span className="bouton-central-conteneur">
-              <button className="bouton-central" aria-label={libelle} title={libelle}
-                onClick={() => (principal ? aller(principal) : definirEcran('accueil'))}>
-                {principal ? (principal === 'vente' ? '🛒' : infos?.icone) : '🏠'}
-              </button>
-              <span className="bouton-central-libelle" aria-hidden="true">{libelle}</span>
-            </span>
-          )
-        })()}
-        <BoutonNavigation actif={ecran === 'profil'} icone="👤" libelle={traduire('nav.profil')} surClic={() => definirEcran('profil')} />
-        <BoutonNavigation actif={voletPlusOuvert} icone="＋" libelle="Plus" surClic={() => definirVoletPlusOuvert(true)} />
-      </div>
+      <NavigationBas ecran={ecran} peutVoir={(e) => estVisible(utilisateur, e)} surNavigation={aller} />
 
       {choixBoutiqueOuvert && (
         <div className="fenetre-calque" style={{ alignItems: 'flex-end' }} onClick={() => definirChoixBoutiqueOuvert(false)}>
@@ -533,7 +475,6 @@ export default function Application() {
         </div>
       )}
 
-      {voletPlusOuvert && <VoletPlus peutVoir={(e) => estVisible(utilisateur, e)} surFermeture={() => definirVoletPlusOuvert(false)} surNavigation={(e) => { definirEcran(e); definirVoletPlusOuvert(false) }} />}
       <AssistantVocal bureau={false} ecran={ecran} surNavigation={aller} />
       {fenetres}
     </div>
@@ -560,11 +501,3 @@ function AccesRefuse() {
   )
 }
 
-function BoutonNavigation({ actif, icone, libelle, surClic }: { actif: boolean; icone: string; libelle: string; surClic: () => void }) {
-  return (
-    <button className={`bouton-nav ${actif ? 'actif' : ''}`} onClick={surClic}>
-      <span className="nav-icone">{icone}</span>
-      <span className="nav-libelle">{libelle}</span>
-    </button>
-  )
-}

@@ -1,3 +1,4 @@
+import IconeSection from '../composants/IconeSection'
 import { useEffect, useState } from 'react'
 import { Clients as ApiClients, identiteBoutique, fcfa, type Client } from '../outils/api'
 import { demanderConfirmation } from '../outils/bulles'
@@ -30,7 +31,7 @@ export default function Clients() {
 
   return (
     <>
-      <div className="page-entete"><h2>👤 Clients</h2><button className="bouton-principal" data-guide="clients-ajouter" onClick={() => { definirEnEdition(null); definirFenetreOuverte(true) }}>+ Ajouter</button></div>
+      <div className="page-entete"><h2><IconeSection ecran="clients" taille={34} />Clients</h2><button className="bouton-principal" data-guide="clients-ajouter" onClick={() => { definirEnEdition(null); definirFenetreOuverte(true) }}>+ Ajouter</button></div>
       <input className="barre-recherche" placeholder="🔍 Rechercher un client..." value={recherche} onChange={(e) => definirRecherche(e.target.value)} />
 
       {chargement && <ListeSquelette nombre={4} />}

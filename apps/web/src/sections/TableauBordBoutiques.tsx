@@ -9,6 +9,7 @@
  * médaille, et les alertes (rupture, dette) sont des pastilles colorées.
  */
 
+import IconeSection from '../composants/IconeSection'
 import { useEffect, useState } from 'react'
 import { Boutiques as ApiBoutiques, enregistrerUtilisateur, lireUtilisateur, fcfa, type LigneBoutique, type DonneesTableauBord } from '../outils/api'
 import { ListeSquelette } from '../composants/Squelette'
@@ -40,7 +41,7 @@ export default function TableauBordBoutiques({ surNavigation }: { surNavigation?
 
   return (
     <>
-      <div className="page-entete"><h2>📊 Toutes mes boutiques</h2></div>
+      <div className="page-entete"><h2><IconeSection ecran="boutiques" taille={34} />Toutes mes boutiques</h2></div>
 
       <div className="grille-stats">
         <div className="stat stat-vert"><div className="stat-valeur">{total ? fcfa(total.ca_jour) : '—'}</div><div className="stat-libelle">💰 Encaissé aujourd'hui</div></div>

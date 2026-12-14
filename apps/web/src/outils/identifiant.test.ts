@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { estEmail, estTelephone, grouperTelephone, normaliserIdentifiant } from './identifiant'
+import { completerGmail, estEmail, estTelephone, grouperTelephone, normaliserIdentifiant } from './identifiant'
 
 describe('identifiant de connexion', () => {
   it('ramène toutes les écritures d’un numéro à la même', () => {
@@ -19,6 +19,11 @@ describe('identifiant de connexion', () => {
     for (const s of ['77 12', '77 123 45 6', '+221 77 123 45 6', '77 123 45 678']) expect(estTelephone(s)).toBe(false)
     expect(estEmail('awa@exemple.sn')).toBe(true)
     expect(estEmail('awa@')).toBe(false)
+  })
+  it('propose @gmail.com seulement quand il manque', () => {
+    expect(completerGmail('awa')).toBe('awa@gmail.com')
+    expect(completerGmail('awa.ndiaye77@gm')).toBe('awa.ndiaye77@gmail.com')
+    for (const s of ['', '77 123', '@', 'awa@gmail.com', 'awa@yahoo.fr', 'awa ndiaye']) expect(completerGmail(s)).toBeNull()
   })
   it('groupe les chiffres sans abîmer une autre saisie', () => {
     expect(grouperTelephone('771234567')).toBe('77 123 45 67')

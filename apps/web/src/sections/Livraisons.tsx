@@ -1,3 +1,4 @@
+import IconeSection from '../composants/IconeSection'
 import { Fragment, useEffect, useState } from 'react'
 import { Livraisons as ApiLivraisons, Commandes, identiteBoutique, fcfa } from '../outils/api'
 import { demanderConfirmation, bulle } from '../outils/bulles'
@@ -56,7 +57,7 @@ export default function Livraisons() {
 
   return (
     <>
-      <div className="page-entete"><h2>🛵 Livraisons</h2><button className="bouton-principal" onClick={() => definirFenetreOuverte(true)}>+ Suivre</button></div>
+      <div className="page-entete"><h2><IconeSection ecran="livraisons" taille={34} />Livraisons</h2><button className="bouton-principal" onClick={() => definirFenetreOuverte(true)}>+ Suivre</button></div>
 
       {chargement && <ListeSquelette nombre={3} />}
       {!chargement && erreur && <ErreurChargement erreur={erreur} surReessai={charger} />}

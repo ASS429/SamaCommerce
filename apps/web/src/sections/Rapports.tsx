@@ -1,3 +1,4 @@
+import IconeSection from '../composants/IconeSection'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Chart as ChartJS, CategoryScale, LinearScale, BarElement, PointElement, LineElement, ArcElement, Tooltip, Legend, Filler } from 'chart.js'
 import { Line, Bar, Doughnut } from 'react-chartjs-2'
@@ -122,7 +123,7 @@ export default function Rapports() {
     <>
       {erreur && <ErreurChargement erreur={erreur} surReessai={charger} compacte />}
       <div className="page-entete">
-        <h2>📈 Chiffres</h2>
+        <h2><IconeSection ecran="rapports" taille={34} />Chiffres</h2>
         <div style={{ display: 'flex', gap: 6 }}>
           <button className="bouton-pdf" style={{ background: 'var(--succes-fond)', color: 'var(--vert)' }} onClick={exporterChiffresExcel} disabled={meilleurs.length === 0}>📊 Excel</button>
           <button className="bouton-pdf" onClick={exporterChiffresPdf}>📄 PDF</button>

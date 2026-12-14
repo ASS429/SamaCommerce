@@ -1,3 +1,4 @@
+import IconeSection from '../composants/IconeSection'
 import { useEffect, useMemo, useState } from 'react'
 import { Ventes, identiteBoutique, fcfa } from '../outils/api'
 import { exporterClasseur } from '../outils/xlsx'
@@ -93,7 +94,7 @@ export default function Inventaire() {
   return (
     <>
       <div className="page-entete">
-        <h2>📋 Inventaire</h2>
+        <h2><IconeSection ecran="inventaire" taille={34} />Inventaire</h2>
         <div style={{ display: 'flex', gap: 6 }}>
           <button className="bouton-pdf" style={{ background: 'var(--succes-fond)', color: 'var(--vert)' }} onClick={exporterExcel} disabled={lignes.length === 0}>📊 Excel</button>
           <button className="bouton-pdf" onClick={exporterInventairePdf} disabled={lignes.length === 0}>📄 PDF</button>

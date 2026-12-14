@@ -1,6 +1,6 @@
 # SamaCommerce — état des lieux
 
-*Dernière mise à jour : 14 décembre 2026 (nouvel écran d'entrée, voir 3.12).*
+*Dernière mise à jour : 14 décembre 2026 (nouvel écran d'entrée et navigation, voir 3.12 et 3.13).*
 
 Ce document dit **où en est la plateforme**, **ce qui reste à faire** et **comment
 l'exploiter au quotidien**. Il est fait pour être relu dans trois mois, quand le
@@ -500,6 +500,27 @@ de passe. Le détail du parti pris est dans `DESIGN.md` et dans
 - **Revenir en arrière.** L'ancien design complet est sous l'étiquette Git
   `design-v1-2026-12-14` ; copie hors dépôt et 120 captures dans
   `_sauvegardes/design-2026-12-14`, avec la marche à suivre.
+
+### 3.13 — Navigation sur téléphone et images des sections *(14/12/2026)*
+
+- **« Retour » du téléphone.** L'application n'inscrivait rien dans
+  l'historique : sur Android, « Retour » la FERMAIT, même au milieu d'une vente.
+  Il ramène maintenant à l'accueil (`outils/useEcran.ts`) et ferme d'abord la
+  fenêtre ouverte. Deux niveaux seulement, accueil puis section.
+- **Le panier survit** à un changement d'écran (`sections/Vente.tsx`). Il était
+  perdu dès qu'on quittait Vendre, même par la flèche. En mémoire seulement :
+  fermer l'application ou changer de compte repart à vide.
+- **Glisser vers la droite** ramène aussi à l'accueil (`outils/useGlisserRetour.ts`).
+  Les bandes qui défilent de côté et la case en cours de saisie gardent leur geste.
+- **Barre du bas** (`composants/NavigationBas.tsx`) : pilule qui grandit en menu.
+  Stock y remplace Paramètres, qui reste dans « Plus » et sur la photo de
+  l'accueil.
+- **Une image par section** (`composants/IconeSection.tsx`). Clients et Paramètres
+  partageaient la même silhouette, Inventaire et Commandes le même bloc-notes, et
+  Vendre, Crédits, Chiffres et Catégories changeaient d'image d'un écran à l'autre.
+- **Accueil** : le bandeau défile avec la page au lieu d'occuper 210 px ; le montant
+  encaissé, affiché deux fois, ne l'est plus qu'une ; le guide fermé reste fermé.
+- **Tablette debout** : l'application occupe la largeur (860 px au lieu de 480).
 
 ---
 

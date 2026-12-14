@@ -1,3 +1,4 @@
+import IconeSection from '../composants/IconeSection'
 import { useEffect, useState } from 'react'
 import { Retours as ApiRetours, fcfa, type Vente } from '../outils/api'
 import { bulle } from '../outils/bulles'
@@ -30,7 +31,7 @@ export default function Retours() {
 
   return (
     <>
-      <div className="page-entete"><h2>↩️ Retours</h2><button className="bouton-principal" data-guide="retours-nouveau" onClick={() => definirFenetreOuverte(true)}>+ Nouveau retour</button></div>
+      <div className="page-entete"><h2><IconeSection ecran="retours" taille={34} />Retours</h2><button className="bouton-principal" data-guide="retours-nouveau" onClick={() => definirFenetreOuverte(true)}>+ Nouveau retour</button></div>
 
       {/* Les compteurs restent visibles pendant le chargement : un cadre vide
           donne l'impression que l'application a planté. */}

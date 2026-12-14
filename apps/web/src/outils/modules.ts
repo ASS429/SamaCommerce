@@ -33,22 +33,22 @@ export const EVENEMENT_SECTIONS = 'samacommerce:sections'
 
 /** Sections que l'utilisateur peut masquer. Accueil et Paramètres n'y sont PAS :
  *  masquer Paramètres rendrait le réglage lui-même inaccessible. */
-export const SECTIONS_MASQUABLES: { ecran: Ecran; icone: string; libelle: string; aide: string }[] = [
-  { ecran: 'vente', icone: '💳', libelle: 'Vendre', aide: 'Encaisser une vente' },
-  { ecran: 'stock', icone: '📦', libelle: 'Stock', aide: 'Produits et quantités' },
-  { ecran: 'categories', icone: '🏷️', libelle: 'Catégories', aide: 'Ranger les produits' },
-  { ecran: 'rapports', icone: '📈', libelle: 'Chiffres', aide: 'Ventes et graphiques' },
-  { ecran: 'inventaire', icone: '📋', libelle: 'Inventaire', aide: 'Bénéfices et marges' },
-  { ecran: 'credits', icone: '📝', libelle: 'Crédits', aide: 'Dettes des clients' },
-  { ecran: 'clients', icone: '👤', libelle: 'Clients', aide: 'Fichier clients' },
-  { ecran: 'caisse', icone: '💰', libelle: 'Caisse', aide: 'Clôture de journée' },
-  { ecran: 'ia', icone: '🤖', libelle: 'Réappro IA', aide: 'Prévision de rupture' },
-  { ecran: 'fournisseurs', icone: '🚚', libelle: 'Fournisseurs', aide: 'Qui vous livre' },
-  { ecran: 'commandes', icone: '📋', libelle: 'Commandes', aide: 'Réappro fournisseurs' },
-  { ecran: 'livraisons', icone: '🛵', libelle: 'Livraisons', aide: 'Suivi des réappros' },
-  { ecran: 'retours', icone: '↩️', libelle: 'Retours', aide: 'Remboursements' },
-  { ecran: 'boutiques', icone: '🏬', libelle: 'Boutiques', aide: 'Multi-boutique' },
-  { ecran: 'equipe', icone: '👥', libelle: 'Équipe', aide: 'Employés et droits' },
+export const SECTIONS_MASQUABLES: { ecran: Ecran; libelle: string; aide: string }[] = [
+  { ecran: 'vente', libelle: 'Vendre', aide: 'Encaisser une vente' },
+  { ecran: 'stock', libelle: 'Stock', aide: 'Produits et quantités' },
+  { ecran: 'categories', libelle: 'Catégories', aide: 'Ranger les produits' },
+  { ecran: 'rapports', libelle: 'Chiffres', aide: 'Ventes et graphiques' },
+  { ecran: 'inventaire', libelle: 'Inventaire', aide: 'Bénéfices et marges' },
+  { ecran: 'credits', libelle: 'Crédits', aide: 'Dettes des clients' },
+  { ecran: 'clients', libelle: 'Clients', aide: 'Fichier clients' },
+  { ecran: 'caisse', libelle: 'Caisse', aide: 'Clôture de journée' },
+  { ecran: 'ia', libelle: 'Réappro IA', aide: 'Prévision de rupture' },
+  { ecran: 'fournisseurs', libelle: 'Fournisseurs', aide: 'Qui vous livre' },
+  { ecran: 'commandes', libelle: 'Commandes', aide: 'Réappro fournisseurs' },
+  { ecran: 'livraisons', libelle: 'Livraisons', aide: 'Suivi des réappros' },
+  { ecran: 'retours', libelle: 'Retours', aide: 'Remboursements' },
+  { ecran: 'boutiques', libelle: 'Boutiques', aide: 'Multi-boutique' },
+  { ecran: 'equipe', libelle: 'Équipe', aide: 'Employés et droits' },
 ]
 
 /** Sections toujours accessibles, quel que soit le réglage. */

@@ -1,3 +1,4 @@
+import IconeSection from '../composants/IconeSection'
 import { useEffect, useState, lazy, Suspense } from 'react'
 import { Produits, identiteBoutique, fcfa, quantiteFr, UNITE_AFFICHAGE, type Categorie, type Produit } from '../outils/api'
 // Design 3.7 — html5-qrcode chargé en différé (uniquement à l'ouverture du scanner).
@@ -117,7 +118,7 @@ export default function Stock() {
   return (
     <>
       <div className="page-entete">
-        <h2>📦 Mon Stock</h2>
+        <h2><IconeSection ecran="stock" taille={34} />Mon Stock</h2>
         <div style={{ display: 'flex', gap: 6 }}>
           <button className="bouton-pdf" style={{ background: 'var(--succes-fond)', color: 'var(--vert)' }} onClick={exporterExcel} disabled={filtres.length === 0}>📊 Excel</button>
           <button className="bouton-pdf" onClick={exporterListePdf} disabled={filtres.length === 0}>📄 PDF</button>

@@ -243,7 +243,13 @@ Des angles francs mais doux, plus ronds à mesure que le conteneur grandit : 8px
 
 ### Navigation
 - **Administration, ordinateur :** colonne d'encre, rubriques de 44px, rubrique active en violet plein, compteur rose foncé pour les paiements à vérifier, identité de l'administrateur et état de la vérification en deux étapes en bas.
-- **Téléphone :** barre du bas blanche, icône au-dessus du mot, rubrique active en violet ; « Plus » ouvre une feuille montante (260ms, courbe `cubic-bezier(.32,.72,0,1)`).
+- **Téléphone, administration :** barre du bas blanche, icône au-dessus du mot, rubrique active en violet ; « Plus » ouvre une feuille montante (260ms, courbe `cubic-bezier(.32,.72,0,1)`).
+- **Téléphone et tablette, commerçant :** une pilule flottante (66px, rayon 26) sous le pouce : Accueil, Chiffres, Vendre, Stock, Plus. « Plus » ne fait rien surgir : la pilule GRANDIT et montre les 16 sections. Les mots ne disparaissent jamais, même au défilement.
+- **Revenir :** le « Retour » du téléphone, la flèche, ou un glissé vers la droite depuis n'importe où mènent tous à l'accueil. Le glissé découvre la maison avant qu'on lâche. Un geste n'est jamais le SEUL moyen de faire quelque chose.
+- **En-tête :** le mur de la boutique la nuit (#2A1065 → #5B21B6), bordé d'un auvent rayé. C'est le lien avec l'écran d'entrée.
+
+### Images des sections (composant signature)
+Une section = une image 3D, la même partout (`IconeSection`) : barre, menu, tuiles, titres, colonne de l'ordinateur. Des objets du comptoir, pas des symboles : panier, cartons, cahier de dettes, calculatrice, scooter. Calculées par `apps/web/illustrations/icones.py`, 95 Ko en tout.
 
 ### Écran d'entrée (composant signature)
 Deux cartes de papier à onglet, l'une sur l'autre, devant la boutique 3D (images produites par `apps/web/illustrations/boutique.py`, jamais de moteur 3D embarqué). La couleur dit le chemin : violet #7C3AED « J'ai un compte », bissap #BE185D « Je suis nouveau » (contraste avec le blanc 5,7 et 6). La carte de devant est en surface pleine, celle de derrière est une couverture unie tournée de 1,6°, et son onglet de 50px reste toujours visible. Cases de 56px, texte de 18px, bouton de 56px : plus grand que le reste de l'application, parce que c'est le premier écran qu'on affronte. L'échange dure 460ms, l'entrée dans la boutique 620ms ; rien ne bouge en mouvement réduit.
@@ -261,6 +267,7 @@ La ligne d'un paiement montre le logo officiel du moyen (Wave, Orange Money), le
 - **Do** donner à chaque écran ses états vide, chargement (squelette de la forme finale) et erreur avec « Réessayer ».
 - **Do** définir chaque nouvelle couleur pour les deux thèmes (`:root` et `html.sombre`).
 - **Do** utiliser les icônes Lucide au trait de 2px dans l'administration et sur l'écran d'entrée.
+- **Do** passer par `IconeSection` pour désigner une section : deux sections ne partagent jamais une image, une section n'en change jamais.
 - **Do** poser une seule question par écran quand on demande plusieurs choses à un nouveau commerçant.
 
 ### Don't:

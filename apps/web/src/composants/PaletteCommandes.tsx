@@ -1,10 +1,10 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 
 /* Design 3.6 — Palette de commandes sur ordinateur (Ctrl/Cmd+K) : recherche et
  * actions universelles, avec animation de projecteur. Navigation clavier
  * complète. */
 
-export type Commande = { id: string; libelle: string; icone: string; aide?: string; executer: () => void }
+export type Commande = { id: string; libelle: string; icone: ReactNode; aide?: string; executer: () => void }
 
 /* Replie les accents et la casse. Sans cela, « equipe » ne trouvait pas
    « Équipe » et « reappro » ne trouvait pas « Réappro IA » : sur un clavier de

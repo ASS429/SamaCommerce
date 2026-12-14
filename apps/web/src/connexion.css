@@ -117,6 +117,10 @@ html.sombre .champ-grand-case:not(:focus-within) { border-color: #6f688f; }
   border-radius: 14px; font-size: 12px; font-weight: 700; color: var(--carte-texte); }
 .champ-oeil svg { width: 21px; height: 21px; }
 
+.champ-gmail { flex-shrink: 0; min-height: 44px; margin-right: 5px; padding: 0 12px; border: none; border-radius: 12px; cursor: pointer; font-family: inherit; font-size: 15px; font-weight: 700;
+  background: color-mix(in srgb, var(--carte) 14%, var(--surface)); color: var(--carte-texte); }
+.champ-gmail:active { transform: scale(.96); }
+
 .regles-mdp { list-style: none; display: flex; flex-wrap: wrap; gap: 6px 14px; margin: -4px 0 14px; padding: 0; }
 .regles-mdp li { display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; color: var(--attenue); }
 .regles-mdp li svg { width: 20px; height: 20px; padding: 3px; border-radius: 50%; color: transparent; border: 2px solid #8b80b3; transition: background-color .15s, border-color .15s; }

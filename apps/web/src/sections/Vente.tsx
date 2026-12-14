@@ -1,3 +1,4 @@
+import IconeSection from '../composants/IconeSection'
 import { useEffect, useMemo, useState, lazy, Suspense } from 'react'
 import { Clients, Produits, Ventes, Ia, identiteBoutique, fcfa, quantiteFr, lireUtilisateur, infosAffichage, type Categorie, type ClientPourVente, type ScoreCredit, type Produit } from '../outils/api'
 import { impressionAutoActive } from '../outils/modules'
@@ -26,7 +27,14 @@ import ErreurChargement from '../composants/ErreurChargement'
 import { decrireErreur } from '../outils/erreursChargement'
 import { useProduits, useCategories, useRafraichirCatalogue, LISTE_VIDE } from '../outils/requetes'
 
+/* Le panier en cours survit à un changement d'écran : le client attend, on va
+   voir le stock, on revient, rien n'est perdu. En mémoire seulement, et pour le
+   compte qui l'a rempli : fermer l'application ou changer de compte repart à vide. */
+const enCours = { compte: 0, panier: [] as LignePanier[], client: null as ClientVente | null }
+
 export default function Vente() {
+  const compte = lireUtilisateur()?.id ?? 0
+  const repris = enCours.compte === compte ? enCours : null
   /* Catalogue partagé avec Stock (outils/requetes) : l'aller-retour Vendre <->
      Stock, la boucle la plus fréquente du comptoir, ne recharge plus rien. */
   const requeteProduits = useProduits()
@@ -35,7 +43,7 @@ export default function Vente() {
   const categories = requeteCategories.data ?? LISTE_VIDE
   const [categorieActive, definirCategorieActive] = useState<number | 'tous'>('tous')
   const [recherche, definirRecherche] = useState('')
-  const [panier, definirPanier] = useState<LignePanier[]>([])
+  const [panier, definirPanier] = useState<LignePanier[]>(() => repris?.panier ?? [])
   const [paiementOuvert, definirPaiementOuvert] = useState(false)
   const [creditOuvert, definirCreditOuvert] = useState(false)
   const [derniereVente, definirDerniereVente] = useState<LignePanier[] | null>(null)
@@ -49,7 +57,8 @@ export default function Vente() {
      on les affiche, et l'échec se signale par un bandeau discret au-dessus. */
   const aDesDonnees = requeteProduits.data !== undefined
   const erreur = decrireErreur(requeteProduits.error ?? requeteCategories.error)
-  const [client, definirClient] = useState<ClientVente | null>(null)
+  const [client, definirClient] = useState<ClientVente | null>(() => repris?.client ?? null)
+  useEffect(() => { Object.assign(enCours, { compte, panier, client }) }, [compte, panier, client])
   const [choixClientOuvert, definirChoixClientOuvert] = useState(false)
   // Client choisi depuis la fenêtre de crédit : on y revient, sinon le
   // commerçant devait refaire Encaisser → Crédit.
@@ -184,7 +193,7 @@ export default function Vente() {
 
   return (
     <>
-      <div className="page-entete"><h2>💳 Vendre</h2></div>
+      <div className="page-entete"><h2><IconeSection ecran="vente" taille={34} />Vendre</h2></div>
 
       <div className="vente-disposition">
         <div className="vente-col-principale">

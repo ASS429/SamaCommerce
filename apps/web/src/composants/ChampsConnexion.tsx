@@ -1,6 +1,6 @@
 import { useState, type InputHTMLAttributes, type ReactNode } from 'react'
 import { Check, CircleAlert, Eye, EyeOff, LockKeyhole, Mail, Phone, Volume2 } from 'lucide-react'
-import { grouperTelephone, reglesMotDePasse } from '../outils/identifiant'
+import { completerGmail, grouperTelephone, reglesMotDePasse } from '../outils/identifiant'
 
 /* Champs de l'écran de connexion : une icône, un mot, une grande case. */
 
@@ -30,6 +30,7 @@ export function ChampIdentifiant({ id, valeur, surValeur, genre, surGenre }: {
   genre: GenreIdentifiant; surGenre: (g: GenreIdentifiant) => void
 }) {
   const tel = genre === 'telephone'
+  const avecGmail = tel ? null : completerGmail(valeur)
   return (
     <Champ id={id} icone={tel ? <Phone aria-hidden /> : <Mail aria-hidden />}
       libelle={tel ? 'Votre numéro' : 'Votre e-mail'}
@@ -42,6 +43,10 @@ export function ChampIdentifiant({ id, valeur, surValeur, genre, surGenre }: {
         // On ne regroupe les chiffres qu'en bout de saisie : au milieu, le curseur sauterait.
         surValeur(e.target.selectionStart === v.length ? grouperTelephone(v) : v)
       }}
+      /* L'arobase et « gmail.com » sont le plus dur à taper. `preventDefault` garde le clavier ouvert. */
+      bouton={avecGmail && (
+        <button type="button" className="champ-gmail" onMouseDown={(e) => e.preventDefault()} onClick={() => surValeur(avecGmail)} aria-label={`Compléter : ${avecGmail}`}>@gmail.com</button>
+      )}
       action={(
         <button type="button" className="champ-bascule" onClick={() => { surGenre(tel ? 'email' : 'telephone'); surValeur(''); document.getElementById(id)?.focus() }}>
           {tel ? <><Mail aria-hidden />Par e-mail</> : <><Phone aria-hidden />Par téléphone</>}

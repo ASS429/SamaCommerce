@@ -1,3 +1,4 @@
+import IconeSection from '../composants/IconeSection'
 import { useEffect, useMemo, useState } from 'react'
 import { Ventes, Clients, Ia, identiteBoutique, dateFr, fcfa, type ClientPourVente, type Vente, type ScoreCredit } from '../outils/api'
 import { ListeSquelette } from '../composants/Squelette'
@@ -157,7 +158,7 @@ export default function Credits() {
           surFermeture={() => definirEnRemboursement(null)}
         />
       )}
-      <div className="page-entete"><h2>📝 Crédits</h2></div>
+      <div className="page-entete"><h2><IconeSection ecran="credits" taille={34} />Crédits</h2></div>
 
       {/* Le montant qu'on me doit est LA réponse attendue en ouvrant l'écran :
           il est seul, en grand, sur fond violet. Le reste (nombre de clients,

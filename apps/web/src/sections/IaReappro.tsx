@@ -1,3 +1,4 @@
+import IconeSection from '../composants/IconeSection'
 import { useEffect, useState } from 'react'
 import { Ia, type ElementReappro } from '../outils/api'
 import { ListeSquelette } from '../composants/Squelette'
@@ -41,7 +42,7 @@ export default function IaReappro({ surNavigation }: { surNavigation?: (e: Ecran
 
   return (
     <>
-      <div className="page-entete"><h2>🤖 Réapprovisionnement</h2>
+      <div className="page-entete"><h2><IconeSection ecran="ia" taille={34} />Réapprovisionnement</h2>
         {methode && <span className="pastille-douce" style={{ background: methode === 'modele' ? '#EDE9FE' : 'var(--fond)', color: methode === 'modele' ? 'var(--marque)' : 'var(--attenue)' }}><span className={methode === 'modele' ? 'ia-cerveau-lueur' : ''}>{methode === 'modele' ? '🧠' : '📐'}</span> {methode === 'modele' ? 'Modèle IA' : 'Estimation'}</span>}
       </div>
 

@@ -104,7 +104,7 @@ export default defineConfig({
       },
       workbox: {
         navigateFallback: '/index.html',
-        globPatterns: ['**/*.{js,css,html}', 'assets/*-latin-wght-normal-*.woff2'],
+        globPatterns: ['**/*.{js,css,html}', 'assets/*-latin-wght-normal-*.woff2', 'assets/section-*.webp'],
         /* Pas de pré-téléchargement pour ce qu'un téléphone n'ouvre jamais : le
            panneau admin et les dépendances facultatives de jsPDF que notre export n'appelle pas
            (html2canvas, DOMPurify, canvg). 3 Mo → 1,6 Mo à la première visite,

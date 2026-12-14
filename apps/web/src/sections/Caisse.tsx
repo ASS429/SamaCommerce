@@ -1,3 +1,4 @@
+import IconeSection from '../composants/IconeSection'
 import { useEffect, useState } from 'react'
 import { Caisse as ApiCaisse, fcfa, identiteBoutique } from '../outils/api'
 import { demanderConfirmation } from '../outils/bulles'
@@ -74,7 +75,7 @@ export default function Caisse() {
   if (!jour) {
     return (
       <>
-        <div className="page-entete"><h2>💰 Caisse du jour</h2></div>
+        <div className="page-entete"><h2><IconeSection ecran="caisse" taille={34} />Caisse du jour</h2></div>
         {erreur && <ErreurChargement erreur={erreur} surReessai={charger} />}
         {!erreur && (<>
         <div className="grille-stats">
@@ -90,7 +91,7 @@ export default function Caisse() {
   return (
     <>
       {scene && <SceneCloture jour={scene} surFermeture={() => definirScene(null)} />}
-      <div className="page-entete"><h2>💰 Caisse du jour</h2></div>
+      <div className="page-entete"><h2><IconeSection ecran="caisse" taille={34} />Caisse du jour</h2></div>
 
       {/* Le net du jour et le geste de clôture sont réunis : c'est une seule
           question (« combien j'ai fait, je ferme ? »), elle tient sur un

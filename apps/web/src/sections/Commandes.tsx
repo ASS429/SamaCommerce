@@ -1,3 +1,4 @@
+import IconeSection from '../composants/IconeSection'
 import { useEffect, useState } from 'react'
 import { Commandes as ApiCommandes, Fournisseurs, Produits, identiteBoutique, fcfa, type Fournisseur, type Produit } from '../outils/api'
 import { demanderConfirmation, bulle } from '../outils/bulles'
@@ -52,7 +53,7 @@ export default function Commandes() {
 
   return (
     <>
-      <div className="page-entete"><h2>📋 Commandes</h2><button className="bouton-principal" data-guide="commandes-nouvelle" onClick={() => definirFenetreOuverte(true)}>+ Nouvelle</button></div>
+      <div className="page-entete"><h2><IconeSection ecran="commandes" taille={34} />Commandes</h2><button className="bouton-principal" data-guide="commandes-nouvelle" onClick={() => definirFenetreOuverte(true)}>+ Nouvelle</button></div>
 
       {chargement && <ListeSquelette nombre={3} />}
       {!chargement && erreur && <ErreurChargement erreur={erreur} surReessai={charger} />}

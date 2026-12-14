@@ -1,3 +1,4 @@
+import IconeSection from '../composants/IconeSection'
 import { useEffect, useState } from 'react'
 import { modifierProfil, changerMotDePasse, enregistrerUtilisateur, lireUtilisateur, deconnecterPartout, JournalActivite, type Activite, type Utilisateur } from '../outils/api'
 import { bulle, demanderSaisie, demanderConfirmation } from '../outils/bulles'
@@ -127,7 +128,7 @@ export default function Profil({ utilisateur, surDeconnexion, surMonPlan }: { ut
 
   return (
     <>
-      <div className="page-entete"><h2>👤 Paramètres</h2></div>
+      <div className="page-entete"><h2><IconeSection ecran="profil" taille={34} />Paramètres</h2></div>
 
       {/* Carte d'identité de la boutique : la photo, le nom, le numéro. C'est
           ce que le commerçant vient vérifier ici en premier, et cela confirme
@@ -178,7 +179,7 @@ export default function Profil({ utilisateur, surDeconnexion, surMonPlan }: { ut
             return (
               <button key={s.ecran} className={`fonction-carte ${visible ? 'allume' : ''}`} onClick={() => basculerSection(s.ecran, !visible)}
                 aria-pressed={visible} aria-label={`${s.libelle} — ${visible ? 'affichée' : 'masquée'}`}>
-                <span className="fonction-icone">{s.icone}</span>
+                <span className="fonction-icone"><IconeSection ecran={s.ecran} taille={32} /></span>
                 <span className="fonction-libelle">{s.libelle}</span>
                 <span className="fonction-aide">{s.aide}</span>
                 <span className="fonction-etat">{visible ? '✅' : '🚫'}</span>

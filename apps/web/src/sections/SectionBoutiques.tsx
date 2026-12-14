@@ -1,3 +1,4 @@
+import IconeSection from '../composants/IconeSection'
 import { useEffect, useState } from 'react'
 import { Boutiques as ApiBoutiques, enregistrerUtilisateur, lireUtilisateur, type Boutique } from '../outils/api'
 import { demanderConfirmation } from '../outils/bulles'
@@ -38,7 +39,7 @@ export default function SectionBoutiques() {
 
   return (
     <>
-      <div className="page-entete"><h2>🏬 Mes Boutiques</h2><button className="bouton-principal" onClick={() => { definirEnEdition(null); definirFenetreOuverte(true) }}>+ Boutique</button></div>
+      <div className="page-entete"><h2><IconeSection ecran="boutiques" taille={34} />Mes Boutiques</h2><button className="bouton-principal" onClick={() => { definirEnEdition(null); definirFenetreOuverte(true) }}>+ Boutique</button></div>
 
       {chargement && <ListeSquelette nombre={2} />}
       {!chargement && erreur && <ErreurChargement erreur={erreur} surReessai={charger} />}

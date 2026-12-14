@@ -1,0 +1,121 @@
+/* ═══ COQUILLE DE L'APPLICATION SUR TÉLÉPHONE ET TABLETTE ═══
+   En-tête sous auvent, barre du bas en pilule qui grandit en menu, glissé de
+   retour. Sur ordinateur (≥ 1024 px), la colonne latérale prend le relais. */
+
+.icone-section { display: block; flex-shrink: 0; object-fit: contain; -webkit-user-drag: none; user-select: none; }
+
+:root { --toile: #FFFFFF; } /* la bande claire de l'auvent */
+html.sombre { --toile: #D9CCFF; }
+
+/* ─── En-tête : le mur de la boutique, la nuit, comme à l'écran d'entrée ─── */
+.entete-haut { position: relative; z-index: 6; flex-shrink: 0; color: #fff;
+  padding: calc(12px + env(safe-area-inset-top)) 16px 12px; background: linear-gradient(100deg, #2A1065 0%, #4C1D95 70%, #5B21B6 100%); }
+.entete-interieur { display: flex; align-items: center; gap: 12px; }
+.entete-titre { display: flex; align-items: center; justify-content: center; gap: 9px; font-size: 18px; }
+.entete-accueil .entete-titre { justify-content: flex-start; }
+.entete-sous-titre { font-size: 13.5px; color: #ddd6fe; }
+.entete-icone, .bouton-retour { display: grid; place-items: center; flex-shrink: 0; width: 46px; height: 46px; border: none; border-radius: 15px; background: rgba(255,255,255,.16); color: #fff; cursor: pointer; }
+.entete-point { position: absolute; top: 9px; right: 10px; width: 10px; height: 10px; border-radius: 50%; background: #FBBF24; border: 2px solid #4C1D95; }
+
+/* L'auvent rayé : deux bandes, un bord festonné. C'est la signature de la boutique. */
+.auvent { filter: drop-shadow(0 4px 4px rgba(46,16,101,.28)); pointer-events: none; }
+.auvent::before, .entete-haut:not(.entete-accueil)::after { --pas: 26px;
+  content: ''; display: block; height: 24px; pointer-events: none;
+  background: linear-gradient(rgba(42,16,101,.34), transparent 70%), linear-gradient(90deg, #7C3AED 50%, var(--toile) 50%) 50% 0 / calc(var(--pas) * 2) 100%;
+  -webkit-mask: linear-gradient(#000 0 0) top / 100% 11.5px no-repeat, radial-gradient(circle calc(var(--pas) / 2) at 50% 0, #000 96%, transparent) calc(50% + var(--pas) / 2) 11px / var(--pas) 13px repeat-x;
+  mask: linear-gradient(#000 0 0) top / 100% 11.5px no-repeat, radial-gradient(circle calc(var(--pas) / 2) at 50% 0, #000 96%, transparent) calc(50% + var(--pas) / 2) 11px / var(--pas) 13px repeat-x; }
+.entete-haut:not(.entete-accueil)::after { --pas: 20px; --toile: #CBB7FF; position: absolute; inset: 100% 0 auto; width: auto; height: 14px; border-radius: 0;
+  -webkit-mask: linear-gradient(#000 0 0) top / 100% 4.5px no-repeat, radial-gradient(circle 10px at 50% 0, #000 96%, transparent) calc(50% + 10px) 4px / 20px 10px repeat-x;
+  mask: linear-gradient(#000 0 0) top / 100% 4.5px no-repeat, radial-gradient(circle 10px at 50% 0, #000 96%, transparent) calc(50% + 10px) 4px / 20px 10px repeat-x; }
+.entete-accueil::after { display: none; }
+
+/* ─── Accueil : l'argent du jour ─── */
+.bandeau-accueil { margin: -18px -16px 14px; }
+.bandeau-montant { padding: 4px 20px 16px; color: #fff; background: linear-gradient(100deg, #2A1065 0%, #4C1D95 70%, #5B21B6 100%); }
+.bandeau-montant > span:first-child { font-size: 15px; color: #ddd6fe; }
+.bandeau-ca { display: block; margin-top: 1px; font-size: clamp(34px, 10.5vw, 46px); font-weight: 800; letter-spacing: -.035em; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.bandeau-cartes { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 10px 16px 0; }
+.carte-jour { display: flex; align-items: center; gap: 10px; min-height: 66px; padding: 9px 12px; border: none; border-radius: 18px; text-align: left; font: inherit; font-size: 14px;
+  background: var(--surface); color: var(--attenue); box-shadow: 0 6px 16px rgba(76,29,149,.1); }
+button.carte-jour { cursor: pointer; }
+.carte-jour-valeur { display: block; font-family: var(--police-titre); font-size: 21px; font-weight: 800; line-height: 1.15; letter-spacing: -.02em; color: var(--encre); }
+.carte-jour.alerte { background: var(--danger-fond); }
+.carte-jour.alerte, .carte-jour.alerte .carte-jour-valeur { color: #B91C1C; }
+html.sombre .carte-jour.alerte, html.sombre .carte-jour.alerte .carte-jour-valeur { color: #FCA5A5; }
+.tirer { display: flex; align-items: center; justify-content: center; overflow: hidden; font-size: 14px; color: var(--attenue); }
+.accueil-defilant .tirer { margin: -18px -16px 18px; background: #3B1780; color: #ddd6fe; }
+
+/* ─── Barre du bas : une pilule posée sous le pouce ─── */
+/* Le contenu se fond sous la pilule au lieu d'y passer net. */
+.conteneur-appli::after { content: ''; position: absolute; inset: auto 0 0; height: calc(var(--hauteur-nav) - 16px + env(safe-area-inset-bottom)); z-index: 11; pointer-events: none;
+  background: linear-gradient(transparent, var(--fond) 62%); }
+.navigation-bas { position: absolute; inset: auto 12px calc(12px + env(safe-area-inset-bottom)); z-index: var(--z-nav); max-width: 520px; margin-inline: auto; }
+.nav-barre { position: relative; height: var(--pilule); padding: 0 5px; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: center; border-radius: 26px;
+  background: var(--surface); box-shadow: 0 12px 30px -8px rgba(46,16,101,.42), 0 0 0 1px var(--trait); }
+html.sombre .nav-barre { background: #2A2540; }
+.ouverte .nav-barre { box-shadow: none; }
+
+.bouton-nav, .bouton-central { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 0; height: 56px; padding: 0; border: none; border-radius: 19px; background: none; cursor: pointer;
+  font-family: inherit; font-size: 12px; font-weight: 700; line-height: 1.2; color: var(--attenue); transition: background-color .18s, transform .15s var(--courbe-sortie-expo); }
+html.sombre .bouton-nav { color: #c3bedb; }
+.bouton-nav > span, .bouton-central > span:last-child { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bouton-nav > svg { color: var(--marque-fonce); }
+.bouton-nav.actif { background: var(--marque-teinte); color: var(--marque-fonce); }
+.bouton-nav:active, .nav-tuile:active { transform: scale(.94); }
+.bouton-nav.actif .icone-section, .bouton-central.actif .icone-section { animation: icone-saute .42s var(--courbe-sortie-expo); }
+@keyframes icone-saute { 0% { transform: none; } 35% { transform: translateY(-7px) scale(1.16) rotate(-5deg); } 70% { transform: translateY(1px) scale(.97); } }
+/* Vendre : LE geste du métier, vert partout (tuile, bouton ENCAISSER, barre). */
+.bouton-central { height: auto; margin-top: -27px; gap: 1px; font-family: var(--police-titre); font-weight: 800; color: var(--vert-profond); }
+.bouton-central-rond { width: 62px; height: 62px; display: grid; place-items: center; border-radius: 50%; border: 4px solid var(--surface); background: linear-gradient(160deg, #10B981, #047857); box-shadow: 0 8px 18px -4px rgba(4,120,87,.6); transition: transform .15s var(--courbe-sortie-expo); }
+html.sombre .bouton-central-rond { border-color: #2A2540; }
+.bouton-central.actif .bouton-central-rond { box-shadow: 0 0 0 3px #10B981, 0 8px 18px -4px rgba(4,120,87,.6); }
+.bouton-central:active .bouton-central-rond { transform: scale(.93); }
+
+/* « Plus » : la pilule grandit. Le menu a déjà sa taille finale, on le découvre (clip-path) : rien ne se recalcule. */
+.nav-voile { position: absolute; inset: 0; z-index: 46; background: rgba(24,12,56,.58); opacity: 0; pointer-events: none; transition: opacity .25s ease; }
+.nav-voile.ouvert { opacity: 1; pointer-events: auto; }
+.navigation-bas.ouverte { z-index: 47; }
+.nav-menu { position: absolute; inset: auto 0 0; max-height: calc(100dvh - 32px); overflow-y: auto; overscroll-behavior: contain; padding: 18px 10px calc(var(--pilule) + 8px); border-radius: 26px; background: var(--surface);
+  visibility: hidden; clip-path: inset(calc(100% - var(--pilule)) 0 0 round 26px); transition: clip-path .3s cubic-bezier(.32, .72, 0, 1), visibility 0s .3s; }
+html.sombre .nav-menu { background: #2A2540; }
+.ouverte .nav-menu { visibility: visible; clip-path: inset(0 round 26px); transition: clip-path .38s cubic-bezier(.32, .72, 0, 1), visibility 0s; }
+.nav-menu-titre { margin: 0 0 8px; text-align: center; font-family: var(--police-titre); font-size: 17px; font-weight: 800; letter-spacing: -.02em; }
+.nav-grille { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
+.nav-tuile { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 6px; min-height: 88px; padding: 9px 2px 6px; border: none; border-radius: 18px; background: none; cursor: pointer;
+  font-family: inherit; font-size: 12.5px; font-weight: 700; line-height: 1.2; text-align: center; color: var(--encre); transition: background-color .15s, transform .15s var(--courbe-sortie-expo); }
+.nav-tuile.actif { background: var(--marque-teinte); }
+@media (hover: hover) and (pointer: fine) { .nav-tuile:hover, .bouton-nav:hover { background: var(--marque-teinte); } }
+.navigation-bas button:focus-visible { outline: 3px solid var(--marque); outline-offset: -2px; }
+
+/* ─── Glisser pour revenir : la page découvre la maison ─── */
+.retour-indice { position: absolute; left: 14px; top: 50%; z-index: 5; width: 84px; padding: 10px 0 9px; display: flex; flex-direction: column; align-items: center; gap: 3px; border-radius: 24px;
+  font-size: 13px; font-weight: 700; color: var(--attenue); opacity: 0; pointer-events: none; transform: translateY(-50%) scale(.6); transition: background-color .15s, color .15s; }
+.retour-indice.pret { background: var(--marque-teinte); color: var(--marque-fonce); box-shadow: 0 0 0 2px var(--marque); }
+
+/* L'encaissement reste au-dessus de la pilule. */
+.conteneur-appli .vente-collante { bottom: calc(var(--hauteur-nav) + 2px + env(safe-area-inset-bottom)); }
+.conteneur-appli .vente-collante::after { content: ''; position: absolute; inset: 100% -16px auto; height: 120px; background: var(--fond); }
+
+/* ─── Tablette debout : on utilise la largeur ─── */
+@media (min-width: 640px) {
+  .conteneur-appli { max-width: 860px; }
+  .contenu-defilant { padding-inline: 28px; }
+  .bandeau-accueil, .accueil-defilant .tirer { margin-inline: -28px; }
+  .bandeau-montant { padding-inline: 32px; } .bandeau-cartes { padding-inline: 28px; }
+  .entete-haut { padding-inline: 28px; }
+  .conteneur-appli .tuiles { grid-template-columns: repeat(3, 1fr); }
+  .conteneur-appli .vente-grille { grid-template-columns: repeat(4, 1fr); }
+  .conteneur-appli .vente-collante::after { inset-inline: -28px; }
+}
+/* Téléphone couché : la hauteur est rare. */
+@media (max-height: 480px) {
+  .entete-haut { padding-block: 6px; }
+  .bandeau-montant { padding-bottom: 8px; } .bandeau-ca { font-size: 30px; }
+  .nav-grille { grid-template-columns: repeat(8, minmax(0, 1fr)); } .nav-tuile { font-size: 11px; }
+  .navigation-bas { max-width: 640px; bottom: 6px; }
+  .conteneur-appli .vente-collante { position: static; } .conteneur-appli .vente-collante::after { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nav-menu, .ouverte .nav-menu { transition-duration: 0s; transition-delay: 0s; }
+  .bouton-nav.actif .icone-section, .bouton-central.actif .icone-section { animation: none; }
+}

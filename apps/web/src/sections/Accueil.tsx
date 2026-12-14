@@ -1,10 +1,13 @@
 import { useEffect, useState } from 'react'
+import { X } from 'lucide-react'
 import { Statistiques, Membres, Caisse, fcfa, type AlerteStock, type Utilisateur } from '../outils/api'
 import { traduire, lireLangue, choisirLangue, LANGUES, type Langue } from '../outils/traductions'
 import { changerTheme, lirePreferenceTheme, LIBELLES_THEME, type PreferenceTheme } from '../outils/theme'
 import { bulle } from '../outils/bulles'
 import { extraireJetonInvitation } from '../outils/invitation'
 import CartePlan from '../composants/CartePlan'
+import IconeSection from '../composants/IconeSection'
+import { useRetourFerme } from '../outils/useEcran'
 import { useAbonnement } from '../outils/requetes'
 import { nomDuPlan } from '../outils/abonnement'
 
@@ -14,15 +17,18 @@ export type Ecran = 'accueil' | 'toutes-boutiques' | 'vente' | 'stock' | 'catego
 /* Tuiles d'accueil : une couleur PLEINE par destination.
    Avant, six cartes blanches se distinguaient par un mot ; il fallait lire
    pour choisir. Ici la couleur, le pictogramme et la place dans la grille
-   suffisent — le vert en haut à gauche, c'est vendre, toujours. */
-const TUILES: { ecran: Ecran; emoji: string; cle: string; sousTitre: string; teinte: string }[] = [
-  { ecran: 'vente', emoji: '🛒', cle: 'nav.vente', sousTitre: 'Encaisser vite', teinte: 'tuile-vert' },
-  { ecran: 'stock', emoji: '📦', cle: 'nav.stock', sousTitre: 'Produits & quantités', teinte: 'tuile-bleu' },
-  { ecran: 'credits', emoji: '🤝', cle: 'nav.credits', sousTitre: 'Dettes clients', teinte: 'tuile-violet' },
-  { ecran: 'rapports', emoji: '📊', cle: 'nav.rapports', sousTitre: 'Ventes & marges', teinte: 'tuile-orange' },
-  { ecran: 'categories', emoji: '🗂️', cle: 'nav.categories', sousTitre: 'Mes rayons', teinte: 'tuile-sarcelle' },
-  { ecran: 'clients', emoji: '👤', cle: 'nav.clients', sousTitre: 'Mon carnet', teinte: 'tuile-rose' },
+   suffisent — le vert en haut, c'est vendre, toujours. */
+const TUILES: { ecran: Ecran; cle: string; sousTitre: string; teinte: string }[] = [
+  { ecran: 'vente', cle: 'nav.vente', sousTitre: 'Encaisser vite', teinte: 'tuile-vert' },
+  { ecran: 'stock', cle: 'nav.stock', sousTitre: 'Produits & quantités', teinte: 'tuile-bleu' },
+  { ecran: 'credits', cle: 'nav.credits', sousTitre: 'Dettes clients', teinte: 'tuile-violet' },
+  { ecran: 'rapports', cle: 'nav.rapports', sousTitre: 'Ventes & marges', teinte: 'tuile-orange' },
+  { ecran: 'categories', cle: 'nav.categories', sousTitre: 'Mes rayons', teinte: 'tuile-sarcelle' },
+  { ecran: 'clients', cle: 'nav.clients', sousTitre: 'Mon carnet', teinte: 'tuile-rose' },
+  { ecran: 'caisse', cle: 'nav.caisse', sousTitre: 'Fermer la journée', teinte: 'tuile-or' },
 ]
+
+const CLE_GUIDE = 'samacommerce_guide_ferme'
 
 /** Événement `beforeinstallprompt` (non typé par TypeScript). */
 type InvitationInstallation = Event & { prompt: () => void; userChoice: Promise<unknown> }
@@ -39,7 +45,8 @@ export default function Accueil({ utilisateur, peutVoir, alertesAutorisees = tru
   chiffres?: { ca: number; articles: number; stock: number }
 }) {
   const [alertes, definirAlertes] = useState<AlerteStock[]>([])
-  const [guide, definirGuide] = useState(true)
+  // Fermé une fois, il reste fermé : il revenait à chaque retour sur l'accueil.
+  const [guide, definirGuide] = useState(localStorage.getItem(CLE_GUIDE) !== '1')
   // Le plan qui s'applique (essai compris) : `utilisateur.plan` n'est que le
   // dernier plan PAYÉ, et affichait « Gratuit » pendant un essai Pro. Hors
   // ligne, un tiret plutôt qu'un chargement sans fin ; le retour du réseau
@@ -137,21 +144,21 @@ export default function Accueil({ utilisateur, peutVoir, alertesAutorisees = tru
         <div className="guide">
           <div className="guide-etapes">
             <button className="guide-etape" onClick={() => surNavigation('stock')}>
-              <span className="guide-etape-icone" style={{ background: '#DBEAFE' }}>📦</span>
+              <IconeSection ecran="stock" taille={48} />
               <span>Remplir</span>
             </button>
             <span className="guide-fleche" aria-hidden="true">→</span>
             <button className="guide-etape" onClick={() => surNavigation('vente')}>
-              <span className="guide-etape-icone" style={{ background: '#DCFCE7' }}>🛒</span>
+              <IconeSection ecran="vente" taille={48} />
               <span>Vendre</span>
             </button>
             <span className="guide-fleche" aria-hidden="true">→</span>
             <button className="guide-etape" onClick={() => surNavigation('rapports')}>
-              <span className="guide-etape-icone" style={{ background: '#FEF3C7' }}>💰</span>
+              <IconeSection ecran="caisse" taille={48} />
               <span>Gagner</span>
             </button>
           </div>
-          <button className="guide-fermer" onClick={() => definirGuide(false)} aria-label="Masquer le guide">✕</button>
+          <button className="guide-fermer" onClick={() => { localStorage.setItem(CLE_GUIDE, '1'); definirGuide(false) }} aria-label="Masquer le guide"><X size={18} strokeWidth={2.6} aria-hidden /></button>
         </div>
       )}
 
@@ -177,7 +184,7 @@ export default function Accueil({ utilisateur, peutVoir, alertesAutorisees = tru
       <div className="tuiles">
         {TUILES.filter((t) => peutVoir(t.ecran)).map((t) => (
           <button key={t.ecran} className={`tuile ${t.teinte}`} onClick={() => surNavigation(t.ecran)}>
-            <span className="tuile-icone" aria-hidden="true">{t.emoji}</span>
+            <IconeSection ecran={t.ecran} taille={124} />
             <span className="tuile-titre">{traduire(t.cle)}</span>
             <span className="tuile-sous-titre">{t.ecran === 'stock' && chiffres?.stock ? `${chiffres.stock} en stock` : t.sousTitre}</span>
           </button>
@@ -208,6 +215,7 @@ export default function Accueil({ utilisateur, peutVoir, alertesAutorisees = tru
 function FenetreRejoindre({ surFermeture }: { surFermeture: () => void }) {
   const [jeton, definirJeton] = useState('')
   const [envoi, definirEnvoi] = useState(false)
+  useRetourFerme(true, surFermeture)
   const rejoindre = async () => {
     if (!jeton.trim()) return bulle('Collez le code d\'invitation', 'erreur')
     definirEnvoi(true)

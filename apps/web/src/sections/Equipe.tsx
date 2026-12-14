@@ -1,3 +1,4 @@
+import IconeSection from '../composants/IconeSection'
 import { useEffect, useState } from 'react'
 import { Membres, TOUTES_PERMISSIONS, identiteBoutique, type Membre } from '../outils/api'
 import { demanderConfirmation, bulle } from '../outils/bulles'
@@ -51,7 +52,7 @@ export default function Equipe() {
 
   return (
     <>
-      <div className="page-entete"><h2>👥 Mon Équipe</h2></div>
+      <div className="page-entete"><h2><IconeSection ecran="equipe" taille={34} />Mon Équipe</h2></div>
 
       {/* Inviter est l'action qui fait vivre cet écran : elle prend la place
           d'un bandeau coloré plutôt que d'un petit bouton dans un coin. */}

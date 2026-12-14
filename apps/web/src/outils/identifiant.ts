@@ -35,3 +35,12 @@ export const reglesMotDePasse = (m: string) => [
   { ok: /\p{L}/u.test(m), mot: 'des lettres' },
   { ok: /\p{N}/u.test(m), mot: 'des chiffres' },
 ]
+
+/** « awa » ou « awa@gm » → « awa@gmail.com ». Rien à proposer pour un numéro, une case vide, ou une autre adresse. */
+export function completerGmail(saisie: string): string | null {
+  const s = saisie.trim()
+  const [nom, reste] = [s.split('@')[0], s.slice(s.indexOf('@'))]
+  if (!nom || /^[\d\s+().-]+$/.test(nom) || /\s/.test(nom)) return null
+  if (s.includes('@') && (!'@gmail.com'.startsWith(reste) || reste === '@gmail.com')) return null
+  return `${nom}@gmail.com`
+}

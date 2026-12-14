@@ -1,3 +1,4 @@
+import IconeSection from '../composants/IconeSection'
 import { useState } from 'react'
 import { Categories, type Categorie } from '../outils/api'
 import { demanderConfirmation, bulle } from '../outils/bulles'
@@ -60,7 +61,7 @@ export default function SectionCategories() {
 
   return (
     <>
-      <div className="page-entete"><h2>🏷️ Catégories</h2><button className="bouton-principal" onClick={() => { definirEnEdition(null); definirFenetreOuverte(true) }}>+ Ajouter</button></div>
+      <div className="page-entete"><h2><IconeSection ecran="categories" taille={34} />Catégories</h2><button className="bouton-principal" onClick={() => { definirEnEdition(null); definirFenetreOuverte(true) }}>+ Ajouter</button></div>
       <input className="barre-recherche" placeholder="🔍 Rechercher une catégorie..." value={recherche} onChange={(e) => definirRecherche(e.target.value)} />
 
       {chargement && <GrilleSquelette nombre={6} />}

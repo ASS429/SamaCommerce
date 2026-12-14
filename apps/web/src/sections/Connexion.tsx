@@ -15,7 +15,7 @@ import SceneBoutique from '../composants/SceneBoutique'
 import '../connexion.css'
 
 /* Écran d'entrée : deux cartes posées devant une boutique de quartier.
- *  - carte violette « J'ai un compte » : numéro + mot de passe ;
+ *  - carte violette « J'ai un compte » : e-mail (ou numéro) + mot de passe ;
  *  - carte rose « Je suis nouveau » : UNE question par écran, et le nom tapé
  *    s'écrit sur l'enseigne.
  * On passe de l'une à l'autre en touchant l'onglet ou en poussant la carte. */
@@ -57,7 +57,7 @@ export default function Connexion({ surConnexion }: { surConnexion: (u: Utilisat
   const [carte, definirCarte] = useState<NomCarte>('connexion')
   const [vue, definirVue] = useState<'connexion' | 'oubli' | 'code'>('connexion')
   const [etape, definirEtape] = useState(0)
-  const [genre, definirGenre] = useState<GenreIdentifiant>(() => (localStorage.getItem(CLE_GENRE) === 'email' ? 'email' : 'telephone'))
+  const [genre, definirGenre] = useState<GenreIdentifiant>(() => (localStorage.getItem(CLE_GENRE) === 'telephone' ? 'telephone' : 'email'))
   /* Champs VIDES au départ. Ils étaient préremplis avec le compte de
      démonstration : un commerçant pouvait valider sans regarder, et atterrir dans
      une boutique fictive en croyant voir la sienne. */
@@ -74,6 +74,8 @@ export default function Connexion({ surConnexion }: { surConnexion: (u: Utilisat
   const identifiantReconnu = useRef('')
   const scene = useRef<HTMLDivElement>(null)
   const lire = useLecture()
+  // Un numéro tapé dans la case e-mail reste un numéro : on l'accepte au lieu de le refuser.
+  const parNumero = genre === 'telephone' || /^[\d\s+().-]+$/.test(identifiant)
 
   const { paquet, echanger, gestes } = usePaquetCartes(() => {
     vibration.toucher()
@@ -132,17 +134,17 @@ export default function Connexion({ surConnexion }: { surConnexion: (u: Utilisat
       else if (resultat.code_dev) bulle(`Code 2FA (dev) : ${resultat.code_dev}`, 'info')
       return
     }
-    if (saisie !== DEMO.identifiant) localStorage.setItem(CLE_GENRE, genre)
+    if (saisie !== DEMO.identifiant) localStorage.setItem(CLE_GENRE, parNumero ? 'telephone' : 'email')
     entrer(resultat.utilisateur)
   }, (e) => {
     const texte = e?.response?.data?.errors?.identifiant?.[0]
-    if (/incorrects/.test(texte ?? '')) echec(`${genre === 'telephone' ? 'Numéro' : 'E-mail'} ou mot de passe incorrect. Touchez « Voir » pour relire votre mot de passe.`)
+    if (/incorrects/.test(texte ?? '')) echec(`${parNumero ? 'Numéro' : 'E-mail'} ou mot de passe incorrect. Touchez « Voir » pour relire votre mot de passe.`)
     else erreurApi(e, 'Connexion impossible.')
   })
 
   const validerConnexion = (e: FormEvent) => {
     e.preventDefault()
-    if (!identifiant.trim()) return echec(genre === 'telephone' ? 'Tapez votre numéro de téléphone.' : 'Tapez votre e-mail ou votre identifiant.')
+    if (!identifiant.trim()) return echec(genre === 'telephone' ? 'Tapez votre numéro de téléphone.' : 'Tapez votre e-mail.')
     if (!motDePasse) return echec('Tapez votre mot de passe.')
     void seConnecter(identifiant, motDePasse)
   }
@@ -166,23 +168,23 @@ export default function Connexion({ surConnexion }: { surConnexion: (u: Utilisat
     e.preventDefault()
     if (etape === 0) return allerEtape(1) // sans nom, la boutique s'appelle « Ma Boutique »
     if (etape === 1) {
-      if (genre === 'telephone' && !estTelephone(identifiant)) return echec('Ce numéro n’est pas complet. Exemple : 77 123 45 67.')
-      if (genre === 'email' && !estEmail(identifiant)) return echec('Cette adresse n’est pas complète. Exemple : nom@exemple.com.')
+      if (parNumero && !estTelephone(identifiant)) return echec('Ce numéro n’est pas complet. Exemple : 77 123 45 67.')
+      if (!parNumero && !estEmail(identifiant)) return echec('Cette adresse n’est pas complète. Exemple : nom@exemple.com.')
       return allerEtape(2)
     }
     const manque = reglesMotDePasse(motDePasse).filter((r) => !r.ok).map((r) => r.mot)
     if (manque.length) return echec(`Il manque : ${manque.join(', ')}.`)
     void envoyer(async () => {
       const id = normaliserIdentifiant(identifiant)
-      const u = await inscrire({ identifiant: id, mot_de_passe: motDePasse, nom_commerce: nomCommerce.trim(), ...(genre === 'telephone' && { telephone: id }) })
-      localStorage.setItem(CLE_GENRE, genre)
+      const u = await inscrire({ identifiant: id, mot_de_passe: motDePasse, nom_commerce: nomCommerce.trim(), ...(parNumero && { telephone: id }) })
+      localStorage.setItem(CLE_GENRE, parNumero ? 'telephone' : 'email')
       pluieDeConfettis()
       entrer(u)
     }, (err) => {
       // Le refus porte sur une question déjà passée : on y ramène la personne.
       if (!err?.response?.data?.errors?.identifiant) return erreurApi(err, 'La boutique n’a pas pu être créée.')
       allerEtape(1)
-      if (/déjà/.test(err.response.data.errors.identifiant[0])) echec(`${genre === 'telephone' ? 'Ce numéro' : 'Cet e-mail'} a déjà un compte. Touchez « J’ai un compte ».`)
+      if (/déjà/.test(err.response.data.errors.identifiant[0])) echec(`${parNumero ? 'Ce numéro' : 'Cet e-mail'} a déjà un compte. Touchez « J’ai un compte ».`)
       else erreurApi(err, '')
     })
   }
@@ -200,7 +202,7 @@ export default function Connexion({ surConnexion }: { surConnexion: (u: Utilisat
         const r = await motDePasseOublie(id)
         // Le serveur dit si l'e-mail est vraiment parti : sinon, demander un code qui n'arrivera pas serait un piège.
         if (r.envoye === false && !r.code_dev) {
-          return echec(genre === 'telephone'
+          return echec(parNumero
             ? 'Le code ne peut pas partir vers un numéro. Demandez à la personne qui vous a présenté SamaCommerce : elle peut changer votre mot de passe.'
             : r.message || 'Le code n’a pas pu partir.')
         }
@@ -313,7 +315,7 @@ export default function Connexion({ surConnexion }: { surConnexion: (u: Utilisat
                   maxLength={60} autoComplete={invitation ? 'name' : 'organization'} autoCapitalize="words" enterKeyHint="next" />
               </div>
               <div hidden={etape !== 1}>
-                <ChampIdentifiant id="champ-identifiant-nouveau" valeur={identifiant} surValeur={definirIdentifiant} genre={genre} surGenre={definirGenre} nouveau />
+                <ChampIdentifiant id="champ-identifiant-nouveau" valeur={identifiant} surValeur={definirIdentifiant} genre={genre} surGenre={definirGenre} />
               </div>
               <div hidden={etape !== 2}>
                 <ChampMotDePasse id="champ-mot-de-passe-nouveau" value={motDePasse} onChange={(e) => definirMotDePasse(e.target.value)} autoComplete="new-password" enterKeyHint="go" />

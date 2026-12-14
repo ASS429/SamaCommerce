@@ -475,13 +475,13 @@ méthode simple promise pour les produits sans historique ne servait jamais.
 
 Connexion et inscription sont deux cartes qu'on échange du doigt devant une
 boutique de quartier en 3D, dont l'enseigne porte le nom que le commerçant est
-en train de taper. L'inscription pose une question par carte : nom, numéro, mot
+en train de taper. L'inscription pose une question par carte : nom, e-mail, mot
 de passe. Le détail du parti pris est dans `DESIGN.md` et dans
 `.impeccable/surfaces/apps-web-src-sections-connexion-tsx.md`.
 
-- **Identifiant.** Numéro de téléphone par défaut, écrit comme on veut
-  (« 77 123 45 67 », « +221… ») : le site le ramène à ses 9 chiffres avant
-  l'envoi (`outils/identifiant.ts`, même règle que `App\Support\Telephone`).
+- **Identifiant.** E-mail proposé d'abord ; le numéro reste à un toucher, et
+  l'appareil retient le dernier choix. Un numéro s'écrit comme on veut
+  (« 77 123 45 67 », « +221… ») : le site le ramène à ses 9 chiffres avant l'envoi (`outils/identifiant.ts`, même règle que `App\Support\Telephone`).
   À la connexion, l'écriture brute est essayée en second, pour les comptes
   créés avant avec des espaces.
 - **Défauts anciens corrigés au passage.** Sans réseau, l'écran annonçait
@@ -495,7 +495,8 @@ de passe. Le détail du parti pris est dans `DESIGN.md` et dans
 - **Limite connue.** Un compte créé avec un numéro ne peut pas recevoir de code
   par e-mail : en cas d'oubli, c'est l'administrateur qui change le mot de
   passe (panneau d'administration, voir 3.9). L'écran le dit au lieu de faire
-  attendre un code.
+  attendre un code. Un compte par e-mail n'a cet avantage qu'une fois le
+  domaine d'envoi vérifié (3.1).
 - **Revenir en arrière.** L'ancien design complet est sous l'étiquette Git
   `design-v1-2026-12-14` ; copie hors dépôt et 120 captures dans
   `_sauvegardes/design-2026-12-14`, avec la marche à suivre.

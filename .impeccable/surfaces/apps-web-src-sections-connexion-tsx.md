@@ -9,7 +9,7 @@ related_targets: ["apps/web/src/connexion.css", "apps/web/src/composants/SceneBo
 
 Portée : connexion, inscription en trois questions, mot de passe oublié, double facteur, arrivée par invitation, essai sans compte. Mode : Persuade pour la première visite, Operate pour toutes les suivantes. Utilisateur : un commerçant debout, sur un téléphone de n'importe quelle gamme, qui lit peu.
 
-Contraintes : on comprend sans lire (une couleur et un dessin par chemin) ; jamais deux questions sur la même carte d'inscription ; clavier à chiffres d'abord ; le bouton principal visible sans défiler dès 360×640 ; aucune promesse que le serveur n'a pas confirmée ; aucun moteur 3D téléchargé.
+Contraintes : on comprend sans lire (une couleur et un dessin par chemin) ; jamais deux questions sur la même carte d'inscription ; e-mail d'abord, numéro à un toucher (demande de l'utilisateur, 14/12/2026) ; le bouton principal visible sans défiler dès 360×640 ; aucune promesse que le serveur n'a pas confirmée ; aucun moteur 3D téléchargé.
 
 ## Direction contract
 

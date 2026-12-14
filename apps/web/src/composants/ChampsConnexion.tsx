@@ -23,16 +23,16 @@ export function Champ({ id, icone, libelle, action, bouton, ...saisie }: Proprie
 
 export type GenreIdentifiant = 'telephone' | 'email'
 
-/* Un pavé de chiffres pour un numéro, un clavier complet pour un e-mail. Taper
+/* Un clavier d'e-mail, ou un pavé de chiffres pour un numéro. Dans ce second cas, taper
  * une lettre bascule tout seul : personne n'est bloqué par le mauvais mode. */
-export function ChampIdentifiant({ id, valeur, surValeur, genre, surGenre, nouveau = false }: {
+export function ChampIdentifiant({ id, valeur, surValeur, genre, surGenre }: {
   id: string; valeur: string; surValeur: (v: string) => void
-  genre: GenreIdentifiant; surGenre: (g: GenreIdentifiant) => void; nouveau?: boolean
+  genre: GenreIdentifiant; surGenre: (g: GenreIdentifiant) => void
 }) {
   const tel = genre === 'telephone'
   return (
     <Champ id={id} icone={tel ? <Phone aria-hidden /> : <Mail aria-hidden />}
-      libelle={tel ? 'Votre numéro' : nouveau ? 'Votre e-mail' : 'E-mail ou identifiant'}
+      libelle={tel ? 'Votre numéro' : 'Votre e-mail'}
       value={valeur} placeholder={tel ? '77 123 45 67' : 'nom@exemple.com'}
       inputMode={tel ? 'tel' : 'email'} autoComplete="username" autoCapitalize="none" autoCorrect="off" spellCheck={false} enterKeyHint="next"
       onChange={(e) => {

@@ -41,6 +41,17 @@ beforeEach(() => {
 afterEach(() => { cleanup(); localStorage.clear(); vi.clearAllMocks() })
 
 describe('se connecter', () => {
+  it('propose l’e-mail d’abord, et le numéro à un toucher', async () => {
+    const envois = serveur(() => accueil)
+    expect(document.getElementById('champ-identifiant')!.getAttribute('inputmode')).toBe('email')
+    fireEvent.click(screen.getAllByText('Par téléphone')[0])
+    expect(document.getElementById('champ-identifiant')!.getAttribute('inputmode')).toBe('tel')
+    fireEvent.click(screen.getAllByText('Par e-mail')[0])
+    taper('champ-identifiant', ' awa@exemple.sn '); taper('champ-mot-de-passe', 'mangue2026'); valider()
+    await waitFor(() => expect(surConnexion).toHaveBeenCalled())
+    expect(envois[0].corps.identifiant).toBe('awa@exemple.sn')
+  })
+
   it('envoie le numéro sans ses espaces', async () => {
     const envois = serveur(() => accueil)
     taper('champ-identifiant', '77 123 45 67'); taper('champ-mot-de-passe', 'mangue2026'); valider()
@@ -69,8 +80,9 @@ describe('se connecter', () => {
   })
 
   it('taper une lettre passe tout seul au clavier e-mail', () => {
+    fireEvent.click(screen.getAllByText('Par téléphone')[0])
     taper('champ-identifiant', 'a')
-    expect(screen.getAllByText('E-mail ou identifiant').length).toBeGreaterThan(0)
+    expect(document.getElementById('champ-identifiant')!.getAttribute('inputmode')).toBe('email')
   })
 
   it('la boutique d’exemple s’ouvre d’un seul toucher', async () => {
@@ -92,6 +104,19 @@ describe('se connecter', () => {
 describe('créer sa boutique', () => {
   const ouvrir = () => fireEvent.click(screen.getByText('Je suis nouveau'))
 
+  it('avec un e-mail, le compte n’invente pas de téléphone', async () => {
+    const envois = serveur(() => accueil)
+    ouvrir(); valider()
+    taper('champ-identifiant-nouveau', 'awa@'); valider()
+    expect(screen.getByRole('alert').textContent).toMatch(/adresse n’est pas complète/)
+    taper('champ-identifiant-nouveau', 'awa@exemple.sn'); valider()
+    taper('champ-mot-de-passe-nouveau', 'mangue2026'); valider()
+    await waitFor(() => expect(surConnexion).toHaveBeenCalled())
+    expect(envois[0].corps.identifiant).toBe('awa@exemple.sn')
+    expect(envois[0].corps).not.toHaveProperty('telephone')
+  })
+
+  // Le numéro est tapé dans la case e-mail, sans toucher « Par téléphone » : il doit passer quand même.
   it('une question après l’autre, et l’enseigne suit', async () => {
     const envois = serveur(() => ({ donnees: { utilisateur: UTILISATEUR, jeton: 'j' } }))
     ouvrir()

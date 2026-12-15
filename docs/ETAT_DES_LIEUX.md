@@ -545,6 +545,8 @@ de passe. Le détail du parti pris est dans `DESIGN.md` et dans
 
 ### 3.15 — Tous les autres écrans *(15/12/2026)*
 
+**En production le 15/12/2026 vers 3h UTC** (00941e6, puis 5b4eccb pour les chiffres coupés à 320 px), après une sauvegarde manuelle de la base. Vérifié en production avec le bouton démo seulement, sans rien enregistrer : 16 écrans sur 320, 390 et 1440 px, feuilles sous Chromium et WebKit, déconnexion à la fin.
+
 Même façon de faire partout : formulaires en feuille montante (champs de 52px,
 texte de 17px), fiches qu'on touche pour les modifier, « Supprimer » rangé dans la
 feuille, icônes Lucide à la place des emojis-boutons, image de la section pour les

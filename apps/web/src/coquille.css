@@ -113,3 +113,15 @@ html.sombre .nav-menu { background: #2A2540; }
   .nav-menu, .ouverte .nav-menu { transition-duration: 0s; transition-delay: 0s; }
   .bouton-nav.actif .icone-section, .bouton-central.actif .icone-section { animation: none; }
 }
+
+/* ─── Une fenêtre est ouverte ───
+   Sur iPhone, la zone qui défile forme sa propre couche : une fenêtre ouverte
+   dedans ne pouvait pas passer au-dessus de la barre du bas, qui cachait le
+   bouton ENCAISSER (vu le 15/12/2026 sur le téléphone d'Arfang). Pendant
+   qu'une fenêtre est ouverte, la barre et le micro s'effacent, et l'en-tête
+   passe dessous. */
+.conteneur-appli:has(.contenu-defilant .fenetre-calque) .navigation-bas,
+.conteneur-appli:has(.contenu-defilant .fenetre-calque) .vocal-ligne,
+.conteneur-appli:has(.contenu-defilant .fenetre-calque) .retour-indice { visibility: hidden; }
+.conteneur-appli:has(.contenu-defilant .fenetre-calque)::after { display: none; }
+.conteneur-appli:has(.contenu-defilant .fenetre-calque) .entete-haut { z-index: auto; }

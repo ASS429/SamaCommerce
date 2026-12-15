@@ -80,7 +80,7 @@ body { margin: 0; background: var(--fond); color: var(--encre); font-family: 'DM
 /* ─── DÉFILEMENT / SECTION ─── */
 /* min-height:0 est indispensable : sans lui un enfant flex refuse de rétrécir
    et déborde au lieu de défiler. */
-.contenu-defilant { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; overflow-x: hidden; padding: 18px 16px calc(var(--hauteur-nav) + 22px + env(safe-area-inset-bottom)); }
+.contenu-defilant { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; overflow-x: hidden; padding: 18px 16px calc(var(--hauteur-nav) + 22px + env(safe-area-inset-bottom)); }
 /* `backwards` et NON `both` : avec `both`, la dernière image-clé
    (`transform: translateY(0)`) reste appliquée après l'animation. Un transform,
    même neutre, fait de l'élément le bloc conteneur de ses descendants en

@@ -138,6 +138,7 @@ Route::middleware(['auth:sanctum', 'proprietaire', 'throttle:api'])->group(funct
         Route::post('/produits', [ControleurProduit::class, 'creer']);
         Route::post('/produits/{id}/restaurer', [ControleurProduit::class, 'restaurer']); // T4
         Route::match(['put', 'patch'], '/produits/{id}', [ControleurProduit::class, 'modifier']);
+        Route::post('/produits/{id}/ajuster', [ControleurProduit::class, 'ajuster']);
         Route::delete('/produits/{id}', [ControleurProduit::class, 'supprimer']);
     });
 

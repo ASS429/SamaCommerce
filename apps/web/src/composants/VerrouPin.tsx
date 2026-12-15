@@ -1,3 +1,4 @@
+import { Lock } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { aUnCode, verifierCode, lireDelaiVerrouMin } from '../outils/verrouPin'
 import { bulle } from '../outils/bulles'
@@ -58,7 +59,7 @@ function EcranDeverrouillage({ surDeverrouillage }: { surDeverrouillage: () => v
   return (
     <div className="pin-calque" role="dialog" aria-modal="true" aria-label="Boutique verrouillée">
       <div className="pin-carte">
-        <div className="pin-cadenas" aria-hidden="true">🔒</div>
+        <div className="pin-cadenas" aria-hidden="true"><Lock /></div>
         <div className="pin-titre police-titre">Boutique verrouillée</div>
         <div className="pin-sous-titre">Entrez votre code pour continuer</div>
         <div className="pin-points">

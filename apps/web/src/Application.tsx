@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState, lazy, Suspense } from 'react'
-import { ArrowLeft, Bell } from 'lucide-react'
+import { createElement, useEffect, useRef, useState, lazy, Suspense } from 'react'
+import { ArrowLeft, Bell, ChartColumn, Check, ChevronDown, ChevronRight, CircleCheck, Contrast, Lock, LogOut, Package, RefreshCw, Search, Store, TriangleAlert, UserRound, WifiOff, X } from 'lucide-react'
 import { lireJeton, lireUtilisateur, enregistrerUtilisateur, moi, deconnecter, EVENEMENT_SESSION_EXPIREE, Membres, Boutiques, Statistiques, Clients as ApiClients, fcfa, type AlerteStock, type Utilisateur, type Boutique, type Client } from './outils/api'
 import { oublierInvitation, invitationEnAttente } from './outils/invitation'
 import { bulle } from './outils/bulles'
@@ -46,6 +46,7 @@ import IaReappro from './sections/IaReappro'
 import Logo from './composants/Logo'
 import AssistantVocal from './composants/AssistantVocalDiffere'
 import './coquille.css'
+import './ecrans.css'
 
 const TITRES: Record<Ecran, string> = {
   accueil: traduire('titre.accueil'), 'toutes-boutiques': 'Toutes mes boutiques', vente: traduire('titre.vente'), stock: traduire('titre.stock'),
@@ -176,7 +177,7 @@ export default function Application() {
     Membres.accepter(jeton)
       .then((d) => {
         oublierInvitation()
-        bulle(`Vous avez rejoint ${d?.boutique?.nom_commerce || 'la boutique'} 🎉`, 'succes')
+        bulle(`Vous avez rejoint ${d?.boutique?.nom_commerce || 'la boutique'}`, 'succes')
         setTimeout(() => window.location.reload(), 1200)
       })
       .catch((e) => {
@@ -289,8 +290,8 @@ export default function Application() {
       id: 'aller-' + n.ecran, icone: <IconeSection ecran={n.ecran} taille={26} />, libelle: n.libelle, aide: 'Aller à', executer: () => aller(n.ecran),
     })),
     { id: 'action-vendre', icone: <IconeSection ecran="vente" taille={26} />, libelle: 'Nouvelle vente', aide: 'Action', executer: () => aller('vente') },
-    { id: 'action-theme', icone: '🌓', libelle: 'Thème : auto / clair / sombre', aide: 'Action', executer: () => definirPreferenceTheme(changerTheme()) },
-    { id: 'action-deconnexion', icone: '🔓', libelle: 'Se déconnecter', aide: 'Action', executer: seDeconnecter },
+    { id: 'action-theme', icone: <Contrast size={22} />, libelle: 'Thème : auto / clair / sombre', aide: 'Action', executer: () => definirPreferenceTheme(changerTheme()) },
+    { id: 'action-deconnexion', icone: <LogOut size={22} />, libelle: 'Se déconnecter', aide: 'Action', executer: seDeconnecter },
   ]
 
   const fenetres = (<>
@@ -319,54 +320,55 @@ export default function Application() {
           {!utilisateur?.est_employe && <CartePlan contexte="bureau" surOuvrir={() => aller('plan')} />}
         </aside>
         <div className="bureau-principal">
-          {!enLigne && <div className="bandeau-hors-ligne">📴 Hors ligne — les données affichées peuvent être anciennes</div>}
-          {nbVentesEnAttente > 0 && <button className="bandeau-synchro" onClick={() => synchroniserVentesEnAttente().then(() => nombreVentesEnAttente().then(definirNbVentesEnAttente))}>🔄 {nbVentesEnAttente} vente{nbVentesEnAttente > 1 ? 's' : ''} en attente de synchronisation{enLigne ? ' — cliquer pour synchroniser' : ''}</button>}
+          {!enLigne && <div className="bandeau-hors-ligne"><WifiOff aria-hidden />Hors ligne : les chiffres affichés peuvent dater un peu</div>}
+          {nbVentesEnAttente > 0 && <button className="bandeau-synchro" onClick={() => synchroniserVentesEnAttente().then(() => nombreVentesEnAttente().then(definirNbVentesEnAttente))}><RefreshCw aria-hidden />{nbVentesEnAttente} vente{nbVentesEnAttente > 1 ? 's' : ''} pas encore envoyée{nbVentesEnAttente > 1 ? 's' : ''}{enLigne ? ' : cliquez pour envoyer' : ''}</button>}
           <div className="bureau-barre-haut">
             <div style={{ position: 'relative', flex: '0 1 320px' }}>
-              <input className="bureau-recherche" style={{ border: 'none', outline: 'none', width: '100%', maxWidth: 'none' }} placeholder="🔍 Rechercher un produit, un client…" value={rechercheGlobale} onChange={(e) => definirRechercheGlobale(e.target.value)} />
+              <Search className="bureau-recherche-icone" aria-hidden />
+              <input className="bureau-recherche" type="search" aria-label="Chercher un produit ou un client" style={{ border: 'none', outline: 'none', width: '100%', maxWidth: 'none', paddingLeft: 42 }} placeholder="Chercher un produit, un client…" value={rechercheGlobale} onChange={(e) => definirRechercheGlobale(e.target.value)} />
               {recherche.length >= 2 && (
                 <div className="notif-panneau" style={{ left: 0, right: 'auto', top: 50, width: 320 }}>
                   {produitsTrouves.length === 0 && clientsTrouves.length === 0 && <div className="notif-element" style={{ color: 'var(--attenue)' }}>Aucun résultat</div>}
                   {produitsTrouves.map((p) => (
                     <button key={'p' + p.id} className="selecteur-boutique-choix" onClick={() => { definirEcran('stock'); definirRechercheGlobale('') }}>
-                      📦 <div style={{ flex: 1 }}>{p.nom}</div><span style={{ color: 'var(--vert)', fontWeight: 700 }}>{fcfa(p.prix_vente)}</span>
+                      <Package size={17} aria-hidden /><div style={{ flex: 1 }}>{p.nom}</div><span style={{ color: 'var(--vert)', fontWeight: 700 }}>{fcfa(p.prix_vente)}</span>
                     </button>
                   ))}
                   {clientsTrouves.map((c) => (
                     <button key={'c' + c.id} className="selecteur-boutique-choix" onClick={() => { definirEcran('clients'); definirRechercheGlobale('') }}>
-                      👤 <div style={{ flex: 1 }}>{c.nom}</div><span style={{ color: 'var(--attenue)', fontSize: 12 }}>client</span>
+                      <UserRound size={17} aria-hidden /><div style={{ flex: 1 }}>{c.nom}</div><span style={{ color: 'var(--attenue)', fontSize: 12 }}>client</span>
                     </button>
                   ))}
                 </div>
               )}
             </div>
             <div style={{ position: 'relative', marginLeft: 'auto' }}>
-              <button className="bureau-boutique" style={{ marginLeft: 0, cursor: 'pointer' }} onClick={() => definirChoixBoutiqueOuvert((o) => !o)}>🏪 {utilisateur?.nom_commerce || 'Ma Boutique'} ▾</button>
+              <button className="bureau-boutique" style={{ marginLeft: 0, cursor: 'pointer' }} onClick={() => definirChoixBoutiqueOuvert((o) => !o)} aria-expanded={choixBoutiqueOuvert}><Store size={17} aria-hidden />{utilisateur?.nom_commerce || 'Ma boutique'}<ChevronDown size={16} aria-hidden /></button>
               {choixBoutiqueOuvert && (
                 <div className="selecteur-boutique-menu">
                   {/* Vue consolidée : elle ne change pas de boutique, elle les réunit. */}
                   {!utilisateur?.est_employe && boutiques.length > 1 && (
                     <button className="selecteur-boutique-choix" onClick={() => { definirEcran('toutes-boutiques'); definirChoixBoutiqueOuvert(false) }}>
-                      <span>📊</span> Toutes mes boutiques
+                      <ChartColumn size={17} aria-hidden />Toutes mes boutiques
                     </button>
                   )}
                   {boutiques.map((b) => (
                     <button key={b.id} className={`selecteur-boutique-choix ${b.id === utilisateur?.boutique_active_id ? 'actif' : ''}`} onClick={() => changerDeBoutique(b)}>
-                      <span>{b.emoji}</span> {b.nom} {b.id === utilisateur?.boutique_active_id && '✓'}
+                      <span>{b.emoji}</span><span style={{ flex: 1 }}>{b.nom}</span>{b.id === utilisateur?.boutique_active_id && <Check size={17} aria-label="ouverte" />}
                     </button>
                   ))}
                 </div>
               )}
             </div>
             <button className="bureau-bouton-icone" title={`Thème : ${LIBELLES_THEME[preferenceTheme].libelle}`} aria-label={`Thème : ${LIBELLES_THEME[preferenceTheme].libelle} — changer`}
-              onClick={(e) => definirPreferenceTheme(changerTheme({ x: e.clientX, y: e.clientY }))}>{LIBELLES_THEME[preferenceTheme].icone}</button>
+              onClick={(e) => definirPreferenceTheme(changerTheme({ x: e.clientX, y: e.clientY }))}>{createElement(LIBELLES_THEME[preferenceTheme].icone, { size: 19, 'aria-hidden': true })}</button>
             <div style={{ position: 'relative' }}>
-              <button className="bureau-bouton-icone" aria-label="Notifications" onClick={() => definirNotificationsOuvertes((o) => !o)}>🔔{alertes.length > 0 && <span style={{ position: 'absolute', top: 8, right: 9, width: 8, height: 8, background: 'var(--accent)', borderRadius: '50%' }} />}</button>
+              <button className="bureau-bouton-icone" aria-label="Produits presque finis" onClick={() => definirNotificationsOuvertes((o) => !o)}><Bell size={19} aria-hidden />{alertes.length > 0 && <span style={{ position: 'absolute', top: 8, right: 9, width: 8, height: 8, background: 'var(--accent)', borderRadius: '50%' }} />}</button>
               {notificationsOuvertes && (
                 <div className="notif-panneau">
-                  <div className="notif-entete">Alertes de stock ({alertes.length})</div>
-                  {alertes.length === 0 ? <div className="notif-element" style={{ color: 'var(--attenue)' }}>Aucune alerte 🎉</div>
-                    : alertes.map((a, i) => <div key={i} className="notif-element"><span>⚠️</span><div style={{ flex: 1 }}>{a.produit}</div><span style={{ color: 'var(--danger)', fontWeight: 700 }}>{a.stock}</span></div>)}
+                  <div className="notif-entete">Presque fini ({alertes.length})</div>
+                  {alertes.length === 0 ? <div className="notif-element" style={{ color: 'var(--attenue)' }}>Rien ne manque</div>
+                    : alertes.map((a, i) => <div key={i} className="notif-element"><TriangleAlert size={16} className="notif-alerte" aria-hidden /><div style={{ flex: 1 }}>{a.produit}</div><span style={{ color: 'var(--danger)', fontWeight: 700 }}>reste {a.stock}</span></div>)}
                 </div>
               )}
             </div>
@@ -390,13 +392,13 @@ export default function Application() {
   // ═══════════ MOBILE : en-tête + navigation du bas ═══════════
   return (
     <div className="conteneur-appli">
-      {!enLigne && <div className="bandeau-hors-ligne">📴 Hors ligne</div>}
-      {nbVentesEnAttente > 0 && <button className="bandeau-synchro" onClick={() => synchroniserVentesEnAttente().then(() => nombreVentesEnAttente().then(definirNbVentesEnAttente))}>🔄 {nbVentesEnAttente} vente{nbVentesEnAttente > 1 ? 's' : ''} en attente de sync</button>}
+      {!enLigne && <div className="bandeau-hors-ligne"><WifiOff aria-hidden />Hors ligne</div>}
+      {nbVentesEnAttente > 0 && <button className="bandeau-synchro" onClick={() => synchroniserVentesEnAttente().then(() => nombreVentesEnAttente().then(definirNbVentesEnAttente))}><RefreshCw aria-hidden />{nbVentesEnAttente} vente{nbVentesEnAttente > 1 ? 's' : ''} pas encore envoyée{nbVentesEnAttente > 1 ? 's' : ''}</button>}
       {notificationsOuvertes && (
         <div className="notif-panneau" style={{ top: 60 }}>
-          <div className="notif-entete">Alertes de stock ({alertes.length})</div>
-          {alertes.length === 0 ? <div className="notif-element" style={{ color: 'var(--attenue)' }}>Aucune alerte 🎉</div>
-            : alertes.map((a, i) => <div key={i} className="notif-element"><span>⚠️</span><div style={{ flex: 1 }}>{a.produit}</div><span style={{ color: 'var(--danger)', fontWeight: 700 }}>{a.stock}</span></div>)}
+          <div className="notif-entete">Presque fini ({alertes.length})</div>
+          {alertes.length === 0 ? <div className="notif-element" style={{ color: 'var(--attenue)' }}>Rien ne manque</div>
+            : alertes.map((a, i) => <div key={i} className="notif-element"><TriangleAlert size={16} className="notif-alerte" aria-hidden /><div style={{ flex: 1 }}>{a.produit}</div><span style={{ color: 'var(--danger)', fontWeight: 700 }}>reste {a.stock}</span></div>)}
         </div>
       )}
       <div className={`entete-haut ${ecran === 'accueil' ? 'entete-accueil' : ''}`}>
@@ -450,14 +452,14 @@ export default function Application() {
       <NavigationBas ecran={ecran} peutVoir={(e) => estVisible(utilisateur, e)} surNavigation={aller} />
 
       {choixBoutiqueOuvert && (
-        <div className="fenetre-calque" style={{ alignItems: 'flex-end' }} onClick={() => definirChoixBoutiqueOuvert(false)}>
-          <div className="fenetre-boite" style={{ maxWidth: 480, borderRadius: '22px 22px 0 0' }} onClick={(e) => e.stopPropagation()}>
-            <div className="fenetre-titre">🏬 Ma boutique</div>
+        <div className="fenetre-calque" onClick={() => definirChoixBoutiqueOuvert(false)}>
+          <div className="fenetre-boite" role="dialog" aria-modal="true" aria-labelledby="titre-choix-boutique" style={{ maxWidth: 480 }} onClick={(e) => e.stopPropagation()}>
+            <div className="feuille-tete"><IconeSection ecran="boutiques" taille={38} /><span id="titre-choix-boutique">Où travaillez-vous ?</span><button type="button" aria-label="Fermer" onClick={() => definirChoixBoutiqueOuvert(false)}><X aria-hidden /></button></div>
             {!utilisateur?.est_employe && (
               <button className="volet-element" onClick={() => { definirEcran('toutes-boutiques'); definirChoixBoutiqueOuvert(false) }}>
-                <span className="volet-icone" style={{ background: '#EDE9FE' }}>📊</span>
-                <div><h3>Toutes mes boutiques</h3><p>Vue d'ensemble et comparaison</p></div>
-                <span className="volet-chevron">›</span>
+                <span className="volet-icone" style={{ background: 'var(--marque-teinte)', color: 'var(--marque-fonce)' }}><ChartColumn size={22} aria-hidden /></span>
+                <div><h3>Toutes mes boutiques</h3><p>Les comparer</p></div>
+                <ChevronRight className="volet-chevron" size={20} aria-hidden />
               </button>
             )}
             {boutiques.map((b) => (
@@ -465,9 +467,11 @@ export default function Application() {
                 <Avatar photo={b.photo} icone={b.photo ? undefined : (b.emoji || '🏪')} nom={b.nom} taille={46} rayon={13} />
                 <div>
                   <h3>{b.nom}</h3>
-                  <p>{b.nb_produits || 0} produit(s) · {b.nb_ventes || 0} vente(s)</p>
+                  <p>{b.id === utilisateur?.boutique_active_id ? 'Vous êtes ici' : `${b.nb_produits || 0} produits · ${b.nb_ventes || 0} ventes`}</p>
                 </div>
-                <span className="volet-chevron">{b.id === utilisateur?.boutique_active_id ? '✅' : '›'}</span>
+                {b.id === utilisateur?.boutique_active_id
+                  ? <CircleCheck className="volet-chevron" size={24} style={{ color: 'var(--vert-profond)' }} aria-hidden />
+                  : <ChevronRight className="volet-chevron" size={20} aria-hidden />}
               </button>
             ))}
             <button className="bouton-annuler" style={{ width: '100%', marginTop: 8 }} onClick={() => definirChoixBoutiqueOuvert(false)}>Fermer</button>
@@ -494,9 +498,9 @@ function ChargementSection() {
 function AccesRefuse() {
   return (
     <div className="etat-vide" style={{ paddingTop: 60 }}>
-      <div className="vide-icone">🔒</div>
-      <div className="vide-texte">Accès refusé</div>
-      <div className="vide-sous-titre">Vous n'avez pas la permission pour cette section. Contactez le propriétaire.</div>
+      <div className="vide-icone"><Lock size={52} aria-hidden /></div>
+      <div className="vide-texte">Cette page est fermée pour vous</div>
+      <div className="vide-sous-titre">Le patron peut vous l'ouvrir dans « Mon équipe ».</div>
     </div>
   )
 }

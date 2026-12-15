@@ -64,6 +64,8 @@ class ContratFrancaisTest extends TestCase
         // Mots de passe (03/12/2026), éprouvés par AbonnementAdminTest et AppareilsConnectesTest.
         'POST api/admin/utilisateurs/{id}/mot-de-passe',
         'PUT api/auth/mot-de-passe',
+        // Ajustement du stock par écart (décembre 2026), éprouvé par AjustementStockTest.
+        'POST api/produits/{id}/ajuster',
     ];
 
     public function test_chaque_route_francaise_repond_comme_l_ancienne(): void

@@ -1,5 +1,7 @@
+import { ScanBarcode } from 'lucide-react'
 import { useEffect, useRef } from 'react'
 import { Html5Qrcode } from 'html5-qrcode'
+import { bulle } from '../outils/bulles'
 
 export default function ScannerCodeBarres({ surLecture, surFermeture }: { surLecture: (code: string) => void; surFermeture: () => void }) {
   const lecteur = useRef<Html5Qrcode | null>(null)
@@ -12,7 +14,11 @@ export default function ScannerCodeBarres({ surLecture, surFermeture }: { surLec
       { fps: 10, qrbox: { width: 250, height: 150 } },
       (decode) => { surLecture(decode); arreter() },
       () => {},
-    ).catch((e) => { alert('Impossible d\'accéder à la caméra : ' + e); surFermeture() })
+    ).catch((e) => {
+      // NotAllowedError : la caméra a été refusée, seul cas que la personne peut corriger elle-même.
+      bulle(String(e).includes('NotAllowed') ? 'La caméra est bloquée : autorisez-la dans les réglages du navigateur' : 'La caméra ne s’ouvre pas sur cet appareil', 'erreur', { duree: 6000 })
+      surFermeture()
+    })
 
     return () => { arreter() }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -29,13 +35,13 @@ export default function ScannerCodeBarres({ surLecture, surFermeture }: { surLec
   return (
     <div className="fenetre-calque" onClick={() => { arreter(); surFermeture() }}>
       <div className="fenetre-boite scan-fenetre" onClick={(e) => e.stopPropagation()}>
-        <div className="fenetre-titre">📷 Scanner un code-barres</div>
+        <div className="fenetre-titre avec-icone"><ScanBarcode aria-hidden />Scanner un code-barres</div>
         <div className="scan-scene">
           <div id="lecteur-code-barres" />
           <div className="scan-cadre" aria-hidden="true"><i /><i /><i /><i /></div>
           <div className="scan-laser" aria-hidden="true" />
         </div>
-        <p className="scan-aide">Visez le code-barres — le produit est reconnu tout seul.</p>
+        <p className="scan-aide">Montrez le code-barres à la caméra : le produit se trouve tout seul.</p>
         <button className="scan-fermer" onClick={() => { arreter(); surFermeture() }}>Fermer</button>
       </div>
     </div>

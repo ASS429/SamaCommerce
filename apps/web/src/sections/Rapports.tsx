@@ -1,8 +1,9 @@
 import IconeSection from '../composants/IconeSection'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Chart as ChartJS, CategoryScale, LinearScale, BarElement, PointElement, LineElement, ArcElement, Tooltip, Legend, Filler } from 'chart.js'
-import { Line, Bar, Doughnut } from 'react-chartjs-2'
-import { Ventes, Statistiques, identiteBoutique, fcfa, type IndicateursChiffres, type Vente } from '../outils/api'
+import { Chart as ChartJS, CategoryScale, LinearScale, PointElement, LineElement, ArcElement, Tooltip, Filler } from 'chart.js'
+import { Line, Doughnut } from 'react-chartjs-2'
+import { FileSpreadsheet, FileText, Gauge, HandCoins, Layers, ReceiptText, TrendingUp, Trophy, Users, Wallet } from 'lucide-react'
+import { Ventes, Statistiques, identiteBoutique, dateFr, fcfa, type IndicateursChiffres, type Vente } from '../outils/api'
 import { exporterPdf, montant } from '../outils/pdf'
 import { exporterClasseur } from '../outils/xlsx'
 import { iconeProduit } from '../outils/iconeProduit'
@@ -10,7 +11,7 @@ import { libellePaiement } from '../outils/paiements'
 import ErreurChargement from '../composants/ErreurChargement'
 import { useErreurChargement } from '../outils/erreursChargement'
 
-ChartJS.register(CategoryScale, LinearScale, BarElement, PointElement, LineElement, ArcElement, Tooltip, Legend, Filler)
+ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, ArcElement, Tooltip, Filler)
 
 /** Couleurs de l'anneau des paiements, reprises telles quelles par la légende. */
 const COULEURS_PAIEMENT = ['#10B981', '#3B82F6', '#F59E0B', '#A855F7', '#EC4899']
@@ -108,7 +109,7 @@ export default function Rapports() {
 
   const exporterChiffresExcel = () => exporterClasseur('chiffres-samacommerce', {
     onglet: 'Chiffres',
-    titre: '📈 Chiffres de la boutique',
+    titre: 'Chiffres de la boutique',
     sousTitre: `${identiteBoutique().nom} — ${LIBELLE_PERIODE[periode]} — édité le ${new Date().toLocaleDateString('fr-FR')}`,
     colonnes: [
       { entete: 'Produit', largeur: 32 },
@@ -124,15 +125,13 @@ export default function Rapports() {
       {erreur && <ErreurChargement erreur={erreur} surReessai={charger} compacte />}
       <div className="page-entete">
         <h2><IconeSection ecran="rapports" taille={34} />Chiffres</h2>
-        <div style={{ display: 'flex', gap: 6 }}>
-          <button className="bouton-pdf" style={{ background: 'var(--succes-fond)', color: 'var(--vert)' }} onClick={exporterChiffresExcel} disabled={meilleurs.length === 0}>📊 Excel</button>
-          <button className="bouton-pdf" onClick={exporterChiffresPdf}>📄 PDF</button>
+        <div className="page-actions">
+          <button className="bouton-secondaire" onClick={exporterChiffresExcel} disabled={meilleurs.length === 0}><FileSpreadsheet aria-hidden />Excel</button>
+          <button className="bouton-secondaire" onClick={exporterChiffresPdf}><FileText aria-hidden />PDF</button>
         </div>
       </div>
 
-      {/* La période se choisit d'un doigt. La liste déroulante précédente
-          cachait le choix courant derrière un menu système, et le tableau des
-          quatre périodes répétait ce que la sélection affiche déjà. */}
+      {/* La période se choisit d'un doigt, le choix courant reste visible. */}
       <div className="segments">
         {(['jour', 'semaine', 'mois', 'tout'] as Periode[]).map((p) => (
           <button key={p} className={`segment ${periode === p ? 'allume' : ''}`} onClick={() => definirPeriode(p)} aria-pressed={periode === p}>
@@ -143,19 +142,19 @@ export default function Rapports() {
 
       <div className="kpi-rangee">
         <div className="kpi" style={{ background: 'var(--panneau-vert)' }}>
-          <div className="kpi-libelle">💰 Encaissé</div>
+          <div className="kpi-libelle">Encaissé</div>
           <div className="kpi-valeur">{chargement ? <span className="pulsation">…</span> : fcfa(indicateurs.encaisse)}</div>
           <div className="kpi-detail">{LIBELLE_PERIODE[periode]}</div>
         </div>
         {marchandage && marchandage.nb > 0 ? (
           <div className="kpi" style={{ background: 'var(--panneau-violet)' }}>
-            <div className="kpi-libelle">💎 Marge réelle</div>
+            <div className="kpi-libelle">Bénéfice</div>
             <div className="kpi-valeur">{fcfa(marchandage.marge)}</div>
-            <div className="kpi-detail">≈ {marchandage.taux_marge} % du prix</div>
+            <div className="kpi-detail">{marchandage.taux_marge} % de ce qui est vendu</div>
           </div>
         ) : (
           <div className="kpi" style={{ background: 'var(--panneau-violet)' }}>
-            <div className="kpi-libelle">📊 Crédits remboursés</div>
+            <div className="kpi-libelle">Crédits rendus</div>
             <div className="kpi-valeur">{chargement ? <span className="pulsation">…</span> : `${indicateurs.taux.toFixed(0)} %`}</div>
             <div className="kpi-detail">{fcfa(indicateurs.credits)} restent dus</div>
           </div>
@@ -163,29 +162,32 @@ export default function Rapports() {
       </div>
 
       <div className="grille-mesures">
-        <div className="mesure"><div className="mesure-libelle">⏳ En attente</div><div className="mesure-valeur" style={{ color: 'var(--orange)' }}>{fcfa(indicateurs.attente)}</div></div>
-        <div className="mesure"><div className="mesure-libelle">💳 Crédits en cours</div><div className="mesure-valeur" style={{ color: 'var(--rouge)' }}>{fcfa(indicateurs.credits)}</div></div>
-        <div className="mesure"><div className="mesure-libelle">📅 Aujourd'hui</div><div className="mesure-valeur" style={{ color: 'var(--vert)' }}>{fcfa(sommePeriode('jour'))}</div></div>
-        <div className="mesure"><div className="mesure-libelle">💰 Depuis le début</div><div className="mesure-valeur" style={{ color: 'var(--bleu)' }}>{fcfa(sommePeriode('tout'))}</div></div>
+        <div className="mesure"><div className="mesure-libelle">En attente</div><div className="mesure-valeur" style={{ color: 'var(--orange)' }}>{fcfa(indicateurs.attente)}</div></div>
+        <div className="mesure"><div className="mesure-libelle">Crédits en cours</div><div className="mesure-valeur" style={{ color: 'var(--rouge)' }}>{fcfa(indicateurs.credits)}</div></div>
+        <div className="mesure"><div className="mesure-libelle">Aujourd'hui</div><div className="mesure-valeur" style={{ color: 'var(--vert)' }}>{fcfa(sommePeriode('jour'))}</div></div>
+        <div className="mesure"><div className="mesure-libelle">Depuis le début</div><div className="mesure-valeur" style={{ color: 'var(--bleu)' }}>{fcfa(sommePeriode('tout'))}</div></div>
       </div>
 
-      <div className="carte"><div className="carte-titre">📊 Ventes par jour</div>
-        <Line data={{ labels: parJour.map((r) => r.date), datasets: [{ label: 'Montant', data: parJour.map((r) => Number(r.total_montant)), borderColor: '#7C3AED', backgroundColor: 'rgba(124,58,237,.15)', tension: 0.3, fill: true }] }} options={{ plugins: { legend: { display: false } } }} />
+      <div className="carte"><div className="carte-titre"><TrendingUp aria-hidden />Ventes par jour</div>
+        {parJour.length === 0 ? <div className="vide-sous-titre">Pas encore de ventes</div> : (
+          <Line data={{ labels: parJour.map((r) => `${String(r.date).slice(8, 10)}/${String(r.date).slice(5, 7)}`), datasets: [{ label: 'Montant', data: parJour.map((r) => Number(r.total_montant)), borderColor: '#7C3AED', backgroundColor: 'rgba(124,58,237,.15)', tension: 0.3, fill: true }] }}
+            options={{ plugins: { legend: { display: false } }, scales: { y: { ticks: { callback: (v) => Number(v).toLocaleString('fr-FR') } } } }}
+            aria-label={`Ventes par jour : ${parJour.map((r) => `${String(r.date).slice(8, 10)}/${String(r.date).slice(5, 7)} ${fcfa(Number(r.total_montant))}`).join(', ')}`} />
+        )}
       </div>
-      {/* Un histogramme dont on ne peut pas lire les étiquettes d'axe sur un
-          téléphone ne dit rien. Des barres horizontales portent le nom, le
-          pictogramme et la quantité sur la même ligne. */}
-      <div className="carte"><div className="carte-titre">🔥 Top produits</div>
+      {/* Des barres horizontales portent le nom, l'image et la quantité sur la même ligne. */}
+      <div className="carte"><div className="carte-titre"><Trophy aria-hidden />Ce qui se vend le plus</div>
         {meilleurs.length === 0 ? <div className="vide-sous-titre">Pas encore de ventes</div> : (
           <div className="liste-barres">
             {meilleurs.slice(0, 6).map((m, i) => {
               const max = Math.max(1, ...meilleurs.map((x) => Number(x.total_quantite)))
               return (
-                <div key={m.produit} className={`ligne-barre rang-${Math.min(i + 1, 3)}`}>
+                <div key={m.produit} className={`ligne-barre rang-${Math.min(i + 1, 4)}`}>
                   <div className="barre-entete">
-                    <span className="barre-icone" aria-hidden="true">{['🥇', '🥈', '🥉'][i] || iconeProduit(m.produit)}</span>
+                    <span className="barre-rang">{i + 1}</span>
+                    <span className="barre-icone" aria-hidden="true">{iconeProduit(m.produit)}</span>
                     <span className="barre-nom">{m.produit}</span>
-                    <span className="barre-valeur">{m.total_quantite}</span>
+                    <span className="barre-valeur">{m.total_quantite} vendus</span>
                   </div>
                   <div className="barre-piste"><div className="barre-remplissage" style={{ width: `${(Number(m.total_quantite) / max) * 100}%` }} /></div>
                 </div>
@@ -194,25 +196,25 @@ export default function Rapports() {
           </div>
         )}
       </div>
-      <div className="carte"><div className="carte-titre">💳 Paiements</div>
+      <div className="carte"><div className="carte-titre"><Wallet aria-hidden />Comment les clients paient</div>
         {paiements.length === 0 ? <div className="vide-sous-titre">Pas encore de ventes</div> : (
           <>
-            <div style={{ maxWidth: 260, margin: '0 auto' }}>
+            <div style={{ maxWidth: 220, margin: '0 auto' }}>
               <Doughnut data={{
                 labels: paiements.map((p) => libellePaiement(p.moyen_paiement)),
                 datasets: [{ data: paiements.map((p) => Number(p.total_montant)), backgroundColor: COULEURS_PAIEMENT, borderWidth: 0 }],
-              }} options={{ plugins: { legend: { display: false } }, cutout: '62%' }} />
+              }} options={{ plugins: { legend: { display: false } }, cutout: '62%' }}
+              aria-label={`Comment les clients paient : ${paiements.map((p) => `${libellePaiement(p.moyen_paiement)} ${fcfa(Number(p.total_montant))}`).join(', ')}`} />
             </div>
-            {/* Légende écrite : les parts d'un anneau se comparent mal à l'œil,
-                et la couleur seule ne dit pas laquelle est laquelle. */}
+            {/* Légende écrite : les parts d'un anneau se comparent mal à l'œil. */}
             <div className="liste-barres" style={{ marginTop: 14 }}>
               {(() => {
                 const somme = paiements.reduce((a, p) => a + Number(p.total_montant), 0) || 1
                 return paiements.map((p, i) => (
                   <div key={p.moyen_paiement} className="barre-entete">
-                    <span className="barre-icone" aria-hidden="true" style={{ width: 12, height: 12, borderRadius: 4, background: COULEURS_PAIEMENT[i % COULEURS_PAIEMENT.length] }} />
+                    <span className="barre-pastille" aria-hidden="true" style={{ background: COULEURS_PAIEMENT[i % COULEURS_PAIEMENT.length] }} />
                     <span className="barre-nom">{libellePaiement(p.moyen_paiement)}</span>
-                    <span className="barre-valeur">{Math.round((Number(p.total_montant) / somme) * 100)} %</span>
+                    <span className="barre-valeur">{fcfa(Number(p.total_montant))} · {Math.round((Number(p.total_montant) / somme) * 100)} %</span>
                   </div>
                 ))
               })()}
@@ -222,77 +224,89 @@ export default function Rapports() {
       </div>
 
       {marchandage && marchandage.nb > 0 && (
-        <div className="carte"><div className="carte-titre">💬 Marchandage & marge réelle</div>
+        <div className="carte"><div className="carte-titre"><HandCoins aria-hidden />Prix discutés</div>
           <div className="grille-mesures">
-            <div className="mesure"><div className="mesure-libelle">💰 Marge réelle</div><div className="mesure-valeur" style={{ color: 'var(--vert)' }}>{fcfa(marchandage.marge)}</div></div>
-            <div className="mesure"><div className="mesure-libelle">📊 Taux de marge</div><div className="mesure-valeur" style={{ color: 'var(--bleu)' }}>{marchandage.taux_marge} %</div></div>
-            <div className="mesure"><div className="mesure-libelle">🏷️ Remises consenties</div><div className="mesure-valeur" style={{ color: 'var(--accent)' }}>{fcfa(marchandage.remise_totale)}</div></div>
-            <div className="mesure"><div className="mesure-libelle">🧾 Ventes</div><div className="mesure-valeur">{marchandage.nb}</div></div>
+            <div className="mesure"><div className="mesure-libelle">Bénéfice</div><div className="mesure-valeur" style={{ color: 'var(--vert)' }}>{fcfa(marchandage.marge)}</div></div>
+            <div className="mesure"><div className="mesure-libelle">Part du prix</div><div className="mesure-valeur" style={{ color: 'var(--bleu)' }}>{marchandage.taux_marge} %</div></div>
+            <div className="mesure"><div className="mesure-libelle">Remises faites</div><div className="mesure-valeur" style={{ color: 'var(--accent)' }}>{fcfa(marchandage.remise_totale)}</div></div>
+            <div className="mesure"><div className="mesure-libelle">Ventes</div><div className="mesure-valeur">{marchandage.nb}</div></div>
           </div>
           {marchandage.par_vendeur?.length > 0 && (
-            <div style={{ overflowX: 'auto' }}>
-              <table className="tableau-historique" style={{ marginTop: 6 }}>
-                <thead><tr><th>Vendeur</th><th>Ventes</th><th>CA</th><th>Marge</th><th>Remise</th></tr></thead>
-                <tbody>
-                  {marchandage.par_vendeur.map((v: any, i: number) => (
-                    <tr key={i}><td>{v.vendeur}</td><td>{v.nb}</td><td>{fcfa(Number(v.ca))}</td><td style={{ color: 'var(--vert)', fontWeight: 700 }}>{fcfa(Number(v.marge))}</td><td style={{ color: 'var(--accent)' }}>{fcfa(Number(v.remise))}</td></tr>
-                  ))}
-                </tbody>
-              </table>
+            <div className="lignes-simples">
+              {marchandage.par_vendeur.map((v: any, i: number) => (
+                <div key={i} className="ligne-simple">
+                  <span className="ligne-simple-texte"><b>{v.vendeur}</b><small>{v.nb} vente{v.nb > 1 ? 's' : ''} · {fcfa(Number(v.ca))} · remise {fcfa(Number(v.remise))}</small></span>
+                  <span className="ligne-simple-valeur vert">{fcfa(Number(v.marge))}</span>
+                </div>
+              ))}
             </div>
           )}
         </div>
       )}
 
-      <div className="carte"><div className="carte-titre">💎 Marge par catégorie</div>
-        {marge.length === 0 ? <div className="vide-sous-titre">Pas encore de données</div>
-          : <Bar data={{ labels: marge.map((m) => m.categorie), datasets: [{ label: 'Marge', data: marge.map((m) => Number(m.marge)), backgroundColor: '#10B981' }, { label: 'CA', data: marge.map((m) => Number(m.ca)), backgroundColor: '#A78BFA' }] }} options={{ plugins: { legend: { display: true } } }} />}
+      <div className="carte"><div className="carte-titre"><Layers aria-hidden />Bénéfice par catégorie</div>
+        {marge.length === 0 ? <div className="vide-sous-titre">Pas encore de données</div> : (
+          <div className="liste-barres">
+            {marge.map((m) => {
+              const max = Math.max(1, ...marge.map((x) => Number(x.ca)))
+              return (
+                <div key={m.categorie} className="ligne-barre">
+                  <div className="barre-entete"><span className="barre-nom">{m.categorie}</span><span className="barre-valeur">{fcfa(Number(m.marge))} <small>sur {fcfa(Number(m.ca))}</small></span></div>
+                  {/* La barre claire est ce qui est vendu, la barre verte ce qui reste en poche. */}
+                  <div className="barre-piste double"><div className="barre-remplissage clair" style={{ width: `${(Number(m.ca) / max) * 100}%` }} /><div className="barre-remplissage vert" style={{ width: `${(Math.max(0, Number(m.marge)) / max) * 100}%` }} /></div>
+                </div>
+              )
+            })}
+          </div>
+        )}
       </div>
 
-      <div className="carte" style={{ overflowX: 'auto' }}><div className="carte-titre">🔄 Rotation des stocks</div>
-        <table className="tableau-historique">
-          <thead><tr><th>Produit</th><th>Vendus</th><th>Stock</th><th>Rotation</th></tr></thead>
-          <tbody>
-            {rotation.length === 0 && <tr><td colSpan={4} style={{ textAlign: 'center', color: 'var(--attenue)', padding: 14 }}>Aucune donnée</td></tr>}
+      <div className="carte"><div className="carte-titre"><Gauge aria-hidden />Vite vendu, lent à partir</div>
+        {rotation.length === 0 ? <div className="vide-sous-titre">Pas encore de données</div> : (
+          <div className="lignes-simples">
             {rotation.map((r, i) => {
               const vendus = Number(r.vendus), stock = Number(r.stock)
               const ratio = stock > 0 ? vendus / stock : vendus
-              const etiquette = ratio >= 1 ? { texte: 'Rapide', couleur: 'var(--vert)' } : ratio >= 0.3 ? { texte: 'Moyenne', couleur: 'var(--orange)' } : { texte: 'Lente', couleur: 'var(--rouge)' }
-              return <tr key={i}><td>{r.produit}</td><td>{vendus}</td><td>{stock}</td><td style={{ color: etiquette.couleur, fontWeight: 700 }}>{etiquette.texte}</td></tr>
+              const vitesse = ratio >= 1 ? { texte: 'Part vite', classe: 'vert' } : ratio >= 0.3 ? { texte: 'Moyen', classe: 'ambre' } : { texte: 'Lent', classe: 'rouge' }
+              return (
+                <div key={i} className="ligne-simple">
+                  <span className="barre-icone" aria-hidden="true">{iconeProduit(r.produit)}</span>
+                  <span className="ligne-simple-texte"><b>{r.produit}</b><small>{vendus} vendus · {stock} en stock</small></span>
+                  <span className={`ligne-simple-valeur ${vitesse.classe}`}>{vitesse.texte}</span>
+                </div>
+              )
             })}
-          </tbody>
-        </table>
+          </div>
+        )}
       </div>
 
-      <div className="carte" style={{ overflowX: 'auto' }}><div className="carte-titre">🧾 Historique des ventes ({historique.length}{dernierePage > 1 ? ` / ${dernierePage * 15}~` : ''})</div>
-        <table className="tableau-historique">
-          <thead><tr><th>Date</th><th>Produit</th><th>Qté</th><th>Montant</th><th>Paiement</th></tr></thead>
-          <tbody>
-            {historique.map((v) => (
-              <tr key={v.id}>
-                <td>{(v.cree_le || '').slice(0, 10)}</td>
-                <td>{v.nom_produit || '—'}</td>
-                <td>{v.quantite}</td>
-                <td>{fcfa(Number(v.total))}</td>
-                <td>{v.paye ? v.moyen_paiement : <span style={{ color: 'var(--rouge)' }}>crédit</span>}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-        <div ref={sentinelle} style={{ textAlign: 'center', padding: 10, color: 'var(--attenue)', fontSize: 12.5 }}>
-          {chargementHistorique ? '⟳ Chargement…' : pageHistorique < dernierePage ? <button className="pastille-douce" onClick={chargerSuite}>Charger plus</button> : 'Fin de l’historique'}
+      <div className="carte"><div className="carte-titre"><ReceiptText aria-hidden />Dernières ventes</div>
+        <div className="lignes-simples">
+          {historique.map((v) => (
+            <div key={v.id} className="ligne-simple">
+              <span className="barre-icone" aria-hidden="true">{iconeProduit(v.nom_produit)}</span>
+              <span className="ligne-simple-texte"><b>{v.nom_produit || '—'}</b><small>{dateFr((v.cree_le || '').slice(0, 10))} · {v.paye ? libellePaiement(v.moyen_paiement) : 'Crédit'}</small></span>
+              <span className={`ligne-simple-valeur ${v.paye ? '' : 'rouge'}`}>{fcfa(Number(v.total))}</span>
+            </div>
+          ))}
+        </div>
+        <div ref={sentinelle} className="liste-suite">
+          {chargementHistorique ? 'Chargement…' : pageHistorique < dernierePage ? <button className="bouton-secondaire" onClick={chargerSuite}>Voir plus</button> : historique.length > 0 && 'Toutes les ventes sont là'}
         </div>
       </div>
 
-      <div className="carte"><div className="carte-titre">🏆 Meilleurs clients</div>
-        {clients.length === 0 ? <div className="vide-sous-titre">Aucun client avec achats</div>
-          : clients.map((c, i) => (
-            <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '8px 0', borderBottom: '1px solid var(--trait-doux)' }}>
-              <span className="police-titre" style={{ fontWeight: 800, color: 'var(--marque)', width: 22 }}>{i + 1}</span>
-              <div style={{ flex: 1 }}><div className="police-titre" style={{ fontWeight: 700, fontSize: 14 }}>{c.client}</div><div style={{ fontSize: 11.5, color: 'var(--attenue)' }}>{c.nb_achats} achat(s)</div></div>
-              <span className="police-titre" style={{ fontWeight: 800, color: 'var(--vert)' }}>{fcfa(Number(c.total))}</span>
-            </div>
-          ))}
+      <div className="carte"><div className="carte-titre"><Users aria-hidden />Meilleurs clients</div>
+        {clients.length === 0 ? <div className="vide-sous-titre">Aucun client avec des achats</div> : (
+          <div className="lignes-simples">
+            {clients.map((c, i) => (
+              <div key={i} className="ligne-simple">
+                <span className="barre-rang">{i + 1}</span>
+                <span className="ligne-simple-texte"><b>{c.client}</b><small>{c.nb_achats} achat{c.nb_achats > 1 ? 's' : ''}</small></span>
+                <span className="ligne-simple-valeur vert">{fcfa(Number(c.total))}</span>
+              </div>
+            ))}
+          </div>
+        )}
       </div>
     </>
   )

@@ -26,7 +26,7 @@ export async function basculerVerificationDeuxEtapes(actuel: boolean): Promise<b
       if (!code?.trim()) { bulle('Activation annulée : la 2FA reste désactivée', 'info'); return false }
       await confirmerDoubleFacteur(code.trim())
     }
-    memoriser(true); bulle('2FA activée 🔐', 'succes')
+    memoriser(true); bulle('Code par e-mail activé', 'succes')
     return true
   } catch (e: any) {
     // Message long (il dit quoi faire) : laissé à l'écran le temps de le lire.

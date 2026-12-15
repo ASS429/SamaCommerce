@@ -254,6 +254,12 @@ export const Produits = {
   creer: (p: Partial<Produit>) => api.post<Produit>('/produits', p).then((r) => r.data),
   modifier: (id: number, p: Partial<Produit>) => api.patch<Produit>(`/produits/${id}`, p).then((r) => r.data),
   supprimer: (id: number) => api.delete(`/produits/${id}`),
+  /** Ajoute (ou retire) au stock. Repli sur l'ancienne écriture du total le temps que l'API se mette à jour. */
+  ajuster: (id: number, ecart: number) => api.post<Produit>(`/produits/${id}/ajuster`, { ecart }).then((r) => r.data).catch(async (e) => {
+    if (e?.response?.status !== 404) throw e
+    const actuel = await api.get<Produit>(`/produits/${id}`).then((r) => r.data)
+    return api.patch<Produit>(`/produits/${id}`, { stock: Math.max(0, actuel.stock + ecart) }).then((r) => r.data)
+  }),
   corbeille: () => api.get<Produit[]>('/produits/corbeille').then((r) => r.data), // T4
   restaurer: (id: number) => api.post<Produit>(`/produits/${id}/restaurer`).then((r) => r.data), // T4
 }
@@ -664,6 +670,11 @@ export const quantiteFr = (n: number, decimales = 2) => n.toLocaleString('fr-FR'
  * le jour, et on ne convertit PAS en heure locale : une échéance est une date
  * civile, pas un instant (sinon minuit UTC recule d'un jour à l'ouest).
  */
+/** Date du jour au format AAAA-MM-JJ, à l'heure du téléphone. */
+export const aujourdhuiIso = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` }
+/** « lun », « mar »… pour l'étiquette d'une barre de la semaine. */
+export const jourCourt = (iso: string) => new Date(`${iso.slice(0, 10)}T12:00:00`).toLocaleDateString('fr-FR', { weekday: 'short' }).replace('.', '')
+
 export function dateFr(valeur?: string | null): string {
   if (!valeur) return '—'
   const jour = String(valeur).slice(0, 10)

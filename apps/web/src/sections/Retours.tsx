@@ -1,18 +1,21 @@
 import IconeSection from '../composants/IconeSection'
-import { useEffect, useState } from 'react'
-import { Retours as ApiRetours, fcfa, type Vente } from '../outils/api'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { Plus, StickyNote, Ticket, X } from 'lucide-react'
+import EtatVide from '../composants/EtatVide'
+import { fermerSeulementParRetour } from '../outils/fenetres'
+import { Retours as ApiRetours, dateFr, fcfa, type Vente } from '../outils/api'
 import { bulle } from '../outils/bulles'
 import { ListeSquelette } from '../composants/Squelette'
-import { iconeProduit, fondProduit } from '../outils/iconeProduit'
+import { iconeProduit } from '../outils/iconeProduit'
 import ErreurChargement from '../composants/ErreurChargement'
 import { useErreurChargement } from '../outils/erreursChargement'
 
-/* Moyen de remboursement : quatre images plutôt qu'une liste déroulante. */
-const REMBOURSEMENTS: { valeur: string; icone: string; libelle: string }[] = [
-  { valeur: 'avoir', icone: '🎟️', libelle: 'Avoir' },
-  { valeur: 'especes', icone: '💵', libelle: 'Espèces' },
-  { valeur: 'wave', icone: '📲', libelle: 'Wave' },
-  { valeur: 'orange', icone: '📞', libelle: 'Orange' },
+/* Comment le client est remboursé : quatre images plutôt qu'une liste déroulante. */
+const REMBOURSEMENTS: { valeur: string; image: ReactNode; libelle: string }[] = [
+  { valeur: 'avoir', image: <Ticket aria-hidden />, libelle: 'Bon d’achat' },
+  { valeur: 'especes', image: <IconeSection ecran="caisse" taille={40} />, libelle: 'Espèces' },
+  { valeur: 'wave', image: <img src="/paiement/wave.png" alt="" width={38} height={38} />, libelle: 'Wave' },
+  { valeur: 'orange', image: <img src="/paiement/orange-money.png" alt="" width={38} height={38} />, libelle: 'Orange' },
 ]
 
 export default function Retours() {
@@ -31,48 +34,39 @@ export default function Retours() {
 
   return (
     <>
-      <div className="page-entete"><h2><IconeSection ecran="retours" taille={34} />Retours</h2><button className="bouton-principal" data-guide="retours-nouveau" onClick={() => definirFenetreOuverte(true)}>+ Nouveau retour</button></div>
-
-      {/* Les compteurs restent visibles pendant le chargement : un cadre vide
-          donne l'impression que l'application a planté. */}
-      <div className="bande-compteurs">
-        <div className="compteur compteur-violet"><b>{chiffres ? chiffres.nb_retours : '—'}</b><span>↩️ retours</span></div>
-        <div className="compteur compteur-rouge"><b>{chiffres ? fcfa(chiffres.total_rembourse) : '—'}</b><span>💰 remboursé</span></div>
-        <div className="compteur compteur-bleu"><b>{chiffres ? fcfa(chiffres.rembourse_jour) : '—'}</b><span>📅 aujourd'hui{chiffres ? ` (${chiffres.retours_jour})` : ''}</span></div>
+      <div className="page-entete">
+        <h2><IconeSection ecran="retours" taille={34} />Retours</h2>
+        <div className="page-actions"><button className="bouton-principal" data-guide="retours-nouveau" onClick={() => definirFenetreOuverte(true)}><Plus aria-hidden />Noter un retour</button></div>
       </div>
 
-      <div className="section-libelle">📜 Historique des retours</div>
+      <div className="grille-mesures trois">
+        <div className="mesure"><div className="mesure-libelle">Retours</div><div className="mesure-valeur">{chiffres ? chiffres.nb_retours : '…'}</div></div>
+        <div className="mesure"><div className="mesure-libelle">Rendu en tout</div><div className="mesure-valeur" style={{ color: 'var(--rouge)' }}>{chiffres ? fcfa(chiffres.total_rembourse) : '…'}</div></div>
+        <div className="mesure"><div className="mesure-libelle">Aujourd'hui</div><div className="mesure-valeur">{chiffres ? fcfa(chiffres.rembourse_jour) : '…'}</div></div>
+      </div>
 
       {chargement && <ListeSquelette nombre={3} />}
       {!chargement && erreur && <ErreurChargement erreur={erreur} surReessai={charger} />}
-      {!chargement && !erreur && liste.length === 0 && (
-        <div className="etat-vide">
-          <div className="vide-icone">↩️</div>
-          <div className="vide-texte">Aucun retour</div>
-          <div className="vide-sous-titre">Tant mieux : vos clients gardent ce qu'ils achètent 🎉</div>
-        </div>
-      )}
+      {!chargement && !erreur && liste.length === 0 && <EtatVide ecran="retours" titre="Aucun retour" aide="Tant mieux : vos clients gardent ce qu'ils achètent." />}
 
-      {!chargement && liste.map((r) => (
-        <div key={r.id} className="carte fiche">
-          <div className="fiche-entete">
-            <span className="produit-icone" style={{ width: 44, height: 44, fontSize: 22, borderRadius: 14, background: fondProduit(r.nom_produit) }} aria-hidden="true">
-              {iconeProduit(r.nom_produit)}
-            </span>
-            <div className="fiche-identite">
-              <div className="fiche-nom">{r.nom_produit}</div>
-              <div className="fiche-sous-titre">📅 {(r.cree_le || '').slice(0, 10)} · ↩️ × {r.quantite}</div>
-              {r.motif && <div className="fiche-sous-titre">📝 {r.motif}</div>}
+      <div className="articles">
+        {!chargement && liste.map((r) => {
+          const moyen = REMBOURSEMENTS.find((m) => m.valeur === r.moyen_remboursement)
+          return (
+            <div key={r.id} className="credit-fiche retour-fiche">
+              <div className="credit-haut">
+                <span className="barre-icone grand" aria-hidden="true">{iconeProduit(r.nom_produit)}</span>
+                <div className="credit-identite">
+                  <b>{r.nom_produit}</b>
+                  <span>{r.quantite} rendu{r.quantite > 1 ? 's' : ''} · le {dateFr((r.cree_le || '').slice(0, 10))}</span>
+                  {r.motif && <span className="credit-date"><StickyNote aria-hidden />{r.motif}</span>}
+                </div>
+                <div className="credit-montant">−{fcfa(Number(r.montant_rembourse))}<span className="commande-statut attente">{moyen?.libelle || r.moyen_remboursement || 'Bon d’achat'}</span></div>
+              </div>
             </div>
-            <div style={{ textAlign: 'right' }}>
-              <div className="produit-prix-principal" style={{ color: 'var(--rouge)' }}>−{fcfa(Number(r.montant_rembourse))}</div>
-              <span className="produit-stock-pilule pilule-bas">
-                {(REMBOURSEMENTS.find((m) => m.valeur === r.moyen_remboursement)?.icone) || '💰'} {(REMBOURSEMENTS.find((m) => m.valeur === r.moyen_remboursement)?.libelle) || r.moyen_remboursement || 'Avoir'}
-              </span>
-            </div>
-          </div>
-        </div>
-      ))}
+          )
+        })}
+      </div>
 
       {fenetreOuverte && <FenetreRetour surFermeture={() => definirFenetreOuverte(false)} surEnregistrement={() => { definirFenetreOuverte(false); charger() }} />}
     </>
@@ -89,46 +83,42 @@ function FenetreRetour({ surFermeture, surEnregistrement }: { surFermeture: () =
   const [motif, definirMotif] = useState('')
   const [moyen, definirMoyen] = useState('avoir')
   const [envoi, definirEnvoi] = useState(false)
+  const envoiEnCours = useRef(false)
 
   const enregistrer = async () => {
-    if (!venteId) return alert('Choisir une vente')
-    definirEnvoi(true)
+    if (!venteId) return bulle('Choisissez la vente rendue', 'erreur')
+    if (envoiEnCours.current) return // deux touchers rembourseraient deux fois
+    envoiEnCours.current = true; definirEnvoi(true)
     try { const d = await ApiRetours.creer(Number(venteId), Number(quantite) || 1, motif || undefined, moyen); bulle(d.message, 'succes'); surEnregistrement() }
-    catch (e: any) { alert(e?.response?.data?.erreur || 'Erreur') } finally { definirEnvoi(false) }
+    catch (e: any) { bulle(e?.response?.data?.erreur || (e?.response ? 'Le retour n’a pas pu être noté' : 'Pas de réseau : le retour n’est PAS noté'), 'erreur') } finally { envoiEnCours.current = false; definirEnvoi(false) }
   }
 
   const vente = ventes?.find((v) => String(v.id) === venteId)
 
   return (
-    <div className="fenetre-calque" onClick={surFermeture}>
-      <div className="fenetre-boite" onClick={(e) => e.stopPropagation()}>
-        <div className="fenetre-titre">↩️ Nouveau retour</div>
-        <div className="groupe-champ"><label>🛒 Vente concernée</label>
-          <select value={venteId} onChange={(e) => definirVenteId(e.target.value)} disabled={!ventes}>
+    <div className="fenetre-calque" onClick={fermerSeulementParRetour(surFermeture)}>
+      <div className="fenetre-boite" role="dialog" aria-modal="true" aria-labelledby="titre-retour" onClick={(e) => e.stopPropagation()}>
+        <div className="feuille-tete"><IconeSection ecran="retours" taille={38} /><span id="titre-retour">Un client rend un produit</span><button type="button" aria-label="Fermer" onClick={surFermeture}><X aria-hidden /></button></div>
+        <div className="groupe-champ"><label htmlFor="retour-vente">Quelle vente ?</label>
+          <select id="retour-vente" value={venteId} onChange={(e) => definirVenteId(e.target.value)} disabled={!ventes}>
             <option value="">{!ventes ? 'Chargement des ventes…' : ventes.length ? 'Choisir une vente' : 'Aucune vente à rendre'}</option>
-            {(ventes ?? []).map((v) => <option key={v.id} value={v.id}>{iconeProduit(v.nom_produit)} {v.nom_produit} × {v.quantite} · {fcfa(Number(v.total))} · {(v.cree_le || '').slice(0, 10)}</option>)}
+            {(ventes ?? []).map((v) => <option key={v.id} value={v.id}>{iconeProduit(v.nom_produit)} {v.nom_produit} · {fcfa(Number(v.total))} · {dateFr((v.cree_le || '').slice(0, 10))}</option>)}
           </select>
         </div>
-        {vente && (
-          <div className="ligne-article">
-            <span className="produit-icone" style={{ width: 34, height: 34, fontSize: 18, borderRadius: 11, background: fondProduit(vente.nom_produit) }} aria-hidden="true">{iconeProduit(vente.nom_produit)}</span>
-            <div style={{ flex: 1, minWidth: 0 }}>
-              <div className="police-titre" style={{ fontWeight: 700, fontSize: 13.5 }}>{vente.nom_produit}</div>
-              <div style={{ fontSize: 12, color: 'var(--attenue)' }}>vendu {fcfa(Number(vente.total))}</div>
-            </div>
-          </div>
-        )}
-        <div className="groupe-champ"><label>🔢 Quantité retournée</label><input type="number" min={1} value={quantite} onChange={(e) => definirQuantite(e.target.value)} /></div>
-        <div className="groupe-champ"><label>📝 Motif</label><input value={motif} onChange={(e) => definirMotif(e.target.value)} placeholder="Défectueux, erreur..." /></div>
-        <div className="groupe-champ"><label>💰 Remboursement</label></div>
+        {vente && <p className="carte-aide">{iconeProduit(vente.nom_produit)} {vente.nom_produit}, vendu {fcfa(Number(vente.total))}</p>}
+        <div className="champs-duo">
+          <div className="groupe-champ"><label htmlFor="retour-quantite">Combien rendus</label><input id="retour-quantite" type="number" inputMode="numeric" min={1} max={vente?.quantite} value={quantite} onChange={(e) => definirQuantite(e.target.value)} /></div>
+          <div className="groupe-champ"><label htmlFor="retour-motif">Pourquoi</label><input id="retour-motif" value={motif} onChange={(e) => definirMotif(e.target.value)} placeholder="Abîmé, erreur…" /></div>
+        </div>
+        <div className="groupe-champ"><label>Comment vous le remboursez</label></div>
         <div className="choix-rangee">
           {REMBOURSEMENTS.map((m) => (
             <button key={m.valeur} type="button" className={`choix-option ${moyen === m.valeur ? 'choisi' : ''}`} onClick={() => definirMoyen(m.valeur)} aria-pressed={moyen === m.valeur}>
-              <span className="choix-icone">{m.icone}</span><span>{m.libelle}</span>
+              <span className="choix-icone">{m.image}</span><span>{m.libelle}</span>
             </button>
           ))}
         </div>
-        <div className="fenetre-actions"><button className="bouton-annuler" onClick={surFermeture}>Annuler</button><button className="bouton-valider" onClick={enregistrer} disabled={envoi}>Valider le retour</button></div>
+        <div className="fenetre-actions"><button className="bouton-annuler" onClick={surFermeture}>Annuler</button><button className="bouton-valider" onClick={enregistrer} disabled={envoi}>{envoi ? 'Un instant…' : 'Noter le retour'}</button></div>
       </div>
     </div>
   )

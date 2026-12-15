@@ -29,6 +29,12 @@ type OptionsBulle = {
   action?: { libelle: string; surClic: () => void }
 }
 
+const ICONES_BULLE: Record<string, string> = {
+  succes: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m8.5 12.5 2.5 2.5 4.5-5"/></svg>',
+  erreur: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/></svg>',
+  info: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>',
+}
+
 export function bulle(message: string, type: TypeBulle = 'succes', options: OptionsBulle = {}) {
   const duree = options.duree ?? (type === 'erreur' ? 3800 : 2600)
   const element = document.createElement('div')
@@ -37,7 +43,7 @@ export function bulle(message: string, type: TypeBulle = 'succes', options: Opti
   // Icône (statique — sûr).
   const icone = document.createElement('span')
   icone.className = 'bulle-icone'
-  icone.textContent = type === 'succes' ? '✅' : type === 'erreur' ? '⛔' : 'ℹ️'
+  icone.innerHTML = ICONES_BULLE[type]
   icone.setAttribute('aria-hidden', 'true')
 
   // Message (données utilisateur — TOUJOURS via textContent).

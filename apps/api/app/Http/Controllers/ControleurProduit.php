@@ -67,6 +67,24 @@ class ControleurProduit extends Controleur
         return new RessourceProduit($produit->load('conditionnements'));
     }
 
+    /**
+     * Ajoute ou retire du stock (« + » et « − » de l'écran Stock). On envoie un
+     * ÉCART, pas un total : envoyer le total effaçait une vente faite au même
+     * moment sur un autre téléphone. Le stock ne descend jamais sous zéro.
+     */
+    public function ajuster(Request $requete, int $id)
+    {
+        $ecart = (int) $requete->validate(['ecart' => ['required', 'integer', 'between:-10000000,10000000']])['ecart'];
+        $produit = \Illuminate\Support\Facades\DB::transaction(function () use ($requete, $id, $ecart) {
+            $produit = $requete->user()->produits()->lockForUpdate()->findOrFail($id);
+            $produit->update(['stock' => max(0, $produit->stock + $ecart)]);
+
+            return $produit;
+        });
+
+        return new RessourceProduit($produit->load('conditionnements'));
+    }
+
     public function supprimer(Request $requete, int $id)
     {
         $produit = $requete->user()->produits()->findOrFail($id);

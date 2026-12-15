@@ -1,6 +1,8 @@
 import IconeSection from '../composants/IconeSection'
 import { useEffect, useMemo, useRef, useState, lazy, Suspense } from 'react'
-import { ChevronRight, Minus, PackagePlus, Plus, ReceiptText, ScanBarcode, Search, Trash2, X } from 'lucide-react'
+import { ChevronRight, CircleCheck, Minus, PackagePlus, Plus, ReceiptText, Trash2, TriangleAlert, UserPlus, UserRound, X } from 'lucide-react'
+import ChampRecherche from '../composants/ChampRecherche'
+import { fermerSeulementParRetour } from '../outils/fenetres'
 import { Clients, Produits, Ventes, Ia, identiteBoutique, fcfa, quantiteFr, lireUtilisateur, infosAffichage, type Categorie, type ClientPourVente, type ScoreCredit, type Produit } from '../outils/api'
 import { impressionAutoActive } from '../outils/modules'
 import AnneauScore from '../composants/AnneauScore'
@@ -26,6 +28,7 @@ import {
 } from '../outils/panier'
 import ErreurChargement from '../composants/ErreurChargement'
 import VenteFaite, { type VenteTerminee } from '../composants/VenteFaite'
+import BarreOutils from '../composants/BarreOutils'
 import '../vente.css'
 import { decrireErreur } from '../outils/erreursChargement'
 import { useProduits, useCategories, useRafraichirCatalogue, LISTE_VIDE } from '../outils/requetes'
@@ -56,7 +59,6 @@ export default function Vente({ bureau = false }: { bureau?: boolean }) {
   const [dernierMoyen, definirDernierMoyen] = useState<string | null>(null)
   const [faite, definirFaite] = useState<VenteTerminee | null>(null)
   const [panierOuvert, definirPanierOuvert] = useState(false)
-  const [rechercheOuverte, definirRechercheOuverte] = useState(false)
   /** Moyen de paiement en cours d'envoi : tant qu'il est là, rien d'autre ne part. */
   const [envoi, definirEnvoi] = useState<string | null>(null)
   const envoiEnCours = useRef(false)
@@ -90,7 +92,7 @@ export default function Vente({ bureau = false }: { bureau?: boolean }) {
   const surLecture = (code: string) => {
     definirScan(false)
     const trouve = produits.find((p) => (p.code_barres || '') === code)
-    if (trouve) { ajouterAuPanier(trouve); bulle(`${trouve.nom} ajouté 🛒`, 'succes') }
+    if (trouve) { ajouterAuPanier(trouve); bulle(`${trouve.nom} ajouté`, 'succes') }
     else { definirRecherche(code); bulle('Code inconnu — produit non trouvé', 'erreur') }
   }
 
@@ -256,25 +258,8 @@ export default function Vente({ bureau = false }: { bureau?: boolean }) {
         <div className="vente-col-principale">
           {/* Une seule ligne, toujours visible : les rayons en images, puis
               chercher et scanner du côté du pouce. */}
-          <div className="vente-outils">
-            {rechercheOuverte ? (
-              <div className="vente-recherche">
-                <Search aria-hidden />
-                <input value={recherche} onChange={(e) => definirRecherche(e.target.value)} placeholder="Nom du produit" aria-label="Chercher un produit" enterKeyHint="search" autoFocus />
-                <button type="button" aria-label="Fermer la recherche" onClick={() => { definirRecherche(''); definirRechercheOuverte(false) }}><X aria-hidden /></button>
-              </div>
-            ) : (
-              <>
-                <div className="vente-rayons">
-                  <button type="button" className={`puce ${categorieActive === 'tous' ? 'actif' : ''}`} aria-pressed={categorieActive === 'tous'} onClick={() => definirCategorieActive('tous')}>Tous</button>
-                  {categories.map((c) => <button key={c.id} type="button" className={`puce ${categorieActive === c.id ? 'actif' : ''}`} aria-pressed={categorieActive === c.id} onClick={() => definirCategorieActive(c.id)}><span aria-hidden="true">{c.emoji}</span> {c.nom}</button>)}
-                </div>
-                <button type="button" className="vente-outil" aria-label="Chercher un produit" onClick={() => { definirFaite(null); definirRechercheOuverte(true) }}><Search aria-hidden /></button>
-              </>
-            )}
-            {/* Scanner : ajoute directement l'article au panier. */}
-            <button type="button" className="vente-outil" aria-label="Scanner un code-barres" onClick={() => definirScan(true)}><ScanBarcode aria-hidden /></button>
-          </div>
+          <BarreOutils categories={categories} active={categorieActive} surCategorie={definirCategorieActive} recherche={recherche} surRecherche={definirRecherche}
+            surScan={() => definirScan(true)} surOuvrirRecherche={() => definirFaite(null)} />
           {erreur && aDesDonnees && <ErreurChargement erreur={erreur} surReessai={recharger} compacte />}
           {chargement
             ? <GrilleSquelette nombre={6} />
@@ -471,10 +456,10 @@ function LigneDuPanier({ ligne, negociable, estEmploye, surModification, surRetr
           <div className={`marge-jauge marge-${niveau}`}>
             <div className="marge-piste"><div className="marge-remplissage" style={{ width: `${Math.max(4, Math.min(100, ratio * 100))}%` }} /></div>
             <div className="marge-infos">
-              <span>marge {fcfa(marge)}</span>
+              <span>{marge >= 0 ? `vous gagnez ${fcfa(marge)}` : `vous perdez ${fcfa(-marge)}`}</span>
               {sousLePlancher
-                ? <span className="marge-alerte">⚠ sous plancher{estEmploye ? ' — refus à l’encaisse' : ''}</span>
-                : aPerte ? <span className="marge-alerte">⚠ vente à perte</span> : null}
+                ? <span className="marge-alerte"><TriangleAlert aria-hidden />prix trop bas{estEmploye ? ' : vente refusée' : ''}</span>
+                : aPerte ? <span className="marge-alerte"><TriangleAlert aria-hidden />à perte</span> : null}
             </div>
           </div>
         )
@@ -525,17 +510,16 @@ function ChoixClient({ clients, actuel, surFermeture, surChoix }: {
   const trouves = clients.filter((c) => c.nom.toLowerCase().includes(recherche.toLowerCase()) || (c.telephone || '').includes(recherche))
 
   return (
-    <div className="fenetre-calque" onClick={surFermeture}>
-      <div className="fenetre-boite" onClick={(e) => e.stopPropagation()}>
-        <div className="fenetre-titre fenetre-titre-image"><IconeSection ecran="clients" taille={36} />Client de la vente</div>
+    // Un nom en cours de saisie ne se perd pas sur un toucher à côté.
+    <div className="fenetre-calque" onClick={nouveau ? fermerSeulementParRetour(surFermeture) : surFermeture}>
+      <div className="fenetre-boite" role="dialog" aria-modal="true" aria-labelledby="titre-client-vente" onClick={(e) => e.stopPropagation()}>
+        <div className="feuille-tete"><IconeSection ecran="clients" taille={38} /><span id="titre-client-vente">{nouveau ? 'Nouveau client' : 'Qui achète ?'}</span><button type="button" aria-label="Fermer" onClick={surFermeture}><X aria-hidden /></button></div>
 
         {nouveau ? (
           <>
-            <div className="groupe-champ"><label>Nom du client</label><input value={nom} onChange={(e) => definirNom(e.target.value)} placeholder="Ex. Awa Ndiaye" autoFocus /></div>
-            <div className="groupe-champ"><label>Téléphone</label><input type="tel" inputMode="tel" value={telephone} onChange={(e) => definirTelephone(e.target.value)} placeholder="77 123 45 67" /></div>
-            <p style={{ fontSize: 12, color: 'var(--attenue)', marginTop: -4 }}>
-              Une fiche client sera créée automatiquement si la vente se fait à crédit.
-            </p>
+            <div className="groupe-champ"><label htmlFor="client-vente-nom">Son nom</label><input id="client-vente-nom" value={nom} onChange={(e) => definirNom(e.target.value)} placeholder="Awa Ndiaye" autoCapitalize="words" autoFocus /></div>
+            <div className="groupe-champ"><label htmlFor="client-vente-tel">Son numéro</label><input id="client-vente-tel" type="tel" inputMode="tel" value={telephone} onChange={(e) => definirTelephone(e.target.value)} placeholder="77 123 45 67" /></div>
+            <p className="carte-aide">Sa fiche sera créée seulement si la vente se fait à crédit.</p>
             <div className="fenetre-actions">
               <button className="bouton-annuler" onClick={() => definirNouveau(false)}>Retour</button>
               <button className="bouton-valider" disabled={!nom.trim()} onClick={() => surChoix({ id: null, nom: nom.trim(), telephone: telephone || null })}>Choisir</button>
@@ -543,28 +527,28 @@ function ChoixClient({ clients, actuel, surFermeture, surChoix }: {
           </>
         ) : (
           <>
-            <input className="barre-recherche" placeholder="Chercher un client" value={recherche} onChange={(e) => definirRecherche(e.target.value)} />
+            {clients.length > 4 && <ChampRecherche valeur={recherche} surValeur={definirRecherche} placeholder="Chercher un nom ou un numéro" />}
 
             <button className="volet-element" onClick={() => surChoix(null)}>
-              <span className="volet-icone" style={{ background: '#F3F4F6' }}>🙋</span>
-              <div><h3>Client de passage</h3><p>Vente sans fiche client</p></div>
-              {!actuel && <span className="volet-chevron">✅</span>}
+              <span className="volet-icone" style={{ background: 'var(--fond)', color: 'var(--attenue)' }}><UserRound size={22} aria-hidden /></span>
+              <div><h3>Client de passage</h3><p>Sans fiche</p></div>
+              {!actuel && <CircleCheck className="volet-chevron coche-verte" size={24} aria-label="choisi" />}
             </button>
 
             <button className="volet-element" onClick={() => definirNouveau(true)}>
-              <span className="volet-icone" style={{ background: '#EDE9FE' }}>➕</span>
-              <div><h3>Nouveau client</h3><p>Saisir un nom et un téléphone</p></div>
-              <span className="volet-chevron">›</span>
+              <span className="volet-icone" style={{ background: 'var(--marque-teinte)', color: 'var(--marque-fonce)' }}><UserPlus size={22} aria-hidden /></span>
+              <div><h3>Nouveau client</h3><p>Son nom et son numéro</p></div>
+              <ChevronRight className="volet-chevron" size={20} aria-hidden />
             </button>
 
-            <div className="section-libelle" style={{ marginTop: 12 }}>Mes clients ({trouves.length})</div>
-            <div style={{ maxHeight: 260, overflowY: 'auto' }}>
-              {trouves.length === 0 && <div className="vide-sous-titre" style={{ padding: '10px 4px' }}>Aucun client enregistré</div>}
+            {clients.length > 0 && <div className="section-libelle" style={{ marginTop: 12 }}>Mes clients ({trouves.length})</div>}
+            <div className="volet-liste">
+              {clients.length > 0 && trouves.length === 0 && <p className="liste-vide">Personne à ce nom.</p>}
               {trouves.map((c) => (
                 <button key={c.id} className="volet-element" onClick={() => surChoix({ id: c.id, nom: c.nom, telephone: c.telephone })}>
-                  <Avatar nom={c.nom} taille={40} rayon={13} />
-                  <div><h3>{c.nom}</h3><p>{c.telephone || 'sans téléphone'}</p></div>
-                  {actuel?.id === c.id && <span className="volet-chevron">✅</span>}
+                  <Avatar nom={c.nom} taille={42} rayon={13} />
+                  <div><h3>{c.nom}</h3><p>{c.telephone || 'sans numéro'}</p></div>
+                  {actuel?.id === c.id && <CircleCheck className="volet-chevron coche-verte" size={24} aria-label="choisi" />}
                 </button>
               ))}
             </div>
@@ -615,28 +599,28 @@ function FenetreCredit({ total, client, clients, envoi, surChoixClient, surFerme
   const connu = client?.id != null && clients.some((c) => c.id === client.id)
 
   return (
-    <div className="fenetre-calque" onClick={surFermeture}>
-      <div className="fenetre-boite" onClick={(e) => e.stopPropagation()}>
-        <div className="fenetre-titre fenetre-titre-image"><IconeSection ecran="credits" taille={36} />Vente à crédit</div>
+    <div className="fenetre-calque" onClick={fermerSeulementParRetour(() => { if (!envoi) surFermeture() })}>
+      <div className="fenetre-boite" role="dialog" aria-modal="true" aria-labelledby="titre-vente-credit" onClick={(e) => e.stopPropagation()}>
+        <div className="feuille-tete"><IconeSection ecran="credits" taille={38} /><span id="titre-vente-credit">Vente à crédit</span><button type="button" aria-label="Fermer" onClick={surFermeture} disabled={envoi}><X aria-hidden /></button></div>
 
         <div className="paiement-montant">
           <span className="paiement-montant-libelle">Montant à crédit</span>
           <span className="paiement-montant-valeur">{fcfa(total)}</span>
         </div>
 
-        <PuceClient client={client} titre="Choisir le client" alerte aide={client ? (connu ? 'Client enregistré' : 'Nouveau client : fiche créée à la validation') : 'Obligatoire pour un crédit'} surClic={surChoixClient} />
+        <PuceClient client={client} titre="Qui prend à crédit ?" alerte aide={client ? (connu ? 'Déjà dans vos clients' : 'Nouveau : sa fiche sera créée') : 'Il faut un nom pour un crédit'} surClic={surChoixClient} />
 
         {score && (
           <div className="score-carte" style={{ background: RISQUE[score.risque].fond, border: `1px solid ${RISQUE[score.risque].couleur}33` }}>
             <AnneauScore score={score.score} couleur={RISQUE[score.risque].couleur} libelle={RISQUE[score.risque].texte} />
             <div style={{ flex: 1, minWidth: 0 }}>
-              <div style={{ fontWeight: 700, fontSize: 13.5, color: RISQUE[score.risque].couleur, marginBottom: 4 }}>🤖 {RISQUE[score.risque].texte}</div>
-              {score.raisons.map((r, i) => <div key={i} style={{ fontSize: 11.5, color: 'var(--attenue)' }}>• {r}</div>)}
+              <div className="score-titre" style={{ color: RISQUE[score.risque].couleur }}>{RISQUE[score.risque].texte}</div>
+              {score.raisons.map((r, i) => <div key={i} className="score-raison">{r}</div>)}
             </div>
           </div>
         )}
 
-        <div className="groupe-champ"><label>À rembourser avant le</label><input type="date" value={echeance} onChange={(e) => definirEcheance(e.target.value)} /></div>
+        <div className="groupe-champ"><label htmlFor="credit-vente-echeance">Il paiera avant le (facultatif)</label><input id="credit-vente-echeance" type="date" value={echeance} onChange={(e) => definirEcheance(e.target.value)} /></div>
 
         <div className="fenetre-actions">
           <button className="bouton-annuler" onClick={surFermeture} disabled={envoi}>Annuler</button>
@@ -653,32 +637,37 @@ function FenetreCredit({ total, client, clients, envoi, surChoixClient, surFerme
 function FenetreProduitRapide({ nomPropose, categories, surFermeture, surCreation }: { nomPropose: string; categories: Categorie[]; surFermeture: () => void; surCreation: () => void }) {
   const [nom, definirNom] = useState(nomPropose); const [prix, definirPrix] = useState(''); const [stock, definirStock] = useState('')
   const [categorieId, definirCategorieId] = useState(''); const [envoi, definirEnvoi] = useState(false)
+  const enCours = useRef(false)
 
   const enregistrer = async () => {
     if (!nom.trim() || !prix) return bulle('Il faut un nom et un prix', 'erreur')
+    if (enCours.current) return
+    enCours.current = true
     definirEnvoi(true)
     try {
       await Produits.creer({ nom: nom.trim(), prix_vente: Number(prix), stock: Number(stock) || 0, categorie_id: categorieId ? Number(categorieId) : null })
       surCreation()
-    } catch (e: any) { bulle(e?.response?.data?.erreur || 'Le produit n’a pas pu être ajouté', 'erreur') } finally { definirEnvoi(false) }
+    } catch (e: any) { bulle(e?.response?.data?.erreur || e?.response?.data?.message || (e?.response ? 'Le produit n’a pas pu être ajouté' : 'Pas de réseau : le produit n’est PAS ajouté'), 'erreur') } finally { enCours.current = false; definirEnvoi(false) }
   }
 
   return (
-    <div className="fenetre-calque" onClick={surFermeture}>
-      <div className="fenetre-boite" onClick={(e) => e.stopPropagation()}>
-        <div className="fenetre-titre fenetre-titre-image"><IconeSection ecran="stock" taille={36} />Nouveau produit</div>
-        <div className="groupe-champ"><label>Nom</label><input value={nom} onChange={(e) => definirNom(e.target.value)} placeholder="Nom du produit" autoFocus /></div>
-        <div className="groupe-champ"><label>Prix de vente (FCFA)</label><input type="number" inputMode="numeric" value={prix} onChange={(e) => definirPrix(e.target.value)} /></div>
-        <div className="groupe-champ"><label>Stock initial</label><input type="number" inputMode="numeric" value={stock} onChange={(e) => definirStock(e.target.value)} placeholder="0" /></div>
-        <div className="groupe-champ"><label>Catégorie</label>
-          <select value={categorieId} onChange={(e) => definirCategorieId(e.target.value)}>
+    <div className="fenetre-calque" onClick={fermerSeulementParRetour(surFermeture)}>
+      <div className="fenetre-boite" role="dialog" aria-modal="true" aria-labelledby="titre-produit-rapide" onClick={(e) => e.stopPropagation()}>
+        <div className="feuille-tete"><IconeSection ecran="stock" taille={38} /><span id="titre-produit-rapide">Nouveau produit</span><button type="button" aria-label="Fermer" onClick={surFermeture}><X aria-hidden /></button></div>
+        <div className="groupe-champ"><label htmlFor="rapide-nom">Son nom</label><input id="rapide-nom" value={nom} onChange={(e) => definirNom(e.target.value)} placeholder="Riz parfumé 1 kg" autoFocus /></div>
+        <div className="champs-duo">
+          <div className="groupe-champ"><label htmlFor="rapide-prix">Prix (FCFA)</label><input id="rapide-prix" type="number" inputMode="numeric" min={0} value={prix} onChange={(e) => definirPrix(e.target.value)} placeholder="500" /></div>
+          <div className="groupe-champ"><label htmlFor="rapide-stock">Combien en stock</label><input id="rapide-stock" type="number" inputMode="numeric" min={0} value={stock} onChange={(e) => definirStock(e.target.value)} placeholder="0" /></div>
+        </div>
+        <div className="groupe-champ"><label htmlFor="rapide-categorie">Catégorie</label>
+          <select id="rapide-categorie" value={categorieId} onChange={(e) => definirCategorieId(e.target.value)}>
             <option value="">Sans catégorie</option>
             {categories.map((c) => <option key={c.id} value={c.id}>{c.emoji} {c.nom}</option>)}
           </select>
         </div>
         <div className="fenetre-actions">
           <button className="bouton-annuler" onClick={surFermeture}>Annuler</button>
-          <button className="bouton-valider" onClick={enregistrer} disabled={envoi}>{envoi ? '…' : 'Ajouter'}</button>
+          <button className="bouton-valider" onClick={enregistrer} disabled={envoi}>{envoi ? 'Un instant…' : 'Ajouter'}</button>
         </div>
       </div>
     </div>

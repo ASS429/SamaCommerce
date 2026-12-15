@@ -213,7 +213,7 @@ export default function Connexion({ surConnexion }: { surConnexion: (u: Utilisat
     }
     void envoyer(async () => {
       await reinitialiserMotDePasse(id, code, motDePasse)
-      bulle('Mot de passe changé ✅', 'succes')
+      bulle('Mot de passe changé', 'succes')
       definirVue('connexion'); definirCodeEnvoye(false); definirCode('')
     }, (err) => erreurApi(err, 'Code invalide'))
   }

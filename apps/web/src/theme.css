@@ -107,10 +107,6 @@ body { margin: 0; background: var(--fond); color: var(--encre); font-family: 'DM
 @keyframes cascadeMontante { from { opacity: 0; transform: translateY(var(--entree-16)) scale(.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
 
 /* ─── Design 3.3 : cartes en lévitation (inclinaison subtile) — bureau uniquement ─── */
-@media (min-width: 1024px) and (hover: hover) {
-  .produit-carte { transition: transform var(--mouvement-rapide) var(--courbe-sortie-expo), box-shadow var(--mouvement-rapide); }
-  .produit-carte:hover { transform: translateY(-3px) scale(1.012); box-shadow: 0 14px 34px rgba(30,27,75,.16); }
-}
 /* Boutons magnétiques / pressés (sensation tactile) */
 .bouton-encaisser, .bouton-valider { transition: transform var(--mouvement-rapide) var(--courbe-ressort), box-shadow var(--mouvement-rapide); }
 .bouton-encaisser:active, .bouton-valider:active { transform: scale(.96); }
@@ -131,7 +127,6 @@ body { margin: 0; background: var(--fond); color: var(--encre); font-family: 'DM
   font-family: var(--police-titre); font-size: 13px; font-weight: 700; color: var(--marque-fonce); padding: 4px 6px; border-radius: 12px; }
 .guide-etape:hover { background: rgba(255,255,255,.55); }
 .guide-fleche { color: var(--marque); font-weight: 800; font-size: 15px; flex-shrink: 0; }
-.guide-titre { font-family: var(--police-titre); font-size: 15px; font-weight: 800; color: var(--marque-fonce); margin-bottom: 10px; }
 .guide-fermer { display: grid; place-items: center; background: rgba(124,58,237,.12); border: none; width: 44px; height: 44px; border-radius: 14px; cursor: pointer; color: var(--marque-fonce); flex-shrink: 0; }
 
 /* ─── ALERTE STOCK ─── */
@@ -160,7 +155,6 @@ body { margin: 0; background: var(--fond); color: var(--encre); font-family: 'DM
 }
 .bouton-principal { background: var(--marque); color: #fff; border: none; padding: 11px 18px; border-radius: 13px; font-family: var(--police-titre); font-size: 14px; font-weight: 700; cursor: pointer; box-shadow: 0 6px 16px rgba(124,58,237,.25); white-space: nowrap; }
 .bouton-principal:active { transform: scale(.97); }
-.bouton-pdf { background: var(--danger-fond); color: var(--danger); border: none; padding: 9px 13px; border-radius: 11px; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; }
 
 /* ─── VENTE ─── */
 .barre-total { background: var(--marque-teinte); border: 1px solid var(--marque-bordure); border-radius: 16px; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
@@ -171,7 +165,6 @@ body { margin: 0; background: var(--fond); color: var(--encre); font-family: 'DM
 /* barre encaisser collante */
 
 /* ─── PUCES ─── */
-.puces { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 12px; }
 .puce { border: 1px solid var(--trait); padding: 8px 14px; border-radius: 999px; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap; background: var(--surface); color: var(--attenue); }
 .puce.actif { background: var(--marque); color: #fff; border-color: var(--marque); }
 /* Mode sombre : texte blanc sur le violet clair = contraste 2,7. Fond foncé à la place (5,7). */
@@ -191,12 +184,11 @@ html.sombre .puce.actif, html.sombre .bouton-principal, html.sombre .stock-bouto
 /* ─── FORMULAIRES / RECHERCHE ─── */
 .groupe-champ { margin-bottom: 12px; }
 .groupe-champ label { display: block; font-size: 12px; font-weight: 700; color: var(--libelle); margin-bottom: 6px; }
-.groupe-champ input, .groupe-champ select, .groupe-champ textarea, .barre-recherche {
+.groupe-champ input, .groupe-champ select, .groupe-champ textarea {
   width: 100%; padding: 13px 15px; border: 1px solid var(--trait); border-radius: 14px; font-size: 15px;
   font-family: inherit; background: var(--fond); color: var(--encre); outline: none; transition: border-color .15s, box-shadow .15s;
 }
-.groupe-champ input:focus, .groupe-champ select:focus, .groupe-champ textarea:focus, .barre-recherche:focus { border-color: var(--marque); background: var(--surface); box-shadow: 0 0 0 3px rgba(124,58,237,.12); }
-.barre-recherche { background: var(--fond); margin-bottom: 12px; }
+.groupe-champ input:focus, .groupe-champ select:focus, .groupe-champ textarea:focus { border-color: var(--marque); background: var(--surface); box-shadow: 0 0 0 3px rgba(124,58,237,.12); }
 
 /* ─── FENÊTRES ─── */
 /* padding-bottom : sur iPhone (viewport-fit=cover) la feuille « Plus », alignée
@@ -209,7 +201,6 @@ html.sombre .puce.actif, html.sombre .bouton-principal, html.sombre .stock-bouto
 .fenetre-actions { display: flex; gap: 10px; margin-top: 16px; }
 .bouton-annuler { flex: 1; background: var(--fond); color: var(--attenue); border: 1px solid var(--trait); padding: 13px; border-radius: 13px; font-family: var(--police-titre); font-size: 14px; font-weight: 700; cursor: pointer; }
 .bouton-valider { flex: 1; background: linear-gradient(135deg, var(--marque), var(--accent)); color: #fff; border: none; padding: 13px; border-radius: 13px; font-family: var(--police-titre); font-size: 14px; font-weight: 700; cursor: pointer; box-shadow: 0 6px 16px rgba(124,58,237,.25); }
-.bouton-paiement { width: 100%; padding: 14px; border: none; border-radius: 14px; font-family: var(--police-titre); font-size: 15px; font-weight: 700; color: #fff; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; margin-bottom: 9px; }
 
 /* ═══ Choix du moyen de paiement (logos réels Wave / Orange Money) ═══
    Liste d'options plutôt que des pavés colorés : les logos de marque sont
@@ -225,16 +216,6 @@ html.sombre .puce.actif, html.sombre .bouton-principal, html.sombre .stock-bouto
 .paiement-option:active { transform: scale(.985); }
 .paiement-option:focus-visible { outline: 3px solid var(--marque); outline-offset: 2px; }
 .paiement-logo { width: 40px; height: 40px; border-radius: 10px; object-fit: contain; flex-shrink: 0; }
-.paiement-logo-emoji { display: flex; align-items: center; justify-content: center; font-size: 21px; background: var(--fond); }
-.paiement-option-especes .paiement-logo-emoji { background: #ECFDF5; }
-.paiement-option-credit .paiement-logo-emoji { background: var(--marque-teinte); }
-.paiement-option-texte { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-.paiement-option-texte b { font-family: var(--police-titre); font-size: 15px; font-weight: 700; color: var(--encre); }
-.paiement-option-texte small { font-size: 11.5px; color: var(--attenue); }
-.paiement-option-aller { color: var(--attenue-2); font-size: 20px; flex-shrink: 0; }
-.paiement-option-choisie { border-color: var(--marque); background: var(--marque-teinte); }
-.paiement-option-choisie .paiement-option-aller { color: var(--marque); font-weight: 800; }
-html.sombre .paiement-logo-emoji { background: rgba(255,255,255,.08); }
 
 /* ─── GRILLE D'EMOJI ─── */
 .grille-emoji { display: grid; grid-template-columns: repeat(6,1fr); gap: 6px; max-height: 200px; overflow-y: auto; padding: 2px; margin-bottom: 14px; }
@@ -242,33 +223,17 @@ html.sombre .paiement-logo-emoji { background: rgba(255,255,255,.08); }
 .bouton-emoji.choisi { outline: 2px solid var(--marque); background: var(--marque-teinte); }
 
 /* ─── FICHE PRODUIT ─── */
-.produit-carte { background: var(--surface); border-radius: 16px; box-shadow: 0 6px 16px rgba(124,58,237,.07); border: 1px solid var(--trait-doux); border-left: 4px solid var(--trait); overflow: hidden; margin-bottom: 10px; }
-.produit-carte.stock-ok { border-left-color: var(--vert); }
-.produit-carte.stock-bas { border-left-color: var(--attention); }
-.produit-carte.stock-critique { border-left-color: var(--danger); }
-.produit-carte-entete { display: flex; justify-content: space-between; align-items: center; padding: 12px 14px 0; gap: 8px; }
-.produit-cat-pastille { font-size: 11px; font-weight: 700; padding: 5px 11px; border-radius: 999px; color: var(--marque); background: var(--marque-teinte); white-space: nowrap; }
-.produit-stock-pilule { font-size: 12px; font-weight: 700; padding: 5px 11px; border-radius: 999px; white-space: nowrap; }
-.pilule-ok { background: var(--succes-fond); color: var(--vert-fonce); } .pilule-bas { background: var(--attention-fond); color: var(--attention); } .pilule-critique { background: var(--danger-fond); color: var(--danger); }
-.produit-carte-corps { padding: 8px 14px 6px; }
 /* Fiche stock : même pictogramme qu'au point de vente, pour que le produit se
    reconnaisse à l'identique d'un écran à l'autre. */
-.produit-carte-corps--icone { display: flex; align-items: center; gap: 12px; }
 .produit-icone { width: 52px; height: 52px; border-radius: 15px; display: flex; align-items: center; justify-content: center;
   font-size: 28px; line-height: 1; flex-shrink: 0; }
 html.sombre .produit-icone { filter: brightness(.9); }
 .produit-nom { font-family: var(--police-titre); font-size: 15px; font-weight: 700; color: var(--encre); line-height: 1.2; }
 .produit-description { font-size: 12.5px; color: var(--attenue); margin: 2px 0 6px; }
-.produit-prix { display: flex; flex-wrap: wrap; gap: 8px; align-items: baseline; }
-.produit-prix-principal { font-family: var(--police-titre); font-size: 18px; font-weight: 800; color: var(--vert-fonce); }
-.produit-prix-achat { font-size: 12px; color: var(--attenue); }
-.produit-carte-actions { display: flex; align-items: center; justify-content: space-between; padding: 8px 14px 12px; gap: 8px; border-top: 1px solid var(--trait-doux); margin-top: 6px; }
 .stock-reglage { display: flex; align-items: center; gap: 4px; }
 .stock-bouton { border: 1px solid var(--trait); cursor: pointer; width: 38px; height: 38px; border-radius: 11px; font-size: 18px; font-weight: 700; display: flex; align-items: center; justify-content: center; background: var(--surface); color: var(--encre); }
 .stock-bouton.moins { color: var(--danger); } .stock-bouton.plus { background: var(--marque); color: #fff; border-color: var(--marque); }
 .stock-nombre { font-family: var(--police-titre); font-size: 16px; font-weight: 800; padding: 0 10px; min-width: 38px; text-align: center; }
-.bouton-compact { border: none; cursor: pointer; border-radius: 11px; font-size: 13px; font-weight: 700; padding: 9px 14px; font-family: var(--police-titre); }
-.bouton-compact-modifier { background: var(--marque-teinte); color: var(--marque-fonce); } .bouton-compact-supprimer { background: var(--fond); color: var(--attenue); border: 1px solid var(--trait); }
 /* Bouton compact discret pour une action NEUTRE (déconnexion…). Distinct des
    .bouton-compact-supprimer, réservés aux suppressions : un sélecteur visant une suppression
    ne doit jamais atteindre la déconnexion. */
@@ -278,10 +243,8 @@ html.sombre .produit-icone { filter: brightness(.9); }
 /* ─── CATÉGORIES ─── */
 .grille-categories { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding-bottom: 16px; }
 .cat-carte { position: relative; border-radius: 18px; padding: 16px; background: var(--surface); border: 1px solid var(--trait-doux); box-shadow: 0 6px 16px rgba(124,58,237,.07); display: flex; flex-direction: column; gap: 8px; min-height: 110px; }
-.cat-supprimer { position: absolute; top: 10px; right: 10px; background: var(--fond); border: 1px solid var(--trait); border-radius: 10px; padding: 4px 8px; font-size: 13px; cursor: pointer; }
 .cat-emoji { width: 48px; height: 48px; border-radius: 14px; background: var(--marque-teinte); display: flex; align-items: center; justify-content: center; font-size: 26px; }
 .cat-nom { font-family: var(--police-titre); font-size: 14px; font-weight: 700; color: var(--encre); }
-.cat-pastille { background: var(--marque-teinte); color: var(--marque-fonce); border-radius: 999px; padding: 4px 10px; font-size: 11px; font-weight: 700; margin-top: auto; align-self: flex-start; }
 
 /* ─── ÉTATS VIDES ─── */
 .etat-vide { display: flex; flex-direction: column; align-items: center; padding: 40px 20px; gap: 6px; text-align: center; }
@@ -298,9 +261,6 @@ html.sombre .produit-icone { filter: brightness(.9); }
 .volet-chevron { margin-left: auto; font-size: 18px; color: var(--attenue-2); }
 
 /* ─── TABLEAU ─── */
-.tableau-historique { width: 100%; border-collapse: collapse; font-size: 12.5px; min-width: 480px; }
-.tableau-historique thead th { background: var(--fond); padding: 10px 8px; text-align: left; font-weight: 700; color: var(--attenue); font-size: 11px; text-transform: uppercase; letter-spacing: .3px; }
-.tableau-historique tbody td { padding: 10px 8px; border-bottom: 1px solid var(--trait-doux); }
 
 .pulsation { animation: pulsation 1.6s ease-in-out infinite; }
 @keyframes pulsation { 0%,100%{opacity:1} 50%{opacity:.55} }
@@ -362,9 +322,6 @@ html.sombre .bureau-barre-laterale { background: linear-gradient(180deg, #1a1230
 .bureau-nav-element { display: flex; align-items: center; gap: 11px; padding: 11px 13px; border-radius: 12px; color: #cbb8f5; font-size: 13.5px; font-weight: 600; cursor: pointer; border: none; background: transparent; text-align: left; font-family: inherit; width: 100%; }
 .bureau-nav-element:hover { background: rgba(255,255,255,.08); color: #fff; }
 .bureau-nav-element.actif { background: rgba(255,255,255,.16); color: #fff; font-weight: 700; font-family: var(--police-titre); }
-.bureau-premium { margin-top: 12px; background: linear-gradient(135deg, var(--marque), var(--accent)); border-radius: 16px; padding: 14px; cursor: pointer; }
-.bureau-premium-titre { font-family: var(--police-titre); font-size: 13.5px; font-weight: 800; margin-top: 6px; }
-.bureau-premium-sous-titre { font-size: 11px; opacity: .9; margin-top: 2px; }
 .bureau-principal { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .bureau-barre-haut { display: flex; align-items: center; gap: 14px; padding: 14px 26px; background: var(--surface); border-bottom: 1px solid var(--trait-doux); position: sticky; top: 0; z-index: 20; }
 .bureau-recherche { display: flex; align-items: center; gap: 9px; background: var(--fond); border: 1px solid var(--trait-doux); border-radius: 12px; padding: 10px 14px; width: 300px; max-width: 40%; color: var(--attenue-2); font-size: 13.5px; }
@@ -400,8 +357,6 @@ html.sombre .squelette { background: linear-gradient(100deg, #2a2640 30%, #34304
 .stock-bouton, .entete-icone, .bureau-bouton-icone, .bouton-retour { min-width: 44px; min-height: 44px; }
 
 /* ─── POINT DE VENTE SUR ORDINATEUR : 2 COLONNES ─── */
-@media (min-width: 1024px) {
-}
 
 /* ─── S11 : VERROUILLAGE PAR CODE PIN (comptoir) ─── */
 .pin-calque { position: fixed; inset: 0; z-index: 9999; display: flex; align-items: center; justify-content: center; padding: 20px;
@@ -588,27 +543,14 @@ html.sombre .produit-icone-vignette, html.sombre .v-icone-vignette { filter: bri
 
 /* ─── FICHE (client, fournisseur, employé, boutique, commande, crédit…) ─── */
 .fiche { padding: 14px; }
-.fiche-active { border-left: 4px solid var(--marque); }
-.fiche-en-retard { border-left: 4px solid var(--danger); }
-.fiche-entete { display: flex; align-items: flex-start; gap: 12px; }
-.fiche-identite { flex: 1; min-width: 0; }
-.fiche-nom { font-family: var(--police-titre); font-size: 15px; font-weight: 700; color: var(--encre); line-height: 1.25; overflow-wrap: anywhere; }
-.fiche-sous-titre { font-size: 12.5px; color: var(--attenue); margin-top: 2px; overflow-wrap: anywhere; }
-.fiche-outils { display: flex; gap: 6px; flex-shrink: 0; }
 .fiche-note { margin-top: 10px; font-size: 12.5px; color: var(--attenue); background: var(--fond); border-radius: 12px; padding: 8px 10px; }
 
 /* Chiffres clés : la VALEUR domine, le libellé pictogrammé la qualifie. */
-.fiche-chiffres { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 .chiffre { display: flex; flex-direction: column; gap: 1px; padding: 7px 11px; border-radius: 13px; background: var(--fond); min-width: 84px; }
 .chiffre b { font-family: var(--police-titre); font-size: 14px; font-weight: 800; line-height: 1.15; }
 .chiffre span { font-size: 11px; color: var(--attenue); }
-.chiffre-bleu { background: var(--bleu-teinte); } .chiffre-bleu b { color: var(--bleu); }
-.chiffre-vert { background: var(--succes-fond); } .chiffre-vert b { color: var(--vert-fonce); }
-.chiffre-rouge { background: var(--danger-fond); } .chiffre-rouge b { color: var(--danger); }
-.chiffre-violet { background: var(--marque-teinte); } .chiffre-violet b { color: var(--marque-fonce); }
 
 /* Actions : gros boutons tactiles, un pictogramme en tête de chacun. */
-.fiche-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 .fa-bouton { flex: 1 1 auto; min-width: 120px; min-height: 42px; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
   padding: 10px 12px; border: none; border-radius: 13px; font-family: var(--police-titre); font-size: 13px; font-weight: 700;
   cursor: pointer; text-decoration: none; background: var(--fond); color: var(--encre); }
@@ -619,7 +561,6 @@ html.sombre .produit-icone-vignette, html.sombre .v-icone-vignette { filter: bri
 .fa-ok { background: var(--succes-fond); color: var(--vert-fonce); }
 .fa-aller { background: var(--marque-teinte); color: var(--marque-fonce); }
 .fa-actif { background: var(--succes-fond); color: var(--vert-fonce); cursor: default; }
-.fa-supprimer { flex: 0 0 auto; min-width: 48px; background: var(--danger-fond); color: var(--danger); }
 html.sombre .fa-whatsapp { background: #0d3b22; color: #6EE7B7; }
 
 /* ─── Permissions d'un employé ─── */
@@ -634,8 +575,6 @@ html.sombre .fa-whatsapp { background: #0d3b22; color: #6EE7B7; }
   padding: 12px; font-size: 12.5px; line-height: 1.5; color: var(--encre); max-height: 260px; overflow-y: auto; }
 
 /* ─── Catégories : outils, aperçu, palette groupée ─── */
-.cat-outils { position: absolute; top: 10px; right: 10px; display: flex; gap: 4px; }
-.cat-outil { background: var(--fond); border: 1px solid var(--trait); border-radius: 10px; padding: 4px 7px; font-size: 12px; cursor: pointer; }
 .cat-apercu { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 16px; background: var(--marque-teinte); margin-bottom: 14px; }
 .cat-apercu span { font-size: 34px; line-height: 1; }
 .cat-apercu b { font-family: var(--police-titre); font-size: 15px; color: var(--marque-fonce); }
@@ -644,7 +583,6 @@ html.sombre .fa-whatsapp { background: #0d3b22; color: #6EE7B7; }
 .groupes-emoji .grille-emoji { max-height: none; overflow: visible; margin-bottom: 6px; }
 
 /* ─── Ligne d'article (commande, retour, détail) ─── */
-.ligne-article { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--trait-doux); }
 
 /* ─── Choix illustré (moyen de remboursement…) ─── */
 .choix-rangee { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 14px; }
@@ -665,7 +603,6 @@ html.sombre .fa-whatsapp { background: #0d3b22; color: #6EE7B7; }
 
 /* Catégories : les deux outils sont désormais dans .cat-outils, qui les aligne.
    L'ancienne règle absolue de .cat-supprimer les empilait l'un sur l'autre. */
-.cat-outils .cat-supprimer { position: static; top: auto; right: auto; }
 
 /* ─── Grille « Mes fonctionnalités » (activer/masquer les sections) ─── */
 .fonctions-grille { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
@@ -875,7 +812,6 @@ button.bandeau-couleur { cursor: pointer; }
 /* `display: block` : ce sont des <span> ; sans lui, titre et description se collaient sur une ligne. */
 .reglage-titre { display: block; font-family: var(--police-titre); font-size: 14px; font-weight: 700; }
 .reglage-description { display: block; font-size: 11.5px; color: var(--attenue); margin-top: 1px; }
-.reglage-valeur { font-size: 12.5px; font-weight: 700; color: var(--marque-fonce); flex-shrink: 0; }
 .reglage-aller { font-size: 18px; color: var(--attenue-2); flex-shrink: 0; }
 /* Interrupteur : décoratif. C'est la LIGNE entière qui est cliquable (≥ 56 px),
    pas la pastille — au comptoir on tape avec le pouce. */
@@ -887,14 +823,6 @@ button.bandeau-couleur { cursor: pointer; }
 .interrupteur.allume::after { transform: translateX(19px); }
 
 /* ─── Carte Premium ─── */
-.premium-carte { position: relative; overflow: hidden; display: flex; align-items: center; gap: 12px; width: 100%;
-  border: none; text-align: left; border-radius: 18px; padding: 14px; color: #fff; cursor: pointer; font-family: inherit;
-  background: linear-gradient(125deg, #4C1D95 0%, #7C3AED 48%, #9A3412 100%); box-shadow: 0 10px 24px rgba(76,29,149,.3); }
-.premium-carte > * { position: relative; }
-.premium-titre { font-family: var(--police-titre); font-size: 14.5px; font-weight: 800; }
-.premium-sous-titre { font-size: 11.5px; color: rgba(255,255,255,.9); margin-top: 1px; }
-.premium-aller { margin-left: auto; flex-shrink: 0; background: #fff; color: #4C1D95; border-radius: 11px;
-  padding: 9px 14px; font-family: var(--police-titre); font-weight: 800; font-size: 12.5px; }
 
 /* ─── Scanner de code-barres ─── */
 .scan-fenetre { background: #12101c; border: 1px solid rgba(255,255,255,.12); max-width: 380px; }
@@ -916,21 +844,6 @@ button.bandeau-couleur { cursor: pointer; }
   font-family: var(--police-titre); font-size: 14px; font-weight: 700; cursor: pointer; }
 
 /* ─── Moyens de paiement en damier 2×2 ─── */
-.modes-paiement-grille { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
-.mode-paiement { display: flex; align-items: center; gap: 9px; min-height: 62px; padding: 11px; cursor: pointer;
-  border: 1.5px solid var(--trait); border-radius: 15px; background: var(--surface); text-align: left; font-family: inherit;
-  transition: border-color var(--mouvement-rapide), box-shadow var(--mouvement-rapide), transform var(--mouvement-rapide); }
-.mode-paiement:hover { border-color: var(--marque); box-shadow: 0 4px 14px rgba(124,58,237,.14); }
-.mode-paiement:active { transform: scale(.98); }
-.mode-paiement img, .mode-paiement .mode-paiement-icone { width: 30px; height: 30px; border-radius: 9px; object-fit: contain; flex-shrink: 0; }
-.mode-paiement-icone { display: flex; align-items: center; justify-content: center; font-size: 17px; background: var(--fond); }
-.mode-paiement-corps { min-width: 0; }
-.mode-paiement-titre { display: block; font-family: var(--police-titre); font-size: 13.5px; font-weight: 700; color: var(--encre); line-height: 1.2; }
-.mode-paiement-sous-titre { display: block; font-size: 10.5px; color: var(--attenue); }
-.mode-paiement-especes { border-color: var(--succes-bordure); background: var(--succes-fond); }
-.mode-paiement-especes .mode-paiement-icone { background: rgba(16,185,129,.14); }
-.mode-paiement-credit { border-color: var(--marque-bordure); background: var(--marque-teinte); }
-.mode-paiement-credit .mode-paiement-icone { background: rgba(124,58,237,.14); }
 
 /* Bouton-lien discret (fermer un reçu). */
 .lien-connexion { width: 100%; margin-top: 12px; background: none; border: none; cursor: pointer;
@@ -938,25 +851,19 @@ button.bandeau-couleur { cursor: pointer; }
 .lien-connexion:hover { text-decoration: underline; }
 
 /* ─── Bande de trois compteurs ─── */
-.bande-compteurs { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; margin-bottom: 12px; }
 .compteur { background: var(--surface); border: 1px solid var(--trait-doux); border-radius: 15px; padding: 11px 8px;
   text-align: center; min-width: 0; }
 .compteur b { display: block; font-family: var(--police-titre); font-size: 16px; font-weight: 800; line-height: 1.15;
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.compteur span { font-size: 10.5px; color: var(--attenue); }
-.compteur-vert b { color: var(--vert-profond); } .compteur-rouge b { color: var(--danger); }
-.compteur-bleu b { color: var(--bleu); } .compteur-violet b { color: var(--marque-fonce); } .compteur-jaune b { color: #9a4a06; }
+.compteur span { font-size: 10.5px; color: var(--attenue); } .compteur-jaune b { color: #9a4a06; }
 html.sombre .compteur-jaune b { color: var(--attention); }
 
 /* ─── Catégories en couleur pleine ─── */
 .cat-carte--teinte { color: #fff; border: none; overflow: hidden; box-shadow: 0 8px 20px rgba(30,27,75,.16); }
 .cat-carte--teinte .cat-nom { color: #fff; font-size: 15px; }
 .cat-carte--teinte .cat-emoji { background: var(--voile-clair); }
-.cat-carte--teinte .cat-pastille { background: var(--voile-sombre); color: #fff; }
 /* Marchandage autorisé : pastille pleine, pas juste une nuance de voile —
    sur fond coloré, deux gris translucides ne se distinguent pas. */
-.cat-carte--teinte .cat-pastille[aria-pressed="true"] { background: rgba(255,255,255,.94); color: #065F46; }
-.cat-carte--teinte .cat-outil { background: var(--voile-sombre); border-color: rgba(255,255,255,.24); color: #fff; }
 
 /* ─── Reçu ─── */
 /* Aucune règle de fond ici : `@media print` plus haut force du noir sur blanc,
@@ -990,7 +897,7 @@ html.sombre .compteur-jaune b { color: var(--attention); }
 @media (prefers-reduced-motion: reduce) {
   .scan-laser { animation: none; top: 48%; }
   .tuile, .interrupteur, .interrupteur::after, .barre-remplissage { transition: none !important; }
-  .tuile:active, .panneau-appel:active, .mode-paiement:active, .bouton-whatsapp:active { transform: none; }
+  .tuile:active, .panneau-appel:active, .bouton-whatsapp:active { transform: none; }
 }
 
 /* ═══ ÉCHEC DE CHARGEMENT ═══

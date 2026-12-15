@@ -1,13 +1,15 @@
 import IconeSection from '../composants/IconeSection'
 import { useEffect, useState } from 'react'
-import { Caisse as ApiCaisse, fcfa, identiteBoutique } from '../outils/api'
-import { demanderConfirmation } from '../outils/bulles'
+import { CheckCircle2, FileSpreadsheet, FileText, Lock } from 'lucide-react'
+import { Caisse as ApiCaisse, aujourdhuiIso, dateFr, fcfa, identiteBoutique, jourCourt } from '../outils/api'
+import { bulle, demanderConfirmation } from '../outils/bulles'
 import SceneCloture from '../composants/SceneCloture'
 import { exporterPdf, montant } from '../outils/pdf'
 import { exporterClasseur } from '../outils/xlsx'
 import { ListeSquelette } from '../composants/Squelette'
 import ErreurChargement from '../composants/ErreurChargement'
 import { useErreurChargement } from '../outils/erreursChargement'
+
 
 export default function Caisse() {
   const [jour, definirJour] = useState<any>(null)
@@ -27,15 +29,19 @@ export default function Caisse() {
 
   /** Somme d'une colonne de l'historique (ligne de totaux des exports). */
   const sommeHistorique = (cle: string) => historique.reduce((a, h) => a + Number(h[cle] || 0), 0)
+  // Clôturer une seconde fois met à jour la clôture du jour (le serveur ne crée pas de doublon) : on le dit.
+  const dejaCloturee = historique.some((h) => (h.date || '').slice(0, 10) === aujourdhuiIso())
 
   const cloturer = async () => {
-    if (!await demanderConfirmation('Clôturer la caisse pour aujourd\'hui ?')) return
+    if (!await demanderConfirmation(dejaCloturee ? 'Mettre à jour la clôture d’aujourd’hui avec les dernières ventes ?' : 'Fermer la caisse pour aujourd’hui ?', dejaCloturee ? 'Mettre à jour' : 'Clôturer')) return
     definirCloture(true)
     try {
       const instantane = { ...jour }
       await ApiCaisse.cloturer()
       definirScene(instantane) // déclenche la séquence de fin de journée
       charger()
+    } catch (e: any) {
+      bulle(e?.response ? 'La caisse n’a pas pu être clôturée' : 'Pas de réseau : la caisse n’est PAS clôturée', 'erreur')
     } finally { definirCloture(false) }
   }
 
@@ -60,7 +66,7 @@ export default function Caisse() {
 
   const exporterCaisseExcel = () => exporterClasseur('caisse-samacommerce', {
     onglet: 'Caisse',
-    titre: '💰 Clôtures de caisse',
+    titre: 'Clôtures de caisse',
     sousTitre: `${identiteBoutique().nom} — édité le ${new Date().toLocaleDateString('fr-FR')}`,
     colonnes: [
       { entete: 'Date', largeur: 14 },
@@ -76,13 +82,7 @@ export default function Caisse() {
     return (
       <>
         <div className="page-entete"><h2><IconeSection ecran="caisse" taille={34} />Caisse du jour</h2></div>
-        {erreur && <ErreurChargement erreur={erreur} surReessai={charger} />}
-        {!erreur && (<>
-        <div className="grille-stats">
-          {[0, 1, 2, 3].map((i) => <div className="stat" key={i}><div className="squelette" style={{ height: 22, width: '70%' }} /><div className="squelette" style={{ height: 11, width: '50%', marginTop: 6 }} /></div>)}
-        </div>
-        <ListeSquelette nombre={3} />
-        </>)}
+        {erreur ? <ErreurChargement erreur={erreur} surReessai={charger} /> : <ListeSquelette nombre={3} />}
       </>
     )
   }
@@ -94,68 +94,64 @@ export default function Caisse() {
       <div className="page-entete"><h2><IconeSection ecran="caisse" taille={34} />Caisse du jour</h2></div>
 
       {/* Le net du jour et le geste de clôture sont réunis : c'est une seule
-          question (« combien j'ai fait, je ferme ? »), elle tient sur un
-          panneau. Auparavant le chiffre et le bouton étaient séparés par
-          quatre encadrés. */}
+          question (« combien j'ai fait, je ferme ? »), elle tient sur un panneau. */}
       <div className="panneau panneau-sarcelle">
         <div className="panneau-haut">
           <div style={{ minWidth: 0 }}>
-            <div className="panneau-libelle">🔒 Clôture · {new Date().toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })}</div>
+            <div className="panneau-libelle">Encaissé aujourd'hui, {new Date().toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })}</div>
             <div className="panneau-valeur">{fcfa(jour.net)}</div>
-            <div className="panneau-sous-titre">Net de la journée · {jour.nb_ventes} vente(s)</div>
+            <div className="panneau-sous-titre">{jour.nb_ventes} vente{jour.nb_ventes > 1 ? 's' : ''}{Number(jour.total_retours) > 0 ? ` · ${fcfa(jour.total_retours)} rendus` : ''}</div>
           </div>
           <div className="panneau-haut-actions">
-            <button className="panneau-bouton" onClick={exporterCaisseExcel} disabled={historique.length === 0} title="Exporter en Excel">📊</button>
-            <button className="panneau-bouton" onClick={exporterCaissePdf} title="Exporter en PDF">📄</button>
+            <button className="panneau-bouton" onClick={exporterCaisseExcel} disabled={historique.length === 0} aria-label="Exporter en Excel"><FileSpreadsheet aria-hidden /></button>
+            <button className="panneau-bouton" onClick={exporterCaissePdf} aria-label="Exporter en PDF"><FileText aria-hidden /></button>
           </div>
         </div>
         <div className="panneau-chiffres">
-          <div className="panneau-chiffre"><b>{fcfa(jour.especes)}</b><span>💵 espèces</span></div>
-          <div className="panneau-chiffre"><b>{fcfa(jour.wave)}</b><span>📱 Wave</span></div>
-          <div className="panneau-chiffre"><b>{fcfa(jour.orange)}</b><span>📞 Orange</span></div>
+          <div className="panneau-chiffre"><b>{fcfa(jour.especes)}</b><span>Espèces</span></div>
+          <div className="panneau-chiffre"><b>{fcfa(jour.wave)}</b><span><img src="/paiement/wave.png" alt="" width={14} height={14} />Wave</span></div>
+          <div className="panneau-chiffre"><b>{fcfa(jour.orange)}</b><span><img src="/paiement/orange-money.png" alt="" width={14} height={14} />Orange</span></div>
         </div>
         <button className="panneau-appel" data-guide="caisse-cloturer" onClick={cloturer} disabled={cloture}>
-          {cloture ? 'Clôture en cours…' : '🔒 Clôturer la journée'}
+          {cloture ? 'Un instant…' : dejaCloturee ? <><CheckCircle2 aria-hidden />Clôturée · mettre à jour</> : <><Lock aria-hidden />Fermer la caisse du jour</>}
         </button>
       </div>
 
-      {Number(jour.credits) > 0 && (
-        <div className="bande-compteurs">
-          <div className="compteur compteur-violet"><b>{fcfa(jour.credits)}</b><span>📝 vendu à crédit</span></div>
-          <div className="compteur compteur-vert"><b>{fcfa(jour.net)}</b><span>💰 encaissé</span></div>
-          <div className="compteur compteur-bleu"><b>{jour.nb_ventes}</b><span>🧾 ventes</span></div>
-        </div>
-      )}
+      {Number(jour.credits) > 0 && <p className="caisse-credit">Vendu à crédit aujourd'hui : <b>{fcfa(jour.credits)}</b> (pas encore dans la caisse)</p>}
 
-      <div className="carte" style={{ marginTop: 16 }}>
-        <div className="carte-titre">📅 7 derniers jours</div>
-        <div style={{ display: 'flex', alignItems: 'flex-end', gap: 6, height: 120, padding: '8px 0' }}>
-          {semaine.map((j, i) => (
-            <div key={i} style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4 }}>
-              <div style={{ width: '100%', background: 'var(--principal)', borderRadius: 6, height: `${(Number(j.total_encaisse) / maxSemaine) * 90}px`, minHeight: 2 }} />
-              <span style={{ fontSize: 9, color: 'var(--attenue)' }}>{(j.date || '').slice(8, 10)}/{(j.date || '').slice(5, 7)}</span>
-            </div>
-          ))}
+      <div className="carte">
+        <div className="carte-titre">Les 7 derniers jours</div>
+        {/* Chaque barre porte son montant : une hauteur seule ne se lit pas. */}
+        <div className="semaine-barres">
+          {semaine.map((j, i) => {
+            const valeur = Number(j.total_encaisse)
+            const jourJ = (j.date || '').slice(0, 10) === aujourdhuiIso()
+            return (
+              <div key={i} className={`semaine-jour ${jourJ ? 'aujourdhui' : ''}`}>
+                <span className="semaine-valeur">{valeur ? valeur.toLocaleString('fr-FR') : '–'}</span>
+                <div className="semaine-barre" style={{ height: `${Math.max(3, (valeur / maxSemaine) * 100)}%` }} />
+                <span className="semaine-nom">{jourJ ? 'auj.' : jourCourt(j.date || '')}</span>
+              </div>
+            )
+          })}
         </div>
       </div>
 
-      <div className="carte" style={{ overflowX: 'auto' }}>
-        <div className="carte-titre">🗂️ Clôtures récentes</div>
-        <table className="tableau-historique">
-          <thead><tr><th>Date</th><th>Espèces</th><th>Wave</th><th>Orange</th><th>Net</th></tr></thead>
-          <tbody>
-            {historique.length === 0 && <tr><td colSpan={5} style={{ textAlign: 'center', color: 'var(--attenue)', padding: 16 }}>Aucune clôture</td></tr>}
-            {historique.map((h) => (
-              <tr key={h.id}>
-                <td>{(h.date || '').slice(0, 10)}</td>
-                <td>{fcfa(Number(h.total_especes))}</td>
-                <td>{fcfa(Number(h.total_wave))}</td>
-                <td>{fcfa(Number(h.total_orange))}</td>
-                <td style={{ fontWeight: 700, color: 'var(--vert)' }}>{fcfa(Number(h.total_net))}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+      <div className="section-libelle">Caisses fermées</div>
+      {historique.length === 0 && <p className="liste-vide">Aucune caisse fermée pour l'instant.</p>}
+      {/* Une fiche par jour : sur téléphone, le tableau à cinq colonnes obligeait à faire défiler de côté. */}
+      <div className="articles">
+        {historique.map((h) => (
+          <div key={h.id} className="caisse-jour">
+            <div className="caisse-jour-date"><b>{dateFr((h.date || '').slice(0, 10))}</b><span>{h.nb_ventes ?? '–'} vente{Number(h.nb_ventes) > 1 ? 's' : ''}</span></div>
+            <div className="caisse-jour-detail">
+              <span>Espèces <b>{fcfa(Number(h.total_especes))}</b></span>
+              <span>Wave <b>{fcfa(Number(h.total_wave))}</b></span>
+              <span>Orange <b>{fcfa(Number(h.total_orange))}</b></span>
+            </div>
+            <div className="caisse-jour-net">{fcfa(Number(h.total_net))}</div>
+          </div>
+        ))}
       </div>
     </>
   )

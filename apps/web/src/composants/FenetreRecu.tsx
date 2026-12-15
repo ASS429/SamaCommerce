@@ -1,3 +1,4 @@
+import { MessageCircle, Printer } from 'lucide-react'
 import { fcfa, lireUtilisateur } from '../outils/api'
 import Logo from './Logo'
 
@@ -34,13 +35,13 @@ export default function FenetreRecu({ lignes, surFermeture, surWhatsapp }: {
             <span className="recu-total-libelle">TOTAL</span>
             <span className="recu-total-valeur">{fcfa(total)}</span>
           </div>
-          <div className="recu-merci">Merci de votre achat ! 🙏</div>
+          <div className="recu-merci">Merci de votre achat !</div>
         </div>
         {/* WhatsApp d'abord : c'est par là que le reçu part réellement. Peu de
             boutiques ont une imprimante. */}
         <div className="fenetre-actions sans-impression">
-          <button className="bouton-whatsapp" onClick={surWhatsapp}>💬 WhatsApp</button>
-          <button className="bouton-annuler" style={{ flex: '0 0 auto', minWidth: 96 }} onClick={() => window.print()}>🖨️ Imprimer</button>
+          <button className="bouton-whatsapp" onClick={surWhatsapp}><MessageCircle aria-hidden />WhatsApp</button>
+          <button className="bouton-annuler" style={{ flex: '0 0 auto', minWidth: 96 }} onClick={() => window.print()}><Printer aria-hidden />Imprimer</button>
         </div>
         <button className="lien-connexion sans-impression" onClick={surFermeture}>Fermer</button>
       </div>

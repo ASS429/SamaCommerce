@@ -78,9 +78,15 @@ class ControleurCommande extends Controleur
     public function recevoir(Request $requete, int $id)
     {
         return DB::transaction(function () use ($requete, $id) {
-            $commande = Commande::where('utilisateur_id', $requete->user()->id)->with('lignes')->findOrFail($id);
+            $commande = Commande::where('utilisateur_id', $requete->user()->id)->with('lignes')->lockForUpdate()->findOrFail($id);
+            // Une commande ne se reçoit qu'une fois : un double toucher ajoutait le stock deux fois.
+            if ($commande->statut === 'recue') {
+                return response()->json(['commande' => $commande, 'message' => 'Cette commande était déjà reçue : le stock n\'a pas changé']);
+            }
             foreach ($commande->lignes as $ligne) {
-                $requete->user()->produits()->where('id', $ligne->produit_id)->increment('stock', $ligne->quantite);
+                $produit = $requete->user()->produits()->find($ligne->produit_id);
+                // La quantité commandée est en kilos ou en litres pour un produit au poids : le stock, lui, est en grammes.
+                $produit?->increment('stock', $ligne->quantite * $produit->facteurAffichage());
             }
             $commande->update(['statut' => 'recue']);
 

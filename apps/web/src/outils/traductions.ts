@@ -10,7 +10,7 @@ const DICTIONNAIRE: Record<string, Record<Langue, string>> = {
   // Accueil
   'accueil.actionsRapides': { fr: 'Actions rapides', wo: 'Liggéey bu gaaw', en: 'Quick actions' },
   'accueil.bienvenue': { fr: 'Bienvenue !', wo: 'Dalal ak jàmm !', en: 'Welcome!' },
-  'accueil.deconnexion': { fr: '🔓 Déconnexion', wo: '🔓 Génn', en: '🔓 Log out' },
+  'accueil.deconnexion': { fr: 'Déconnexion', wo: 'Génn', en: 'Log out' },
 
   // Navigation (une clé par écran)
   'nav.accueil': { fr: 'Accueil', wo: 'Kër', en: 'Home' },

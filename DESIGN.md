@@ -237,7 +237,8 @@ Des angles francs mais doux, plus ronds à mesure que le conteneur grandit : 8px
 - **Internal Padding :** 16px (commerçant), 20 à 24px (administration).
 
 ### Inputs / Fields
-- **Style :** fond surface, trait intérieur lavande, 12px de rayon, 44px de haut, libellé visible au-dessus en 13px 700, aide en dessous en 13px.
+- **Style :** fond surface, trait intérieur lavande, libellé visible au-dessus en 700, aide en dessous en 13px. Chez le commerçant : 52px de haut, texte de 17px, rayon 15px, deux champs courts côte à côte (`.champs-duo`) ; dans l'administration : 44px et 12px de rayon.
+- **Recherche :** `ChampRecherche` (loupe, champ, croix pour effacer), affichée seulement quand la liste est assez longue pour en avoir besoin. Sur Vendre et Stock, la loupe et le scanner vivent dans la rangée des catégories (`BarreOutils`).
 - **Focus :** le trait passe à 2px violet ; l'anneau de focus clavier est violet clair (3px, décalé de 2px).
 - **Error / Disabled :** trait rouge 2px avec message sous le champ (rôle alerte) ; désactivé à 45 % d'opacité.
 
@@ -250,6 +251,9 @@ Des angles francs mais doux, plus ronds à mesure que le conteneur grandit : 8px
 
 ### Vendre (composant signature)
 Grille d'images à trois colonnes ; le produit choisi s'entoure de violet avec sa quantité et un « − ». Une barre blanche posée au-dessus de la pilule porte le total et ENCAISSER, vert comme partout. Le paiement : montant en très grand, quatre grandes cases (espèces, Wave, Orange Money, crédit). Après la vente, les billets aux couleurs des billets CFA donnent la monnaie à rendre. Pendant un envoi, tout ce qui pourrait l'envoyer une seconde fois est désactivé.
+
+### Feuilles et fiches (composant signature)
+Tout formulaire monte du bas de l'écran sur téléphone (rayon 28px) : en tête, l'image de la section, le titre et une croix ; « Annuler » et le bouton principal restent collés en bas. Un toucher à côté ne ferme JAMAIS un formulaire (`fermerSeulementParRetour`) : seuls « Retour », la croix et « Annuler » le font, pour ne pas perdre une saisie. Pendant un envoi, le bouton dit « Un instant… » et un second toucher ne renvoie rien. « Supprimer » est en bas de la feuille de modification, jamais sur la carte. Les listes sont des fiches : toucher la fiche ouvre sa feuille, les gestes du quotidien (Appeler, WhatsApp, Il a payé…) sont de grands boutons sous la fiche, et une barre de couleur à gauche dit l'état (orange : à payer, rouge : en retard ou épuisé, vert : réglé). Un écran sans données montre son image et une phrase qui dit quoi faire (`EtatVide`).
 
 ### Images des sections (composant signature)
 Une section = une image 3D, la même partout (`IconeSection`) : barre, menu, tuiles, titres, colonne de l'ordinateur. Des objets du comptoir, pas des symboles : panier, cartons, cahier de dettes, calculatrice, scooter. Calculées par `apps/web/illustrations/icones.py`, 95 Ko en tout.
@@ -269,7 +273,7 @@ La ligne d'un paiement montre le logo officiel du moyen (Wave, Orange Money), le
 - **Do** garder 44px de cible tactile minimum, sur toutes les tailles d'écran.
 - **Do** donner à chaque écran ses états vide, chargement (squelette de la forme finale) et erreur avec « Réessayer ».
 - **Do** définir chaque nouvelle couleur pour les deux thèmes (`:root` et `html.sombre`).
-- **Do** utiliser les icônes Lucide au trait de 2px dans l'administration et sur l'écran d'entrée.
+- **Do** utiliser les icônes Lucide pour les gestes et les états, partout. Un emoji n'est qu'un contenu choisi par le commerçant ou lu par son client : image de catégorie, enseigne, pictogramme de produit, texte WhatsApp.
 - **Do** passer par `IconeSection` pour désigner une section : deux sections ne partagent jamais une image, une section n'en change jamais.
 - **Do** poser une seule question par écran quand on demande plusieurs choses à un nouveau commerçant.
 

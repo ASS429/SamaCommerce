@@ -1,3 +1,5 @@
+import { Moon, Smartphone, Sun, type LucideIcon } from 'lucide-react'
+
 /* Thème clair / sombre.
  *
  * Trois états, pas deux : « auto » (on suit le réglage du TÉLÉPHONE), « clair »
@@ -96,8 +98,8 @@ export function changerTheme(origine?: { x: number; y: number }): PreferenceThem
 }
 
 /** Libellé + pictogramme d'une préférence (pour les boutons). */
-export const LIBELLES_THEME: Record<PreferenceTheme, { icone: string; libelle: string }> = {
-  auto: { icone: '📱', libelle: 'Auto' },
-  clair: { icone: '☀️', libelle: 'Clair' },
-  sombre: { icone: '🌙', libelle: 'Sombre' },
+export const LIBELLES_THEME: Record<PreferenceTheme, { icone: LucideIcon; libelle: string }> = {
+  auto: { icone: Smartphone, libelle: 'Auto' },
+  clair: { icone: Sun, libelle: 'Clair' },
+  sombre: { icone: Moon, libelle: 'Sombre' },
 }

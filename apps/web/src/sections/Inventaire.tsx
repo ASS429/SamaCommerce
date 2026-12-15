@@ -1,6 +1,9 @@
 import IconeSection from '../composants/IconeSection'
 import { useEffect, useMemo, useState } from 'react'
-import { Ventes, identiteBoutique, fcfa } from '../outils/api'
+import { FileSpreadsheet, FileText, Trophy } from 'lucide-react'
+import { Ventes, identiteBoutique, fcfa, quantiteFr, UNITE_AFFICHAGE, type Produit } from '../outils/api'
+import ChampRecherche from '../composants/ChampRecherche'
+import EtatVide from '../composants/EtatVide'
 import { exporterClasseur } from '../outils/xlsx'
 import { exporterPdf, montant } from '../outils/pdf'
 import { ListeSquelette } from '../composants/Squelette'
@@ -9,6 +12,9 @@ import Avatar from '../composants/Avatar'
 import ErreurChargement from '../composants/ErreurChargement'
 import { useErreurChargement } from '../outils/erreursChargement'
 import { useProduits, LISTE_VIDE } from '../outils/requetes'
+
+/** Stock dans l'unité de vente : un produit au kilo est stocké en grammes. */
+const enUnites = (p: Produit) => p.stock / (UNITE_AFFICHAGE[p.unite_base || 'piece'] || UNITE_AFFICHAGE.piece)[1]
 
 export default function Inventaire() {
   // Catalogue partagé : déjà en mémoire si l'on vient de Stock ou de Vendre.
@@ -32,11 +38,11 @@ export default function Inventaire() {
     const vendus = vendues[p.id] || 0
     const benefice = (Number(p.prix_vente) - Number(p.prix_achat)) * vendus
     const marge = Number(p.prix_vente) > 0 ? ((Number(p.prix_vente) - Number(p.prix_achat)) / Number(p.prix_vente)) * 100 : 0
-    return { p, vendus, benefice, marge }
+    return { p, vendus, benefice, marge, stock: enUnites(p) }
   }), [produits, vendues, recherche])
 
   const totaux = useMemo(() => ({
-    valeur: produits.reduce((a, p) => a + Number(p.prix_achat) * p.stock, 0),
+    valeur: produits.reduce((a, p) => a + Number(p.prix_achat) * enUnites(p), 0),
     benefice: lignes.reduce((a, l) => a + l.benefice, 0),
     produits: produits.length,
     vendus: Object.values(vendues).reduce((a, b) => a + b, 0),
@@ -55,7 +61,7 @@ export default function Inventaire() {
 
   const exporterExcel = () => exporterClasseur('inventaire-samacommerce', {
     onglet: 'Inventaire',
-    titre: '📋 Inventaire & marges',
+    titre: 'Inventaire et marges',
     sousTitre,
     colonnes: [
       { entete: 'Produit', largeur: 32 },
@@ -67,9 +73,9 @@ export default function Inventaire() {
       { entete: 'Bénéfice', largeur: 14, type: 'montant' },
       { entete: 'Marge', largeur: 10, type: 'pourcentage' },
     ],
-    lignes: lignes.map(({ p, vendus, benefice, marge }) => [
-      p.nom, Number(p.prix_achat), Number(p.prix_vente), p.stock, vendus,
-      Number(p.prix_achat) * p.stock, Math.round(benefice), Number(marge.toFixed(1)),
+    lignes: lignes.map(({ p, vendus, benefice, marge, stock }) => [
+      p.nom, Number(p.prix_achat), Number(p.prix_vente), stock, vendus,
+      Number(p.prix_achat) * stock, Math.round(benefice), Number(marge.toFixed(1)),
     ]),
     totaux: ['TOTAL', null, null, null, totaux.vendus, totaux.valeur, Math.round(totaux.benefice), null],
   })
@@ -84,8 +90,8 @@ export default function Inventaire() {
       { libelle: 'Articles vendus', valeur: String(totaux.vendus), teinte: 'orange' },
     ],
     colonnes: ['Produit', 'Achat', 'Vente', 'Stock', 'Vendus', 'Bénéfice', 'Marge'],
-    lignes: lignes.map(({ p, vendus, benefice, marge }) => [
-      p.nom, montant(Number(p.prix_achat)), montant(Number(p.prix_vente)), String(p.stock), String(vendus), montant(benefice), `${marge.toFixed(0)} %`,
+    lignes: lignes.map(({ p, vendus, benefice, marge, stock }) => [
+      p.nom, montant(Number(p.prix_achat)), montant(Number(p.prix_vente)), quantiteFr(stock), String(vendus), montant(benefice), `${marge.toFixed(0)} %`,
     ]),
     pied: ['TOTAL', '', '', '', String(totaux.vendus), montant(totaux.benefice), ''],
     alignesADroite: [1, 2, 3, 4, 5, 6],
@@ -95,62 +101,54 @@ export default function Inventaire() {
     <>
       <div className="page-entete">
         <h2><IconeSection ecran="inventaire" taille={34} />Inventaire</h2>
-        <div style={{ display: 'flex', gap: 6 }}>
-          <button className="bouton-pdf" style={{ background: 'var(--succes-fond)', color: 'var(--vert)' }} onClick={exporterExcel} disabled={lignes.length === 0}>📊 Excel</button>
-          <button className="bouton-pdf" onClick={exporterInventairePdf} disabled={lignes.length === 0}>📄 PDF</button>
+        <div className="page-actions">
+          <button className="bouton-secondaire" onClick={exporterExcel} disabled={lignes.length === 0}><FileSpreadsheet aria-hidden />Excel</button>
+          <button className="bouton-secondaire" onClick={exporterInventairePdf} disabled={lignes.length === 0}><FileText aria-hidden />PDF</button>
         </div>
       </div>
 
-      <div className="grille-stats">
-        <div className="stat stat-bleu"><div className="stat-valeur">{chargement ? '—' : fcfa(totaux.valeur)}</div><div className="stat-libelle">📦 Valeur du stock</div></div>
-        <div className="stat stat-vert"><div className="stat-valeur">{chargement ? '—' : fcfa(totaux.benefice)}</div><div className="stat-libelle">💰 Bénéfice réalisé</div></div>
-        <div className="stat stat-violet"><div className="stat-valeur">{chargement ? '—' : totaux.produits}</div><div className="stat-libelle">🏷️ Produits</div></div>
-        <div className="stat stat-jaune"><div className="stat-valeur">{chargement ? '—' : totaux.vendus}</div><div className="stat-libelle">🛒 Articles vendus</div></div>
+      <div className="grille-mesures">
+        <div className="mesure"><div className="mesure-libelle">Valeur du stock</div><div className="mesure-valeur" style={{ color: 'var(--bleu)' }}>{chargement ? '…' : fcfa(totaux.valeur)}</div></div>
+        <div className="mesure"><div className="mesure-libelle">Bénéfice des ventes</div><div className="mesure-valeur" style={{ color: 'var(--vert-profond)' }}>{chargement ? '…' : fcfa(totaux.benefice)}</div></div>
+        <div className="mesure"><div className="mesure-libelle">Produits</div><div className="mesure-valeur">{chargement ? '…' : totaux.produits}</div></div>
+        <div className="mesure"><div className="mesure-libelle">Articles vendus</div><div className="mesure-valeur">{chargement ? '…' : totaux.vendus}</div></div>
       </div>
 
       {!chargement && meilleure && (
         <div className="bandeau-couleur">
-          <span className="bandeau-icone" aria-hidden="true">🏆</span>
+          <span className="bandeau-icone" aria-hidden="true"><Trophy /></span>
           <span style={{ minWidth: 0 }}>
-            <span className="bandeau-titre" style={{ display: 'block' }}>Meilleure marge : {meilleure.p.nom}</span>
-            <span className="bandeau-sous-titre" style={{ display: 'block' }}>
-              {fcfa(Number(meilleure.p.prix_achat))} → {fcfa(Number(meilleure.p.prix_vente))} l'unité
-            </span>
+            <span className="bandeau-titre" style={{ display: 'block' }}>Rapporte le plus : {meilleure.p.nom}</span>
+            <span className="bandeau-sous-titre" style={{ display: 'block' }}>Acheté {fcfa(Number(meilleure.p.prix_achat))}, vendu {fcfa(Number(meilleure.p.prix_vente))}</span>
           </span>
           <span className="case-code" style={{ marginLeft: 'auto', minWidth: 58, fontSize: 16 }}>+{meilleure.marge.toFixed(0)} %</span>
         </div>
       )}
 
-      <input className="barre-recherche" placeholder="🔍 Rechercher un produit..." value={recherche} onChange={(e) => definirRecherche(e.target.value)} />
+      {produits.length > 0 && <ChampRecherche valeur={recherche} surValeur={definirRecherche} placeholder="Nom du produit" />}
 
       {chargement && <ListeSquelette nombre={5} />}
       {!chargement && erreur && <ErreurChargement erreur={erreur} surReessai={charger} />}
-      {!chargement && !erreur && lignes.length === 0 && (
-        <div className="etat-vide">
-          <div className="vide-icone">📋</div>
-          <div className="vide-texte">{produits.length === 0 ? 'Rien à inventorier' : 'Aucun résultat'}</div>
-          <div className="vide-sous-titre">{produits.length === 0 ? 'Ajoutez des produits au stock pour voir vos marges' : 'Essayez un autre nom'}</div>
-        </div>
-      )}
+      {!chargement && !erreur && produits.length === 0 && <EtatVide ecran="inventaire" titre="Rien à compter" aide="Ajoutez des produits dans Stock : leurs bénéfices s'afficheront ici." />}
+      {!chargement && !erreur && produits.length > 0 && lignes.length === 0 && <p className="liste-vide">Aucun produit de ce nom.</p>}
 
-      {/* Sur téléphone la lecture se fait en cartes : un tableau à 7 colonnes
-          impose un défilement horizontal illisible. Le pictogramme du produit
-          rend chaque ligne identifiable sans lire son nom. */}
-      {!chargement && lignes.map(({ p, vendus, benefice, marge }) => (
-        <div key={p.id} className="carte ligne-inventaire">
-          <Avatar photo={p.photo} icone={iconeProduit(p.nom)} nom={p.nom} taille={42} rayon={13} fond={fondProduit(p.nom)} />
-          <div style={{ flex: 1, minWidth: 0 }}>
-            <div className="fiche-nom">{p.nom}</div>
-            <div className="fiche-sous-titre">🏷️ {fcfa(Number(p.prix_achat))} → {fcfa(Number(p.prix_vente))} · 🛒 {vendus} vendu(s)</div>
+      {/* Une ligne par produit : ce qu'il a rapporté, à quel prix, combien il en reste. */}
+      <div className="articles">
+        {!chargement && lignes.map(({ p, vendus, benefice, marge, stock }) => (
+          <div key={p.id} className="ligne-inventaire-v2">
+            <Avatar photo={p.photo} icone={iconeProduit(p.nom)} nom={p.nom} taille={48} rayon={15} fond={fondProduit(p.nom)} />
+            <div className="ligne-simple-texte">
+              <b>{p.nom}</b>
+              <small>Acheté {fcfa(Number(p.prix_achat))} · vendu {fcfa(Number(p.prix_vente))}</small>
+              <small>{vendus} vendu{vendus > 1 ? 's' : ''} · reste {quantiteFr(stock)}</small>
+            </div>
+            <div className="inventaire-gain">
+              <b className={benefice < 0 ? 'rouge' : ''}>{fcfa(benefice)}</b>
+              <span className={marge < 10 ? 'faible' : ''}>{marge.toFixed(0)} % gagné</span>
+            </div>
           </div>
-          <div style={{ textAlign: 'right' }}>
-            <div className="police-titre" style={{ fontWeight: 800, color: benefice >= 0 ? 'var(--vert)' : 'var(--rouge)' }}>{fcfa(benefice)}</div>
-            <span className={`produit-stock-pilule ${p.stock <= 0 ? 'pilule-critique' : p.stock <= 5 ? 'pilule-bas' : 'pilule-ok'}`}>
-              📦 {p.stock} · {marge.toFixed(0)} %
-            </span>
-          </div>
-        </div>
-      ))}
+        ))}
+      </div>
     </>
   )
 }

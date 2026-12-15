@@ -43,9 +43,9 @@ export function estHeic(fichier: Pick<File, 'type' | 'name'>): boolean {
   return /hei[cf]/i.test(fichier.type) || /\.(heic|heif)$/i.test(fichier.name)
 }
 
-export const MESSAGE_HEIC = '📷 Cette photo est au format HEIC, que ce téléphone ne sait pas lire. '
+export const MESSAGE_HEIC = 'Cette photo est au format HEIC, que ce téléphone ne sait pas lire. '
   + 'Utilisez « Prendre une photo », ou réglez l\'appareil photo sur JPEG (« le plus compatible »).'
-export const MESSAGE_ILLISIBLE = '📷 Cette photo n\'a pas pu être lue. Essayez « Prendre une photo », ou choisissez une autre image.'
+export const MESSAGE_ILLISIBLE = 'Cette photo n\'a pas pu être lue. Essayez « Prendre une photo », ou choisissez une autre image.'
 
 async function lireAvecBitmap(fichier: File, options?: ImageBitmapOptions): Promise<ImageLue> {
   const image = options ? await createImageBitmap(fichier, options) : await createImageBitmap(fichier)

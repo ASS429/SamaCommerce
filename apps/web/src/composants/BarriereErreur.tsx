@@ -10,6 +10,7 @@
  * c'est React qui les appelle, par ce nom exact.
  */
 
+import { RefreshCw, TriangleAlert } from 'lucide-react'
 import { Component, type ReactNode } from 'react'
 import { signalerErreur } from '../outils/rapporteurErreurs'
 
@@ -39,13 +40,13 @@ export default class BarriereErreur extends Component<Proprietes, Etat> {
 
     return (
       <div className="ecran-plantage" role="alert">
-        <div className="plantage-icone" aria-hidden="true">😵</div>
+        <div className="plantage-icone" aria-hidden="true"><TriangleAlert /></div>
         <div className="plantage-titre">L'application s'est arrêtée</div>
         <div className="plantage-aide">
           Vos ventes enregistrées sont intactes. Rouvrez l'application pour continuer.
         </div>
         <button className="erreur-chargement-reessayer" onClick={() => window.location.reload()}>
-          🔄 Rouvrir
+          <RefreshCw aria-hidden />Rouvrir
         </button>
       </div>
     )

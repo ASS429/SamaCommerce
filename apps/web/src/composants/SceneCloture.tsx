@@ -8,10 +8,10 @@ type Totaux = { especes: number; wave: number; orange: number; credits: number; 
 
 export default function SceneCloture({ jour, surFermeture }: { jour: Totaux; surFermeture: () => void }) {
   const lignes: [string, number][] = [
-    ['💵 Espèces', jour.especes],
-    ['📱 Wave', jour.wave],
-    ['📞 Orange', jour.orange],
-    ['📝 Crédits', jour.credits],
+    ['Espèces', jour.especes],
+    ['Wave', jour.wave],
+    ['Orange Money', jour.orange],
+    ['Crédits', jour.credits],
   ]
   const date = new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })
 

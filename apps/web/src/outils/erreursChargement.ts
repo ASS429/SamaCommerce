@@ -56,7 +56,7 @@ export function decrireErreur(e: unknown): InfosErreurChargement | null {
   if (statut === 401) return null // géré globalement : retour à la connexion
 
   if (statut === 403) {
-    return { type: 'interdit', icone: '🔒', titre: 'Accès refusé', conseil: "Demandez cette permission au propriétaire de la boutique." }
+    return { type: 'interdit', icone: '🔒', titre: 'Cette page est fermée pour vous', conseil: "Le patron peut vous l'ouvrir dans « Mon équipe »." }
   }
   if (statut === 404) {
     return { type: 'introuvable', icone: '🔍', titre: 'Introuvable', conseil: 'Ces données ont peut-être été supprimées.' }

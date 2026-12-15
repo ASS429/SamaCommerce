@@ -543,6 +543,40 @@ de passe. Le détail du parti pris est dans `DESIGN.md` et dans
 - Le panier prévient quand on dépasse le stock (« Il en reste seulement 3 ») ;
   la jauge de marge ne s'affiche plus que pour un prix à discuter ou en danger.
 
+### 3.15 — Tous les autres écrans *(15/12/2026)*
+
+Même façon de faire partout : formulaires en feuille montante (champs de 52px,
+texte de 17px), fiches qu'on touche pour les modifier, « Supprimer » rangé dans la
+feuille, icônes Lucide à la place des emojis-boutons, image de la section pour les
+écrans vides. Base commune dans `apps/web/src/ecrans.css` ; 97 sélecteurs CSS morts
+retirés de `theme.css`. Vérifié sur 320×568, 360×640, 390×844 (clair et sombre),
+820×1180, 844×390 et 1440×900, avec axe (aucune faute) et sous WebKit.
+
+Défauts trouvés en chemin, tous corrigés :
+
+- **Stock « + » écrasait les ventes.** Le bouton envoyait le TOTAL : une vente faite
+  entre-temps sur un autre téléphone était effacée. Il envoie maintenant un écart
+  (`POST /api/produits/{id}/ajuster`, verrou de ligne, plancher 0, test
+  `AjustementStockTest`), groupé sur 600 ms, et revient en arrière avec un message
+  si le réseau manque. La fiche produit n'envoie le stock que s'il a changé.
+- **Commande reçue deux fois = stock doublé**, et un produit au kilo recevait des
+  grammes : « 25 kg » ajoutait 25 g. Corrigé côté serveur (`ReceptionCommandeTest`).
+- **Valeur du stock ×1000** pour les produits au kilo (Stock, Inventaire, et leurs
+  exports Excel et PDF).
+- **Actions muettes en cas de panne** : « Il a payé » (Crédits), fermer la caisse,
+  retirer un vendeur, changer de boutique ne disaient rien si le réseau tombait.
+  Chacune dit maintenant ce qui n'a PAS été fait.
+- **Doubles envois** possibles sur Crédits, Retours, Commandes reçues, Boutiques et
+  le produit ajouté depuis Vendre : un seul envoi à la fois.
+- **Livraisons** : l'étape avançait à l'écran avant la réponse du serveur.
+- **Chiffres** affichait le code brut du moyen de paiement dans l'historique.
+- **Catégories** : un toucher sur la tuile pouvait basculer « prix à discuter ».
+- **Accueil sur ordinateur** : les alertes de stock s'affichaient deux fois.
+- **Classe partagée par erreur** : la carte de clôture de Caisse portait le même nom
+  que les lignes de l'animation de fin de journée et l'aurait cassée.
+- **320 px** : le nom du produit se cassait lettre par lettre à côté des boutons de
+  stock, et le badge du plan écrasait le numéro dans Paramètres.
+
 ---
 
 ## 4. Dette technique connue

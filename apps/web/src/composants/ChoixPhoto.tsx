@@ -13,6 +13,7 @@
  */
 
 import { useRef, useState } from 'react'
+import { Camera, Hourglass, Images, Trash2 } from 'lucide-react'
 import { compresserPhoto, ErreurPhoto, MESSAGE_ILLISIBLE } from '../outils/photo'
 import { signalerErreur } from '../outils/rapporteurErreurs'
 import { bulle } from '../outils/bulles'
@@ -38,7 +39,7 @@ export default function ChoixPhoto({ valeur, surChangement, icone, nom, libelle 
     definirOccupe(true)
     try {
       surChangement(await compresserPhoto(fichier))
-      bulle('Photo ajoutée 📸', 'succes')
+      bulle('Photo ajoutée', 'succes')
     } catch (e) {
       const erreurPhoto = e instanceof ErreurPhoto
       // Message long (il dit quoi faire) : laissé à l'écran le temps de le lire.
@@ -71,18 +72,20 @@ export default function ChoixPhoto({ valeur, surChangement, icone, nom, libelle 
         <button type="button" className="choix-photo-bouton" onClick={() => libre.current?.click()} disabled={occupe}
           aria-label={valeur ? 'Changer la photo' : 'Ajouter une photo'}>
           {occupe
-            ? <span className="choix-photo-occupe">⏳</span>
-            : <Avatar photo={valeur} icone={valeur ? undefined : (icone || '📷')} nom={nom} taille={taille} rayon={18} />}
-          <span className="choix-photo-pastille" aria-hidden="true">📷</span>
+            ? <span className="choix-photo-occupe" style={{ width: taille, height: taille }}><Hourglass aria-hidden /></span>
+            : valeur || icone
+              ? <Avatar photo={valeur} icone={valeur ? undefined : icone} nom={nom} taille={taille} rayon={18} />
+              : <span className="choix-photo-vide" style={{ width: taille, height: taille }}><Camera aria-hidden /></span>}
+          <span className="choix-photo-pastille" aria-hidden="true"><Camera /></span>
         </button>
         <div className="choix-photo-cote">
           <button type="button" className="pastille-douce" onClick={() => camera.current?.click()} disabled={occupe}>
-            📷 Prendre une photo
+            <Camera aria-hidden />Prendre une photo
           </button>
           <button type="button" className="pastille-douce choix-photo-importer" onClick={() => libre.current?.click()} disabled={occupe}>
-            🖼️ Choisir dans le téléphone
+            <Images aria-hidden />Choisir dans le téléphone
           </button>
-          {valeur && <button type="button" className="pastille-douce choix-photo-retirer" onClick={() => surChangement(null)}>🗑️ Retirer</button>}
+          {valeur && <button type="button" className="pastille-douce choix-photo-retirer" onClick={() => surChangement(null)}><Trash2 aria-hidden />Retirer</button>}
         </div>
       </div>
       <input ref={libre} type="file" accept="image/*" hidden data-testid="photo-importer"
